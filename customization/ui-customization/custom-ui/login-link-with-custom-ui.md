@@ -188,11 +188,3 @@ Both endpoints return these errors:
 | `InvalidOTPCode` | 403 | The link does not exist, has expired, has been used, or was replaced by a resent link. | "This link is invalid, used or expired." |
 | `RateLimited` | 429 | Too many attempts from this IP address, or too many failed attempts on this link. | "Too many attempts. Try again later." |
 | `TooManyRequest` | 429 | Too many Authentication Flow API requests from this IP address. | "Too many attempts. Try again later." |
-
-## When the link is not sent
-
-The sign-in page gets `otp_form: code` instead of `link` when:
-
-* **Verify email by** is set to **6-digit OTP** in the Portal.
-* The step is the `verify` step of a signup flow.
-* The user chose SMS or WhatsApp instead of email.
