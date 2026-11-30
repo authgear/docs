@@ -11,7 +11,7 @@ This may be familiar for users from UK, which many neobanks are using the app2ap
 The App2App mechanism allows one app to authenticate the user using another apps connected to the auth server installed on the same device. This is achieved by universal links and the apps do not need to share the session via the system browser or the refresh tokens via the token storage.
 
 {% hint style="info" %}
-This is an Enterprise feature, please contact us for using the App2App flow in your project at [https://www.authgear.com/talk-with-us](https://www.authgear.com/talk-with-us)
+This is an Enterprise feature, please contact us for using the App2App flow in your project at [https://www.authgear.com/schedule-demo/](https://www.authgear.com/schedule-demo/)
 {% endhint %}
 
 Please note that this is not the Single Sign-on feature, if your are offering multiple apps under the same brand and wish the users to use a shared login session among their apps in the device, you may want to use [Single Sign-on](./) instead. App2app should be used when:
@@ -34,7 +34,7 @@ A detailed explanation on the technology can be found in [this specification](ht
 ### Setting it up in Authgear
 
 {% hint style="info" %}
-This is an Enterprise feature, please contact us for enabling the App2App flow in your project at [https://www.authgear.com/talk-with-us](https://www.authgear.com/talk-with-us)
+This is an Enterprise feature, please contact us for enabling the App2App flow in your project at [https://www.authgear.com/schedule-demo/](https://www.authgear.com/schedule-demo/)
 {% endhint %}
 
 #### Configuration in the authorizing app

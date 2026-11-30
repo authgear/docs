@@ -93,4 +93,4 @@ You may find more detailed guides for adding IdP on the Service Provider's docum
 
 ## Tools for troubleshooting
 
-* Online Base64 decode/encode: [https://www.authgear.com/tools/base64-decode-encode](https://www.authgear.com/tools/base64-decode-encode)
+* Online Base64 decode/encode: [https://www.authgear.com/tools/base64-decode-encode/](https://www.authgear.com/tools/base64-decode-encode/)

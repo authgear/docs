@@ -112,7 +112,7 @@ The following is the content of the SMS template **regardless of locale** when s
 
 The reason for this fallback is that services are required to register their SMS templates in advance with the officials before they can deliver to Chinese numbers. Authgear has registered the default SMS template such that it will deliver without any further action on your side.
 
-Enterprise users who still wish to customize their SMS template for Chinese numbers can [contact us](https://www.authgear.com/schedule-demo) for more details.
+Enterprise users who still wish to customize their SMS template for Chinese numbers can [contact us](https://www.authgear.com/schedule-demo/) for more details.
 
 ### Important notice for sending SMS to Vietnamese (+84) and Taiwanese (+886) phone numbers
 
@@ -133,4 +133,4 @@ Vui lòng không chia sẻ mã này với bất kỳ ai.
 切勿分享給任何人。
 ```
 
-Enterprise users who still wish to customize the beginning part of the message for Vietnamese & Taiwanese numbers can [contact us](https://www.authgear.com/schedule-demo) for more details.
+Enterprise users who still wish to customize the beginning part of the message for Vietnamese & Taiwanese numbers can [contact us](https://www.authgear.com/schedule-demo/) for more details.

@@ -24,7 +24,7 @@ To follow along with the example in this post, you should have the following:
 * [Composer](https://getcomposer.org/) installed on your computer.
 * A code editor like VS Code, Sublime, Atom, or any editor you use for PHP development.
 * An Authgear account. You can create one for free [here](https://www.authgear.com/).
-* Enable Custom UI for your Authgear Project. [Contact us](https://www.authgear.com/talk-with-us) to enable custom UI.
+* Enable Custom UI for your Authgear Project. [Contact us](https://www.authgear.com/schedule-demo/) to enable custom UI.
 
 Now that you understand basic concepts about the Authentication API and what you need to follow along with our example, let's look at how to create our first custom login and signup page from scratch.
 

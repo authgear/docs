@@ -25,7 +25,7 @@ Before you get started, you will need the following:
 
 ### Part 1: Configure Authgear
 
-To use Authgear services, you’ll need to have an application set up in the Authgear [Dashboard](http://portal.authgear.com/). The Authgear application is where you will configure how you want authentication to work for the project you are developing.
+To use Authgear services, you’ll need to have an application set up in the Authgear [Dashboard](https://portal.authgear.com/). The Authgear application is where you will configure how you want authentication to work for the project you are developing.
 
 #### Step 1: Configure an application
 

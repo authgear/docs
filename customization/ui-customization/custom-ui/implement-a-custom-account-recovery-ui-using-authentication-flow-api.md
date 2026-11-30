@@ -26,7 +26,7 @@ To follow this guide, you should have the following:
 * [Node.js](https://nodejs.org/) is installed on your local machine.
 * A code editor like VS Code, Sublime, Atom, or any editor you already use for JavaScript development.
 * Be comfortable working with CLI tools like NPM.
-* Last but not least, an Authgear account. Sign up for free [here](http://authgear.com/).
+* Last but not least, an Authgear account. Sign up for free [here](https://www.authgear.com/).
 
 ### Step 1: Set up your Authgear Project to use Custom UI
 

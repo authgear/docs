@@ -132,7 +132,7 @@ curl --request POST \
 
 **Step 5: Verify custom attributes in the access token**
 
-Finally, we can debug the access token using the [JWT Debugger tool](https://www.authgear.com/tools/jwt-jwe-debugger) to see if the custom field and value we added previously are there inside the JWT payload.
+Finally, we can debug the access token using the [JWT Debugger tool](https://www.authgear.com/tools/jwt-jwe-debugger/) to see if the custom field and value we added previously are there inside the JWT payload.
 
 <img src="../.gitbook/assets/image (17).png" alt="" data-size="original">
 

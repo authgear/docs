@@ -16,7 +16,7 @@ There are multiple ways to achieve Single Sign-on, with various pros-and-cons:
 | SSO between Mobile Apps and Browsers            | [SSO between Mobile App / Websites ](sso-with-mobile-app-web-spa.md)                                                                      | Requires the use of `ASWebAuthentication` and `Custom Tab` on iOS/Android respectively                        |
 | SSO between two independent mobile apps         | [App2App Login](app2app-authorization.md)                                                                                                 | Based on OIDC App2App                                                                                         |
 | SSO from a Mobile App to Website                | [Pre-Authenticated URLs](pre-authenticated-urls.md)                                                                                       | Open a URL from Mobile App and pass the user session along, based on OIDC Token Exchange                      |
-| SSO between Mobile Apps from the same publisher | <p>Keychain Sharing / Android Account Manager<br><br>(<a href="https://www.authgear.com/schedule-demo">Contact us</a> if you need it)</p> | Requires both apps published by the same publisher from App Store.                                            |
+| SSO between Mobile Apps from the same publisher | <p>Keychain Sharing / Android Account Manager<br><br>(<a href="https://www.authgear.com/schedule-demo/">Contact us</a> if you need it)</p> | Requires both apps published by the same publisher from App Store.                                            |
 
 
 

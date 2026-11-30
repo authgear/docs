@@ -12,7 +12,7 @@ Authgear makes it easy to add user authentication and authorization to any appli
 
 ### 1. Create Authgear account
 
-To start using Authgear in your application, create a free Authgear account on [authgear.com](https://authgear.com).
+To start using Authgear in your application, create a free Authgear account on [authgear.com](https://www.authgear.com/).
 
 After you sign up, you'll see the onboarding screen that will guide you through the process of creating your first Authgear project.
 
