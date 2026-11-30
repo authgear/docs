@@ -182,5 +182,5 @@ When the flow finishes:
 
 | `reason` | `code` | When | What to show |
 |---|---|---|---|
-| `PasswordResetFailed` | 400 | The code is wrong or expired (`info.cause.kind` is `InvalidCode`), or has already been used (`UsedCode`). | For a code, "Incorrect code". For a link, "This link is invalid, used or expired." with a way to request a new one. |
+| `PasswordResetFailed` | 400 | The code is wrong, expired, or has already been used. | For a code, "Incorrect code". For a link, "This link is invalid, used or expired." with a way to request a new one. |
 | `PasswordPolicyViolated` | 400 | The new password does not meet the password policy. | The unmet requirements, and let the user try again. |
