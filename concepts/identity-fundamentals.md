@@ -1,3 +1,10 @@
+---
+description: >-
+  Key identity and access management (IAM) terms explained, including relying
+  parties, OAuth 2.0, OpenID Connect, tokens and SSO, and how they apply to
+  Authgear.
+---
+
 # Identity Fundamentals
 
 ### Identity and access management <a href="#what-is-identity-and-access-management-iam" id="what-is-identity-and-access-management-iam"></a>

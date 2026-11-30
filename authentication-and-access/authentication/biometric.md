@@ -1,3 +1,10 @@
+---
+description: >-
+  Let users log in to your iOS and Android apps with Face ID, Touch ID or
+  fingerprint. Enable biometric login in the Portal, then add it with the mobile
+  SDK.
+---
+
 # Add Biometric Login
 
 ## Overview

@@ -1,3 +1,10 @@
+---
+description: >-
+  The amr (Authentication Method Reference) values Authgear puts in event
+  payloads, and how to use them in hook responses to require more authentication
+  methods.
+---
+
 # AMR (Authentication Method Reference)
 
 The "amr" (Authentication Methods References) claim is defined in [IETF RFC 8176](https://www.rfc-editor.org/rfc/rfc8176.html) as an array of\

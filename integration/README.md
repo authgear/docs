@@ -1,3 +1,10 @@
+---
+description: >-
+  Connect Authgear to the rest of your stack: call your backend with the SDK,
+  customize JWT tokens, handle mobile app cases, and integrate third-party
+  services.
+---
+
 # Integration
 
 This section covers integrating Authgear with external services, SDKs, and third-party platforms.

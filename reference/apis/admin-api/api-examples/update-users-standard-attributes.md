@@ -1,3 +1,9 @@
+---
+description: >-
+  Update a user's standard attributes with the Authgear Admin GraphQL API: query
+  the current attributes, change the payload, then save it with a mutation.
+---
+
 # Update user's standard attributes
 
 ## Overview

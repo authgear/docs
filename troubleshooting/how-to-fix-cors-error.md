@@ -1,3 +1,9 @@
+---
+description: >-
+  Fix CORS errors when your app calls Authgear by adding your app's domain as an
+  Authorized Redirect URI for your client application in the Authgear Portal.
+---
+
 # How to Fix CORS Error
 
 Cross-Origin Resource Sharing (CORS) error may occur when you do not add the domain of your application (the origin)  as an **Authorized Redirect URI** in your Authgear client application.

@@ -1,3 +1,9 @@
+---
+description: >-
+  Set up how users sign in to your apps with Authgear: authentication methods,
+  single sign-on (SSO), SAML, and social and enterprise login providers.
+---
+
 # Authentication & Access
 
 This section covers authentication methods, single sign-on (SSO), and identity provider integrations for Authgear.

@@ -1,3 +1,9 @@
+---
+description: >-
+  Reference architecture for deploying Authgear on an on-premises Kubernetes
+  cluster: hardware, high availability, firewall rules, monitoring and backups.
+---
+
 # K8S Cluster Reference Architecture
 
 This page describes the reference architecture for deploying Authgear on an on-premises Kubernetes cluster. For deployments on virtual machines without Kubernetes, see [Docker Compose Reference Architecture](docker-compose-reference-architecture.md).

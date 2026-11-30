@@ -1,3 +1,10 @@
+---
+description: >-
+  Serve Authgear pages from your own domain, such as auth.yourdomain.com,
+  instead of the generated authgear.cloud domain. Add and verify the domain in
+  the Portal.
+---
+
 # Custom domain
 
 Set up a custom domain to let your users access the Authgear pages with your unique, brand-centric domain name. You can use a custom domain (e.g. `auth.yourdomain.com`) instead of the Authgear generated domain (e.g. `<YOUR_APP>.authgear.cloud`).

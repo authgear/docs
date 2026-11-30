@@ -1,3 +1,9 @@
+---
+description: >-
+  Generate an OTP code for a user with the Authgear Admin GraphQL API, for
+  example when support staff need to help a user who cannot receive their code.
+---
+
 # Generate OTP code
 
 Authgear Admin GraphQL API supports generating OTP code on behalf of end-user when they asks for support.

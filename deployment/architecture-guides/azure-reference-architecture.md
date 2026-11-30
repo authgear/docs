@@ -1,3 +1,9 @@
+---
+description: >-
+  Reference architecture for running Authgear on Microsoft Azure, with the cloud
+  resources it needs, such as Azure Kubernetes Service, and suggested sizes.
+---
+
 # Azure Reference Architecture
 
 <figure><img src="../../.gitbook/assets/authgear-infra-azure.png" alt=""><figcaption></figcaption></figure>

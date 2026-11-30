@@ -1,3 +1,9 @@
+---
+description: >-
+  Change any text in the Authgear login pages (AuthUI) or add your own
+  translations by editing translation.json under Custom Text in the Portal.
+---
+
 # Custom Text
 
 You can customize the default text displayed in the AuthUI or provide your own translations by editing `translation.json`. **Custom Text** allows you to override specific UI strings across different languages.

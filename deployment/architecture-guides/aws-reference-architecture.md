@@ -1,3 +1,9 @@
+---
+description: >-
+  Reference architecture for running Authgear on AWS, with the cloud resources
+  it needs, such as Amazon EKS, and the suggested specification for each.
+---
+
 # AWS Reference Architecture
 
 <figure><img src="../../.gitbook/assets/authgear-infra-aws.png" alt=""><figcaption></figcaption></figure>

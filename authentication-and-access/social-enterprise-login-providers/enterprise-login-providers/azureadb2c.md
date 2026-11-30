@@ -1,3 +1,10 @@
+---
+description: >-
+  Set up Sign in with Azure AD B2C in Authgear: create a B2C tenant and app
+  registration in Microsoft Azure, then add its client ID and secret in the
+  Portal.
+---
+
 # Connect Apps to Azure AD B2C
 
 ## Prerequisite

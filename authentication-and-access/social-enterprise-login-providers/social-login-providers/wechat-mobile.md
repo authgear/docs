@@ -1,3 +1,9 @@
+---
+description: >-
+  Add WeChat Login to your iOS and Android apps with Authgear, using a mobile
+  application registered on the WeChat Open Platform (微信开放平台).
+---
+
 # Connect Mobile Apps to WeChat
 
 {% hint style="info" %}

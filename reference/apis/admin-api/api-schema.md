@@ -1,3 +1,9 @@
+---
+description: >-
+  The Authgear Admin API GraphQL schema, which queries and mutations it allows,
+  and how it uses the GraphQL Cursor Connections Specification for pagination.
+---
+
 # API Schema
 
 ## Specification overview

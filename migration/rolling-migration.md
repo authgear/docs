@@ -1,3 +1,9 @@
+---
+description: >-
+  Move users to Authgear gradually while your old authentication system keeps
+  running, for example by sending new sign-ups to Authgear first.
+---
+
 # Rolling migration
 
 With rolling migration, you can gradually transfer user data from your old system to Authgear. For example, you can move users with certain feature flags, like users from specific regions. Or configure your application such that all new sign-ups use Authgear.

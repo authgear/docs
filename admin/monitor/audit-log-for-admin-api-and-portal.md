@@ -1,3 +1,9 @@
+---
+description: >-
+  Track changes made through the Admin API and the Authgear Portal, such as
+  Admin API key downloads, in the Portal or with the auditLogs query.
+---
+
 # Audit Log for Admin API and Portal
 
 The Admin API & Portal tab in the Audit Log page allows you to analyze and monitor changes and activities that occur on Admin API and the Authgear Portal of your project.

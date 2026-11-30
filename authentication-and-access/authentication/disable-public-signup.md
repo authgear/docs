@@ -1,3 +1,9 @@
+---
+description: >-
+  Stop the public from registering for your app by disabling public signup in
+  Authgear, and add new users through the Portal or the Admin API instead.
+---
+
 # Disable Public Signup
 
 For many business applications, it's important to restrict who can register for your platform. By disabling public signups in Authgear, you can ensure that new users are only added through your internal processes, such as the Admin API or the Authgear Portal.

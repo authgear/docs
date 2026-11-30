@@ -1,3 +1,9 @@
+---
+description: >-
+  Understand users, identities and authenticators in Authgear, and how combining
+  them supports sign-in methods from passwords and 2FA to passwordless login.
+---
+
 # User, Identity and Authenticator
 
 Authgear’s authentication system is flexible and powerful. To configure it effectively, it helps to understand three core concepts:

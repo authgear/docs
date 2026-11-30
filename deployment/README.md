@@ -1,3 +1,10 @@
+---
+description: >-
+  Deploy Authgear on your own infrastructure: local development setup,
+  production deployment with Helm, configuration, and cloud reference
+  architectures.
+---
+
 # Deployment
 
 This section covers deploying Authgear on your own infrastructure.

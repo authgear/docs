@@ -1,3 +1,9 @@
+---
+description: >-
+  Update a user's profile picture from your server: upload the image with the
+  Authgear Admin API, then set the picture attribute with a GraphQL mutation.
+---
+
 # Update user's picture
 
 Authgear allows your server to update the user's picture via the Admin APIs.

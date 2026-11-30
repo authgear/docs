@@ -1,3 +1,10 @@
+---
+description: >-
+  Move all your users to Authgear at once with the User Import API, then switch
+  your app to Authgear sessions. Covers when to use bulk migration and each
+  step.
+---
+
 # Bulk migration
 
 The bulk migration strategy allows you to move all your user data to Authgear at once using the [User Import API](../reference/apis/user-import-api.md). Bulk migration is ideal when you want to stop using your old authentication system immediately and start using Authgear.

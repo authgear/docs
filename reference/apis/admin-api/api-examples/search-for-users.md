@@ -1,3 +1,9 @@
+---
+description: >-
+  Search for users with the Authgear Admin GraphQL API by email, phone number,
+  username, SSO subject ID or standard attributes, with paginated results.
+---
+
 # Search for users
 
 Authgear Admin GraphQL API supports searching user by keywords. Keywords include **email**, **phone number**, **username**, **SSO subject id** and **standard attributes**.

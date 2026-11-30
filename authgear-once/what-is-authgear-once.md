@@ -1,3 +1,10 @@
+---
+description: >-
+  Authgear ONCE lets you pay once to own your identity and authentication
+  solution for life and run it on your own Linux VM, with no monthly fees or MAU
+  pricing.
+---
+
 # What is Authgear ONCE
 
 Remember when you only paid once for your software? You owned the software and had complete control over your data and services. Today's SaaS model has evolved into an extortionate practice where service providers hold customers hostage. If you stop paying, you lose access to critical infrastructure and your data.

@@ -1,3 +1,10 @@
+---
+description: >-
+  Set up Sign in with GitHub in Authgear: create a GitHub OAuth App with the
+  Authgear callback URL, then add its client ID and secret in the Authgear
+  Portal.
+---
+
 # Connect Apps to GitHub
 
 ## Prerequisite

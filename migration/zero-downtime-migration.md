@@ -1,3 +1,9 @@
+---
+description: >-
+  Migrate to Authgear without logging users out: exchange their access tokens
+  from the old system for Authgear sessions with the CreateSession mutation.
+---
+
 # Zero-downtime migration
 
 The zero-downtime migration approach is much like bulk migration but without users that are already logged-in via the old authentication system having to log in again. This is made possible by taking the access token from the old system, verifying it, and then exchanging that access token for a new access token from Authgear.
