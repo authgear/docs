@@ -17,7 +17,7 @@ If you are new to building a Custom UI, read the [Authentication Flow API](authe
 
 ## Prerequisites
 
-* Custom UI is enabled for your project. [Contact us](https://www.authgear.com/talk-with-us) to enable Custom UI. Tell us the URL of your approval page, for example `https://ui.example.com/login-link`, so that login links point to it.
+* Custom UI is enabled for your project. [Contact us](https://www.authgear.com/talk-with-us) to enable Custom UI.
 * Your sign-in page already runs the [Authentication Flow API](authentication-flow-api.md).
 
 ## How it works
@@ -55,7 +55,19 @@ A few things to know before you build:
 
 A login link is valid for 20 minutes. To change the email, edit the **Passwordless via Email** templates under **Branding** > **Email/SMS Templates**.
 
-## Step 2: Show the waiting screen
+## Step 2: Set your approval page
+
+In the Authgear Portal, go to **Advanced** > **Edit Config** and add the URL of your approval page under the `ui` section:
+
+```yaml
+ui:
+  custom_ui_endpoints:
+    login_link: "https://ui.example.com/login-link"
+```
+
+Login links now point to this page, with the code added as a query parameter, for example `https://ui.example.com/login-link?code=M6CGA4WV6M9XTXNWFYFHRQDWF6VFR7K4`. This applies to every application in the project, including those with their own Custom UI URI.
+
+## Step 3: Show the waiting screen
 
 When the user chooses email OTP in the `authenticate` step, the response looks like this:
 
@@ -96,7 +108,7 @@ To offer a resend, enable a button after `can_resend_at` and pass:
 
 A resend makes the earlier link invalid.
 
-## Step 3: Wait for approval
+## Step 4: Wait for approval
 
 Find out when the user has approved the link in either of these ways. We recommend using both:
 
@@ -117,7 +129,7 @@ The flow then continues to its next step as usual.
 Pass `{"check": true}` only when `can_check` is `true`. Before the link is approved, the input fails with `InvalidCredentials` and counts as a failed attempt. Too many failed attempts invalidate the link.
 {% endhint %}
 
-## Step 4: Build the approval page
+## Step 5: Build the approval page
 
 The approval page reads `code` from its URL and calls two endpoints on your Authgear endpoint. Both take the same body and return `{"result": {}}` on success:
 
