@@ -31,3 +31,7 @@ You can build your own custom UI powered by the new Authentication Flow API. Her
 {% content-ref url="login-link-with-custom-ui.md" %}
 [login-link-with-custom-ui.md](login-link-with-custom-ui.md)
 {% endcontent-ref %}
+
+{% content-ref url="implement-a-custom-account-recovery-ui-using-authentication-flow-api.md" %}
+[implement-a-custom-account-recovery-ui-using-authentication-flow-api.md](implement-a-custom-account-recovery-ui-using-authentication-flow-api.md)
+{% endcontent-ref %}
