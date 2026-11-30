@@ -1,236 +1,110 @@
 ---
 description: >-
-  Guide on how to implement your own account recovery UI powered by the
-  Authentication Flow API
+  Let users reset their password in your Custom UI, with a code or a link sent
+  by email, SMS or WhatsApp.
 ---
 
-# Implement a custom account recovery UI using Authentication Flow API
+# Account Recovery with Custom UI
 
-In this guide, you'll learn how to implement your own custom account recovery page that is powered by the Authentication Flow API.
+When a user forgets their password, your Custom UI can run the account recovery flow of the Authentication Flow API: find the account, send a code or a link, and set a new password.
 
-Before we continue, here's an overview of our objectives for this post:
+If you are new to building a Custom UI, read the [Authentication Flow API](authentication-flow-api.md) overview first.
 
-### What we will build
+## Prerequisites
 
-At the end of this guide we'll build a custom account recovery UI using Express.js that will do the following:
+* Custom UI is enabled for your project. [Contact us](https://www.authgear.com/talk-with-us) to enable Custom UI.
+* Your Custom UI already runs the [Authentication Flow API](authentication-flow-api.md) for sign-in.
 
-* Allow users to enter the phone number associated with their account as login ID.
-* Send an account recovery code to the phone number.
-* Provide a UI for the user to enter and verify the recovery code.
-* Finally, a UI for the user to set a new password for their account.
+## How it works
 
-### Prerequisites
+The default account recovery flow has four steps:
 
-To follow this guide, you should have the following:
+1. `identify`: the user enters the email address or phone number of their account.
+2. `select_destination`: the user chooses where to receive the code.
+3. `verify_account_recovery_code`: the user proves they received it.
+4. `reset_password`: the user sets a new password.
 
-* [Node.js](https://nodejs.org/) is installed on your local machine.
-* A code editor like VS Code, Sublime, Atom, or any editor you already use for JavaScript development.
-* Be comfortable working with CLI tools like NPM.
-* Last but not least, an Authgear account. Sign up for free [here](https://www.authgear.com/).
+How the user gets through step 3 depends on what Authgear sends:
 
-### Step 1: Set up your Authgear Project to use Custom UI
+| | Code | Link |
+|---|---|---|
+| **Sent by** | SMS, WhatsApp or email | Email |
+| **The user** | Types the 6-digit code into your page | Clicks a link that opens your reset page |
+| **Your UI passes the code** | With the flow's `state_token` | Without a `state_token`, which starts a new flow |
+| **After the reset** | Redirect to `finish_redirect_uri` to return to the app | Tell the user to sign in again |
 
-Using custom UI in your Authgear application requires setting the value for Custom UI URI to where your custom UI is hosted.
+A link may be opened on another device that has never seen the flow, so the reset page only has the code. The new flow it starts is not tied to the app's sign-in request, so it cannot return the user to your application.
 
-To set this value, log in to the Authgear Portal and navigate to **Applications** then select your application. Next, in your application's configuration page, scroll down to the Custom UI section and enter the URL for your custom UI.
+## Step 1: Choose code or link
 
-<figure><img src="../../../.gitbook/assets/authgear-config-app-custom-ui-url-2.png" alt=""><figcaption></figcaption></figure>
+1. In the Authgear Portal, go to **Authentication** > **Login Methods**.
+2. In the password settings, set **Reset password with email by** to **Link** or **One-time password (OTP)**, and **Reset password with phone by** to the channels you want.
+3. Click **Save**.
 
-For the example in this post, we'll be using CloudFlare Tunnel to expose the custom UI we'll be building so that we can have a public URL to enter in the **Custom UI URI** field in our Authgear application configuration.
+To change the messages, edit the reset password templates under **Branding** > **Email/SMS Templates**.
 
-If you're new to the Authentication Flow API, check this getting started post \[HERE(LINK)] to learn more about configuring your project for the API.
+If you use links, go to **Advanced** > **Edit Config** and add the URL of your reset page under the `ui` section:
 
-### Step 2: Create Express project
-
-Now let's create the Express project that we'll be using to implement the account recovery Custom UI.
-
-To create a new Express project create a new folder with the name "custom-recovery" on your computer using a file explorer or using the following command in PowerShell or Terminal:
-
-```sh
-mkdir custom-recovery
+```yaml
+ui:
+  custom_ui_endpoints:
+    account_recovery: "https://ui.example.com/reset"
 ```
 
-This folder will serve as your Express project folder.
+Reset links then point to this page, with the code added as a query parameter, for example `https://ui.example.com/reset?code=M6CGA4WV6M9XTXNWFYFHRQDWF6VFR7K4`. This applies to every application in the project, including those with their own Custom UI URI.
 
-Next, install the Express package by running the following command:
+## Step 2: Start the flow
 
-```sh
-npm i express
-```
+Link to your forgot password page from your sign-in page, and keep the query string your Custom UI received from Authgear, such as `client_id` and `x_ref`. Pass it on when you create the flow, so that the flow can return the user to your application at the end:
 
-Finally, create a new JavaScript file with the name "app.js" in the new folder you created earlier. This is the file where we'll implement our application logic.
+```http
+POST /api/v1/authentication_flows?client_id=...&x_ref=...
+Content-Type: application/json
 
-Add the following code to the new app.js file:
-
-```javascript
-const express = require('express');
-
-const app = express();
-const port = process.env.PORT || 3000;
-
-app.get('/', (req, res) => {
-    res.send(`
-    <p>A demo for account recovery using authflow API. Click on the following link to try it</p>
-    <a href="/recovery">Forgot password</a>
-    `)
-
-});
-
-app.get('/recovery', async (req, res)=> {
-    res.send("Test recovery");
-});
-
-app.listen(port, () => {
-    console.log(`server started on port ${port}!`);
-});
-```
-
-At this point, test your work so far by running the following command from the root of your Express project folder:
-
-```sh
-node app.js
-```
-
-Then go to your preferred web browser and visit [http://localhost:3000/](http://localhost:3000/).
-
-### Step 3: Create account recovery page
-
-Here we'll create the UI for the first page of the recovery flow. This will be a basic webpage with an input field for the user to enter their phone (login id) and a submit button.
-
-Open **app.js** in your code editor and update the content of the `app.get('/recovery')` route to the following:
-
-```javascript
-app.get('/recovery', async (req, res)=> {
-    const URLQuery = rawURLQuery(req.url);
-    res.send(`
-    <!DOCTYPE html>
-    <html lang="en">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
-            integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-        <title>Account recovery</title>
-    </head>
-
-    <body>
-        <div class="container pt-4">
-            <form class="" action="./recovery" method="POST" enctype="application/x-www-form-urlencoded">
-                <div class="">
-                    <label class="">
-                        Phone number (include country code)
-                    </label>
-                    <input name="phone" id="phone" type="text" class="form-control mb-2" placeholder="Enter your phone number" />
-                </div>
-                <input type="hidden" name="state_token" value="${await initRecovery(URLQuery)}">
-                <button type="submit" class="btn btn-primary">
-                    Submit
-                </button>
-            </form>
-        </div>
-    </body>
-    </html>
-    `);
-});
-```
-
-The above code refers to a `rawURLQuery()` and `initRecovery()` functions that we've not implemented yet. We'll implement the first function in this step and the second in the next step.
-
-The form we created using the above code looks like this:
-
-<figure><img src="../../../.gitbook/assets/authflow-example-recovery-1.png" alt=""><figcaption></figcaption></figure>
-
-Look for the following line of code in your **app.js** file:
-
-```javascript
-const port = process.env.PORT || 3000;
-```
-
-Then add the following code on a new line just below it:
-
-```javascript
-function rawURLQuery(url) {
-    const index = url.indexOf('?');
-    return (index === 0) ? url.substr(index + 1) : "";
+{
+    "type": "account_recovery",
+    "name": "default"
 }
 ```
 
-The above code implements the `rawURLQuery()` function we mentioned earlier. This function is a helper that helps us extract URL Query from the current request. We need a special URL Query from Authgear in order to get the **finish redirect URI** at the end of our recovery flow. You can learn more about the URL Query \[HERE(LINK)].
+The flow starts at the `identify` step. Pass the user's email address or phone number:
 
-### Step 3: Initialize the recovery flow
-
-In this step, we'll initialize a new authentication flow of type `account_recovery`.
-
-For this step and other steps that follow, we'll be making HTTP request to the Authentication Flow API using the Axios node package. Install Axios by running the following command:
-
-```sh
-npm i axios
-```
-
-Import Axios to your project by adding the following code to the top of app,js:
-
-```javascript
-const axios = require('axios');
-```
-
-Next, again, look for the following line in your app.js file:
-
-```javascript
-const port = process.env.PORT || 3000;
-```
-
-Add the following code on a new line just below it:
-
-```javascript
-const endpoint = "https://cube-crisp-110.authgear-staging.com";
-async function initRecovery(url_query) {
-
-    const url = `${endpoint}/api/v1/authentication_flows?${url_query}`;
-
-    const input = {
-        "type": "account_recovery",
-        "name": "default"
-    };
-
-    const headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-    }
-
-    try {
-        startRecovery = await axios.post(url, input, {
-            headers: headers
-        });
-
-        return startRecovery.data.result.state_token;
-    }
-    catch (error) {
-        console.log(error.response.data.error);
-        return error.response;
+```json
+{
+    "state_token": "authflowstate_blahblahblah",
+    "input": {
+        "identification": "email",
+        "login_id": "johndoe@example.com"
     }
 }
 ```
 
-The above code implements the `initRecovery()` function. The function sends the HTTP request that initializes a new account recovery flow and returns a `state_token`. We'll use this state\_token to continue to the next step of the flow. Hence we are passing the value for state\_token to the next step using `<input type="hidden">`.
+For a phone number, use `"identification": "phone"` and the number in E.164 format, such as `+85298765432`.
 
-The response to the HTTP request looks like this:
+## Step 3: Select where to send it
+
+The `select_destination` step lists where Authgear can send the code:
 
 ```json
 {
     "result": {
-        "state_token": "authflowstate_5QKK3BRPETYQ7SYWYFQ4N2MR3F0S8S0Q",
+        "state_token": "authflowstate_blahblahblah",
         "type": "account_recovery",
         "name": "default",
         "action": {
-            "type": "identify",
+            "type": "select_destination",
             "data": {
+                "type": "account_recovery_select_destination_data",
                 "options": [
                     {
-                        "identification": "email"
+                        "masked_display_name": "+8529876****",
+                        "channel": "sms",
+                        "otp_form": "code"
                     },
                     {
-                        "identification": "phone"
+                        "masked_display_name": "john****@example.com",
+                        "channel": "email",
+                        "otp_form": "link"
                     }
                 ]
             }
@@ -239,316 +113,74 @@ The response to the HTTP request looks like this:
 }
 ```
 
-### Step 4: Send recovery code
+Show the options, and pass the position of the chosen one:
 
-In this step, we'll implement the code that will send the recovery code to the user's phone after they enter their phone number on the form and click submit.
-
-Add a new `beginRecovery()` function to app.js (just below the `initRecovery()` function) using the following code:
-
-```javascript
-async function beginRecovery(login_id, state_token) {
-
-    const url = `${endpoint}/api/v1/authentication_flows/states/input`;
-
-    const input = {
-        "state_token": state_token,
-        "batch_input": [
-            {
-                "identification": "phone",
-                "login_id": login_id
-            },
-            {
-                "index": 0 //option of the channel the recovery code will be sent to
-            }
-        ]
-    };
-
-    const headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-    }
-
-    try {
-        const recoveryIdentityStep = await axios.post(url, input, {
-            headers: headers
-        });
-
-        return recoveryIdentityStep;
-    }
-    catch (error) {
-        console.log(error.response.data.error);
-        return error.response;
+```json
+{
+    "state_token": "authflowstate_blahblahblah",
+    "input": {
+        "index": 1
     }
 }
 ```
 
-The above code sends a request with the user's phone number (`login_id`) and the position of the channel (`index`) to which the code should be sent.
+The response is the `verify_account_recovery_code` step, with the chosen `channel` and `otp_form`.
 
-To enable Express to process form data correctly, add the following code on a new line to the top of app.js (just below `const app = express();`):
+## Step 4a: Verify a code
 
-```javascript
-app.use(express.urlencoded({ extended: true }));
-```
+When `otp_form` is `code`, show a code input and a resend button that is enabled after `can_resend_at`. Pass the code the user enters, with the `state_token`:
 
-Now create a POST route that will call the `beginRecovery()` function by adding the following code just below the `app.get('/recovery')` route:
-
-```javascript
-app.post('/recovery', async (req, res) => {
-    try {
-        const apiResponse = await beginRecovery(req.body.phone, req.body.state_token);
-        if (apiResponse.status == 200) {
-            req.session.recovery_response = apiResponse.data.result.action.data;
-            req.session.recovery_response.state_token = apiResponse.data.result.state_token;
-            res.redirect("/verifyRecovery");
-        } else {
-            res.send("Error!")
-        }
-    }
-    catch (error) {
-        console.log(error)
-        res.send("Error: authentication failed!");
-    }
-});
-```
-
-The above code will redirect the user to a `verifyRecovery` page if a recovery code was sent successfully. We'll implement this page in the next step.
-
-The above code uses express-session, so install the package by running the following command:
-
-```sh
-npm i express-session
-```
-
-Then import express-session to your app.js by adding this code to the top of the file:
-
-```javascript
-const session = require('express-session');
-```
-
-Finally, enable express-session as a middle-ware by adding for following code on a new line at the top of app.js (just below `const app = express();`):
-
-```javascript
-const session = require('express-session');
-```
-
-### Step 5: Verify recovery code
-
-Now let us implement the page where the user can enter the recovery code they got for verification.
-
-Add a new route to app.js to create the UI for the verification page:
-
-```javascript
-app.get('/verifyRecovery', async (req, res) => {
-    const recoveryResponseData = req.session.recovery_response;
-    res.send(`
-    <!DOCTYPE html>
-    <html lang="en">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
-            integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-        <title>Verify recovery code</title>
-    </head>
-
-    <body>
-        <div class="container pt-4">
-            <form class="" action="./verifyRecovery" method="POST" enctype="application/x-www-form-urlencoded">
-                <div class="">
-                <p>Email: ${recoveryResponseData.masked_display_name}</p>
-                    <label class="">
-                        Code
-                    </label>
-                    <input name="code" id="code" type="text" class="form-control mb-2" placeholder="Enter the Recovery code (000000 for this test) sent to the above email " />
-                </div>
-                <input type="hidden" name="state_token" value="${recoveryResponseData.state_token}">
-                <button type="submit" class="btn btn-primary">
-                    Verify
-                </button>
-
-                <div>
-                    <a href="/resendOtp">Resend Code</a>
-                    <span> (wait until ${recoveryResponseData.can_resend_at})</span>
-                </div>
-            </form>
-        </div>
-    </body>
-    </html>
-    `);
-});
-```
-
-Here is what the verify recovery code page looks like:
-
-<figure><img src="../../../.gitbook/assets/authflow-example-recovery-2.png" alt=""><figcaption></figcaption></figure>
-
-Next, add a new `verifyRecoveryCode()` function to app.js using the following code:
-
-```javascript
-async function verifyRecoveryCode(code, state_token) {
-
-    const url = `${endpoint}/api/v1/authentication_flows/states/input`;
-
-    const input = {
-        "state_token": state_token,
-        "input": {
-            "account_recovery_code": code
-        }
-    };
-
-    const headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-    }
-
-    try {
-        const verifyCodeStep = await axios.post(url, input, {
-            headers: headers
-        });
-
-        return verifyCodeStep;
-    }
-    catch (error) {
-        return error.response;
+```json
+{
+    "state_token": "authflowstate_blahblahblah",
+    "input": {
+        "account_recovery_code": "123456"
     }
 }
 ```
 
-The above code will send the request to the Authentication Flow API with the account recovery code a user enters.
+To resend, pass `{"resend": true}` instead.
 
-To finish up the recovery code verification process, add a new route that will handle the form submission using the following code:
+## Step 4b: Verify a link
 
-```javascript
-app.post('/verifyRecovery', async (req, res) => {
-    try {
-        const apiResponse = await verifyRecoveryCode(req.body.code, req.body.state_token);
-        if (apiResponse.status == 200) {
-            req.session.verify_step_state_token = apiResponse.data.result.state_token;
-            res.redirect("/setPassword");
-        } else {
-            res.send("Error!")
-        }
-    }
-    catch (error) {
-        console.log(error)
-        res.send("Error: authentication failed!");
-    }
-});
-```
+When `otp_form` is `link`, show "We sent a reset link to `masked_display_name`". Nothing else happens on this page.
 
-The code sample above will redirect the user to a `setPassword` page after successful verification of the recovery code they entered. In the next step, we'll implement the page where the user can set a new password.
+On your reset page, read `code` from the URL and pass it as `account_recovery_code`, **without** a `state_token`:
 
-### Step 6: Implement set new password page
+```http
+POST /api/v1/authentication_flows/states/input
+Content-Type: application/json
 
-The final step of the account recovery process is for the user to set a new password for their account. In this step, we'll implement the UI for that.
-
-First, add a new route to your app.js to create the UI using the following code:
-
-```javascript
-app.get('/setPassword', async (req, res) => {
-    res.send(`
-    <!DOCTYPE html>
-    <html lang="en">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"
-            integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-        <title>Set new password</title>
-    </head>
-
-    <body>
-        <div class="container pt-4">
-            <form class="" action="./setPassword" method="POST" enctype="application/x-www-form-urlencoded">
-                <div class="">
-                <p>Set new password</p>
-                </div>
-                <div class="form-group">
-                    <label>
-                        New Password
-                    </label>
-                    <input name="password" type="password" class="form-control mb-2" placeholder="Enter your password" />
-                </div>
-                <div class="form-group">
-                    <label>
-                        Repeat Password
-                    </label>
-                    <input name="password2" type="password" class="form-control mb-2" placeholder="Enter your password" />
-                </div>
-                <input type="hidden" name="state_token" value="${req.session.verify_step_state_token}">
-                <button type="submit" class="btn btn-primary">
-                    Submit
-                </button>
-            </form>
-        </div>
-    </body>
-    </html>
-    `);
-});
-```
-
-The above code will implement a page that looks like this:
-
-<figure><img src="../../../.gitbook/assets/authflow-example-recovery-3.png" alt=""><figcaption></figcaption></figure>
-
-Add a new `recoverySetPassword()` function to app.js using the following code:
-
-```javascript
-async function recoverySetPassword(password, state_token) {
-    const url = `${endpoint}/api/v1/authentication_flows/states/input`;
-
-    const input = {
-        "state_token": state_token,
-        "input": {
-            "new_password": password
-        }
-    };
-
-    const headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-    }
-
-    try {
-        const verifyCodeStep = await axios.post(url, input, {
-            headers: headers
-        });
-
-        return verifyCodeStep;
-    }
-    catch (error) {
-        console.log(error.response.data.error);
-        return error.response;
+{
+    "input": {
+        "account_recovery_code": "M6CGA4WV6M9XTXNWFYFHRQDWF6VFR7K4"
     }
 }
 ```
 
-Next, create the route that will handle the submission of the set new password form using the following:
+The response is the `reset_password` step of a new flow, with a new `state_token`. Use it for the next step.
 
-```javascript
-app.post('/setPassword', async (req, res) => {
-    try {
-        const apiResponse = await recoverySetPassword(req.body.password, req.body.state_token);
-        if (apiResponse.status == 200 && apiResponse.data.result.action.data.finish_redirect_uri !== undefined) {
-            //password reset complete, return control back to Authgear
-            res.redirect(apiResponse.data.result.action.data.finish_redirect_uri);
-        } else {
-            res.send(apiResponse.data)
-        }
+## Step 5: Set the new password
+
+The `reset_password` step includes the `password_policy`, which you can use to show the password requirements. Pass the new password:
+
+```json
+{
+    "state_token": "authflowstate_blahblahblah",
+    "input": {
+        "new_password": "a.new.password.that.meets.the.policy"
     }
-    catch (error) {
-        console.log(error)
-        res.send("Error: account recovery failed!");
-    }
-});
+}
 ```
 
-If the new password is set successfully, the above code will return control to Authgear to complete the rest of the authentication flow and return to your application. This is done by redirecting the client to the `finish_redirect_uri`.
+When the flow finishes:
 
-### Conclusion
+* **Code:** redirect the user to `finish_redirect_uri` in the response. Authgear then continues the sign-in and returns the user to your application.
+* **Link:** there is no `finish_redirect_uri`. Show "Your password has been reset" and a link to your sign-in page.
 
-And there you have it, you've successfully implemented your own custom password recovery UI powered by the Authentication Flow API.
+## Error handling
 
-For our example application, we used the phone number as `login_id` and the channel for receiving the recovery code. In a real app, you may use another channel such as email instead or even support both depending on what is available for the user.
+| `reason` | `code` | When | What to show |
+|---|---|---|---|
+| `PasswordResetFailed` | 400 | The code is wrong, expired, or has already been used. | For a code, "Incorrect code". For a link, "This link is invalid, used or expired." with a way to request a new one. |
+| `PasswordPolicyViolated` | 400 | The new password does not meet the password policy. | The unmet requirements, and let the user try again. |
