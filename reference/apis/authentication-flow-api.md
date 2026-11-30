@@ -812,7 +812,7 @@ This is a special kind of response that is returned at the end of the authentica
 ```
 
 * The value for `action.type` for the finish response is "finished" as this is the end of the authentication flow.
-* `action.data.finish_redirect_uri` contains a URL that can be used to hand the authentication process back to Authgear so that it can redirect the user back to the client application. You can hand the authentication process back to Authgear by simply initiating a redirect to the URL in `action.data.finish_redirect_uri` from your custom authentication UI. See our example of [using the finish\_redirect\_uri to complete a signup flow](https://docs.authgear.com/how-to-guide/custom-ui/implement-authentication-flow-api-using-express#step-7-complete-the-signup-flow).
+* `action.data.finish_redirect_uri` contains a URL that can be used to hand the authentication process back to Authgear so that it can redirect the user back to the client application. You can hand the authentication process back to Authgear by simply initiating a redirect to the URL in `action.data.finish_redirect_uri` from your custom authentication UI. See our example of [using the finish\_redirect\_uri to complete a signup flow](../../customization/ui-customization/custom-ui/implement-authentication-flow-api-using-express.md#step-7-complete-the-signup-flow).
 
 ## 3.0 Input: Identifications
 

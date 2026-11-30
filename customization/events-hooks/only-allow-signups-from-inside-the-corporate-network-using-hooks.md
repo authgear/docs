@@ -6,7 +6,7 @@ hidden: true
 
 Authgear Webhook is a feature that sends notifications in the form of HTTP requests to an external URL that you specify when certain events occur. For example, Webhook can send the user.pre\_create event just before a new user is created.
 
-Webhooks also listen for response from your external services. For [blocking events](https://docs.authgear.com/how-to-guide/events-hooks#blocking-events), this response determines if the process that triggered the event should continue to completion or be terminated. In this post, we'll use a blocking event and a custom webhook endpoint to restrict user signup to only devices from inside a corporate network.
+Webhooks also listen for response from your external services. For [blocking events](README.md#blocking-events), this response determines if the process that triggered the event should continue to completion or be terminated. In this post, we'll use a blocking event and a custom webhook endpoint to restrict user signup to only devices from inside a corporate network.
 
 ## How to Prevent or Allow Signups Using Webhooks
 
@@ -153,7 +153,7 @@ At this point, if you deploy your endpoint and try signing up from the allowed I
 
 ## Only Allow Signups from Inside the Corporate Network using JavaScript/TypeScript Hooks
 
-Authgear offers an alternative for regular webhooks called the [JavaScript/TypeScript hooks](https://docs.authgear.com/how-to-guide/events-hooks/denohooks). This kind of hook makes it possible to implement our earlier solution without hosting an external endpoint. In the following section, we'll walk through the steps for allowing signups from inside a corporate network only using the Typescript hook.
+Authgear offers an alternative for regular webhooks called the [JavaScript/TypeScript hooks](denohooks.md). This kind of hook makes it possible to implement our earlier solution without hosting an external endpoint. In the following section, we'll walk through the steps for allowing signups from inside a corporate network only using the Typescript hook.
 
 ### Step 1: Configure TypeScript Hook on Authgear Portal
 

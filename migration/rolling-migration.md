@@ -145,7 +145,7 @@ We offer SDKs for the following platforms to integrate Authgear into your app se
 * [Android](https://docs.authgear.com/get-started/native-mobile-app/android)
 * [iOS](https://docs.authgear.com/get-started/native-mobile-app/ios)
 * [Flutter](https://docs.authgear.com/get-started/native-mobile-app/flutter)
-* [Ionic](https://docs.authgear.com/get-started/native-mobile-app/ionic-sdk)
+* [Ionic](../get-started/native-mobile-app/ionic.md)
 
 Alternatively, you can manually add Authgear to any app as an [OAuth 2.0 provider](https://docs.authgear.com/get-started/regular-web-app).
 

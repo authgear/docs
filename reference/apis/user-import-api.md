@@ -67,7 +67,7 @@ The Initiate Import endpoint accepts JSON input via an HTTP(S) request body. The
 
 #### Input Format <a href="#input-format" id="input-format"></a>
 
-The [endpoint that initiates an import](https://docs.authgear.com/how-to-guide/user-management/import-users-using-user-import-api#initiate-import) accepts JSON input via an HTTP request body. The following sample JSON document shows the expected structure and fields of the input:
+The [endpoint that initiates an import](#initiate-import) accepts JSON input via an HTTP request body. The following sample JSON document shows the expected structure and fields of the input:
 
 ```json
 {
@@ -135,7 +135,7 @@ The [endpoint that initiates an import](https://docs.authgear.com/how-to-guide/u
 
 To understand the input better, let's take a close look at the three fields (`upsert`, `identifier`, `records`) that are directly on the root of the above JSON document.
 
-* `upsert`: This is an optional boolean that is `false` by default. When the value for this field is set to `true` and a user already exists with the same identity, the user's data is updated based on the [update behavior](https://docs.authgear.com/how-to-guide/user-management/import-users-using-user-import-api#update-behavior) for each attribute.
+* `upsert`: This is an optional boolean that is `false` by default. When the value for this field is set to `true` and a user already exists with the same identity, the user's data is updated based on the [update behavior](#update-behavior) for each attribute.
 * `identifier`: This field is required. It tells Authgear what attribute to use to identify an existing user. The following strings are the accepted values: `preferred_username`, `email`, and `phone_number`.
 * `records`: This is where a developer can provide the data of all the users they wish to import in an array. Each direct object in the array represents a single user. Within the object, you can define the standard attributes for the user using the various fields as shown in the sample above. You may also define custom attributes in an object nested inside the `custom_attributes` field as also shown above.
 

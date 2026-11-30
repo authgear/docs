@@ -75,7 +75,7 @@ Examples of blocking events Authgear supports include: `user.pre_create`, `user.
 
 Claims contain details that can be used to identify a user or application. They are typically included in the authentication tokens such as JWT and can contain details like username, scope, and role.
 
-See [this post](https://docs.authgear.com/how-to-guide/integration/add-custom-fields-to-a-jwt-access-token) for instructions on how to add custom fields (details) to Authgear's JWT access token to meet your specific needs.
+See [this post](../admin/user-profiles/add-custom-fields-to-a-jwt-access-token.md) for instructions on how to add custom fields (details) to Authgear's JWT access token to meet your specific needs.
 
 ### Client ID
 
