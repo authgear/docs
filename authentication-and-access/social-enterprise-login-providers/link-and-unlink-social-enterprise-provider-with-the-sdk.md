@@ -1,3 +1,10 @@
+---
+description: >-
+  Let signed-in users link a social or enterprise login provider, such as
+  Google, to their account and unlink it later from your own UI with the
+  Authgear web SDK.
+---
+
 # Link and Unlink Social/Enterprise Provider with the SDK
 
 Let signed-in users connect a social or enterprise login provider to their account, and disconnect it later, from your own UI. This guide uses Google as the example provider, but the same code works for any OAuth provider you have configured.

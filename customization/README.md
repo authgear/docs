@@ -1,3 +1,10 @@
+---
+description: >-
+  Customize Authgear for your product: use a custom domain, your own email and
+  SMS providers, events and hooks, and a branded built-in UI or your own custom
+  UI.
+---
+
 # Customization
 
 This section covers customizing Authgear including custom domains, providers, hooks, and UI customization.

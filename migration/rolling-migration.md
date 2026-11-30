@@ -1,3 +1,9 @@
+---
+description: >-
+  Move users to Authgear gradually while your old authentication system keeps
+  running, for example by sending new sign-ups to Authgear first.
+---
+
 # Rolling migration
 
 With rolling migration, you can gradually transfer user data from your old system to Authgear. For example, you can move users with certain feature flags, like users from specific regions. Or configure your application such that all new sign-ups use Authgear.
@@ -145,7 +151,7 @@ We offer SDKs for the following platforms to integrate Authgear into your app se
 * [Android](https://docs.authgear.com/get-started/native-mobile-app/android)
 * [iOS](https://docs.authgear.com/get-started/native-mobile-app/ios)
 * [Flutter](https://docs.authgear.com/get-started/native-mobile-app/flutter)
-* [Ionic](https://docs.authgear.com/get-started/native-mobile-app/ionic-sdk)
+* [Ionic](../get-started/native-mobile-app/ionic.md)
 
 Alternatively, you can manually add Authgear to any app as an [OAuth 2.0 provider](https://docs.authgear.com/get-started/regular-web-app).
 

@@ -1,3 +1,9 @@
+---
+description: >-
+  Use the optional OkHttp interceptor in the Authgear Android SDK to refresh the
+  access token and add it to the header of your API requests automatically.
+---
+
 # Android OKHttp Interceptor Extension (Optional)
 
 The Authgear Android SDK provides an optional `Okhttp` interceptor which handles everything from refreshing the access token to putting the access token in the header.

@@ -34,7 +34,7 @@ To follow this guide seamlessly, make sure to have the following:
 * Node.js installed on your local machine
 * Android Studio (for building the Android client of your application)
 * Xcode (for building the iOS client of your application)
-* An Authgear account. You can sign up for one for free [here](https://authgear.com/).
+* An Authgear account. You can sign up for one for free [here](https://www.authgear.com/).
 * Any code editor (VS Code, Sublime, etc)
 
 Follow this guide to add Authgear to your Ionic app in 🕐 10 minutes.

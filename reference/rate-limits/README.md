@@ -89,4 +89,4 @@ The rate limits under this section apply to all messages (email and SMS) your Au
 
 ### Customizing Default Limits
 
-Where the default rate limits do not work for your specific use case, you can [contact us](https://www.authgear.com/schedule-demo) for further discussions on customizing the default limits for your project.
+Where the default rate limits do not work for your specific use case, you can [contact us](https://www.authgear.com/schedule-demo/) for further discussions on customizing the default limits for your project.

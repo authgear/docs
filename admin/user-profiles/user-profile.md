@@ -1,3 +1,9 @@
+---
+description: >-
+  User profiles in Authgear combine OIDC standard attributes and your own custom
+  attributes. Learn what each attribute holds and who can see or edit it.
+---
+
 # What is User Profile
 
 The user profiles contain information about your end-users such as name, email, addresses, and their unique identifier. You can manage the profiles via the Portal & Admin API. The end-users can also manage their own profile through the Profile section in the [User Setting page](../../customization/ui-customization/built-in-ui/user-settings.md) provided by the AuthUI.

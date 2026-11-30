@@ -62,7 +62,7 @@ The button customization option lets you customize multiple properties of the bu
 
 #### 8. Links
 
-Under the Links section, you'll find options to set the text color for links in AuthUI and also options for configuring [Privacy Policy, Terms of Service](https://docs.authgear.com/how-to-guide/built-in-ui/privacy-policy-terms-of-service), and [Customer Support](https://docs.authgear.com/how-to-guide/built-in-ui/customer-support-link) that are linked on AuthUI.
+Under the Links section, you'll find options to set the text color for links in AuthUI and also options for configuring [Privacy Policy, Terms of Service](privacy-policy-terms-of-service.md), and [Customer Support](customer-support-link.md) that are linked on AuthUI.
 
 **Link color:** Use this option to set the text color for links in AuthUI. The value should be a hexadecimal color code.
 
@@ -90,7 +90,7 @@ The Input field section contains options for styling text input fields in AuthUI
 
 #### 10. Back to your app
 
-Use this option to add a button under the [user settings page](https://docs.authgear.com/how-to-guide/built-in-ui/auth-ui) to navigate the user to your website.
+Use this option to add a button under the [user settings page](user-settings.md) to navigate the user to your website.
 
 #### 11. Authgear branding
 

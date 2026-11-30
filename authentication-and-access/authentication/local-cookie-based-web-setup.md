@@ -159,7 +159,7 @@ server {
 {% endtab %}
 {% endtabs %}
 
-In the above examples, nginx will also authenticate requests by creating sub-requests to the Authgear internal endpoint. You can learn more [here](https://docs.authgear.com/deploy-on-your-cloud/auth-nginx#add-nginx).
+In the above examples, nginx will also authenticate requests by creating sub-requests to the Authgear internal endpoint. You can learn more [here](../../deployment/production-deployment/auth-nginx.md#add-nginx).
 
 ## Finish
 

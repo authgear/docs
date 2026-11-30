@@ -1,3 +1,10 @@
+---
+description: >-
+  The JWT access tokens Authgear issues to machine-to-machine (M2M)
+  applications, what each claim means, and what your API should check before
+  accepting one.
+---
+
 # M2M Tokens
 
 In M2M authorization, the access token issued to the applications takes the **JWT** (JSON Web Token) format. A typical payload of the access tokens issued to M2M applications looks like this:

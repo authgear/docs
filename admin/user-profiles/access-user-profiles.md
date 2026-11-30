@@ -62,7 +62,7 @@ Authgear ships default access rights for every standard attribute. You can see a
 ### Prerequisites
 
 * **An Authgear account:** You need an Authgear account to follow this guide. If you don't have one, you can[ create it for free](https://accounts.portal.authgear.com/signup) on the Authgear website.
-* **A Registered App:** You need a [registered application](https://docs.authgear.com/get-started/website#setup-application-in-authgear) (client) in Authgear.
+* **A Registered App:** You need a [registered application](../../get-started/single-page-app/website.md#setup-application-in-authgear) (client) in Authgear.
 
 ### 1. Access user profiles from the Authgear UI portal
 

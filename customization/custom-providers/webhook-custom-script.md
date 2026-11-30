@@ -16,7 +16,7 @@ In this guide, you'll learn how to switch from the default SMS provider to just 
 * An Authgear project with the Custom SMS Gateway feature enabled.
 
 {% hint style="info" %}
-**Note:** Your project must be on an enterprise plan to use the Custom SMS Provider feature. [Contact us](https://www.authgear.com/schedule-demo) for more details.
+**Note:** Your project must be on an enterprise plan to use the Custom SMS Provider feature. [Contact us](https://www.authgear.com/schedule-demo/) for more details.
 {% endhint %}
 
 ### Step 1: Enable Custom SMS Gateway

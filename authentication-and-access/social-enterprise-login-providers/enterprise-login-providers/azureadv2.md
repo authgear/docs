@@ -1,3 +1,10 @@
+---
+description: >-
+  Set up Sign in with Microsoft Entra ID (formerly Azure AD) in Authgear:
+  register an application in your tenant, then add its details in the Authgear
+  Portal.
+---
+
 # Connect Apps to Microsoft Entra ID (Azure AD)
 
 {% hint style="info" %}

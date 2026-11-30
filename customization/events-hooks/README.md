@@ -1,3 +1,9 @@
+---
+description: >-
+  Run your own logic when users sign up, log in and more. Learn how blocking and
+  non-blocking events reach your webhooks and TypeScript hooks in Authgear.
+---
+
 # Events and Hooks
 
 Events are real-time notifications your webhooks or TypeScript hook handlers receive when key actions happen (e.g. new user signup). You can set up multiple hooks for the same event.&#x20;

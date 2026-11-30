@@ -1,3 +1,10 @@
+---
+description: >-
+  Enable single sign-on (SSO) across your token-based websites and mobile apps
+  with the Authgear SDK, so users who signed in to one app continue with one
+  click.
+---
+
 # SSO with Mobile App / Web SPA
 
 If you are building token-based websites or mobile apps, you can enable the SSO feature via the SDK.

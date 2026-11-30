@@ -25,7 +25,7 @@ Before you get started, you will need the following:
 
 ### Part 1: Configure Authgear
 
-To use Authgear services, you’ll need to have an application set up in the Authgear [Dashboard](http://portal.authgear.com/). The Authgear application is where you will configure how you want authentication to work for the project you are developing.
+To use Authgear services, you’ll need to have an application set up in the Authgear [Dashboard](https://portal.authgear.com/). The Authgear application is where you will configure how you want authentication to work for the project you are developing.
 
 #### Step 1: Configure an application
 
@@ -188,4 +188,4 @@ You have successfully configured a Spring Boot application to use Authgear for a
 
 ### Next steps
 
-There is so much more you can do with Authgear. Explore other means of login methods such as using [Magic links](https://docs.authgear.com/strategies/email-login-link) in an email, [social logins](https://docs.authgear.com/strategies/how-to-setup-sso-integrations), or [WhatsApp OTP](https://docs.authgear.com/strategies/whatsapp-otp-login). For the current application, you can also [add more users](https://docs.authgear.com/strategies/user-identity-and-authenticator) from the Authgear portal.
+There is so much more you can do with Authgear. Explore other means of login methods such as using [Magic links](../../authentication-and-access/authentication/add-email-magic-link-login.md) in an email, [social logins](../../authentication-and-access/social-enterprise-login-providers/README.md), or [WhatsApp OTP](../../authentication-and-access/authentication/whatsapp-otp-login.md). For the current application, you can also [add more users](../../concepts/user-identity-and-authenticator.md) from the Authgear portal.

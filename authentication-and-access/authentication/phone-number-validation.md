@@ -1,3 +1,9 @@
+---
+description: >-
+  Check the phone numbers users enter with libphonenumber, or validate only the
+  country code, without sending an SMS or WhatsApp message to verify them.
+---
+
 # Phone Number Validation
 
 Use the Phone Number Validation Settings to configure your app to check the phone number your users enter without depending on SMS or WhatsApp for validation and verification.

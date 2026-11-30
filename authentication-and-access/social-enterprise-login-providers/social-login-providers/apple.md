@@ -1,3 +1,10 @@
+---
+description: >-
+  Set up Sign in with Apple in Authgear: meet the Apple Developer Account and
+  domain prerequisites, then configure Sign in with Apple in the Authgear
+  Portal.
+---
+
 # Connect Apps to Apple
 
 ## Prerequisite

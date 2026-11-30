@@ -1,3 +1,10 @@
+---
+description: >-
+  Deploy Authgear on Kubernetes with the official Helm charts: requirements,
+  provisioning the cluster and services, installing, upgrading and
+  troubleshooting.
+---
+
 # Deploy with Helm chart
 
 [authgear/helm-charts](https://github.com/authgear/helm-charts) is the recommended way to deploy Authgear on Kubernetes.

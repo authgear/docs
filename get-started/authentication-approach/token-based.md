@@ -64,6 +64,6 @@ Choose your platform below:
 
 ### 2. Backend Integration
 
-{% content-ref url="../backend-api/backend-integration.md" %}
-[backend-integration.md](../backend-api/backend-integration.md)
+{% content-ref url="../backend-api/" %}
+[backend-api](../backend-api/)
 {% endcontent-ref %}

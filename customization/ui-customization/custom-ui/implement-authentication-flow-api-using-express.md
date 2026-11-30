@@ -28,7 +28,7 @@ In order to follow along with the example in this post, you should have the foll
 * A code editor such as VS Code, Sublime, Atom, etc.
 * An Authgear account. You can create one for free [here](https://www.authgear.com/).
 * Be familiar with CLI tools like npm.
-* Enable Custom UI for your Authgear Project. [Contact us](https://www.authgear.com/talk-with-us) to enable custom UI.
+* Enable Custom UI for your Authgear Project. [Contact us](https://www.authgear.com/schedule-demo/) to enable custom UI.
 
 Next, set up your Authgear project to use custom authentication UI by following the steps below.
 

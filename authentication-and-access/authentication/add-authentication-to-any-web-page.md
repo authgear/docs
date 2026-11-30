@@ -228,7 +228,7 @@ Let’s breakdown down `app.js` code in the previous section and understand how 
 
 <figure><img src="../../.gitbook/assets/Untitled (9).png" alt=""><figcaption></figcaption></figure>
 
-Go ahead and create a new user or log in using an email (we specified the Passwordless Email login method in the first part). When you try to log in with your email, you should receive a [magic link](https://docs.authgear.com/strategies/email-login-link) to your email box to confirm login operation.
+Go ahead and create a new user or log in using an email (we specified the Passwordless Email login method in the first part). When you try to log in with your email, you should receive a [magic link](add-email-magic-link-login.md) to your email box to confirm login operation.
 
 <div><figure><img src="../../.gitbook/assets/Untitled (11).png" alt=""><figcaption></figcaption></figure> <figure><img src="../../.gitbook/assets/Untitled (10).png" alt=""><figcaption></figcaption></figure></div>
 

@@ -316,4 +316,4 @@ We also tried out an example of using the Authgear authorization code to retriev
 
 Here's a link complete source code for [our example app on Github](https://github.com/authgear/authgear-example-php).
 
-There's so much more you can do with Authgear and you can continue learning by checking out more topics on the [documentation page](https://docs.authgear.com/get-started).
+There's so much more you can do with Authgear and you can continue learning by checking out more topics on the [documentation page](../../README.md).

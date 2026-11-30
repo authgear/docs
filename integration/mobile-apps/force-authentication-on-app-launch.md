@@ -1,3 +1,9 @@
+---
+description: >-
+  Make users sign in every time they open your mobile app, as banking apps do,
+  by storing the refresh token in transient storage with the Authgear SDK.
+---
+
 # Force authentication on app launch
 
 If your mobile app has security requirements similar to that of mobile banking applications, you may want the end-users to authenticate themselves every time they use your app.

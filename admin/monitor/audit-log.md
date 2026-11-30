@@ -1,3 +1,9 @@
+---
+description: >-
+  View and retrieve the audit log of user activities in Authgear, in the Portal
+  or through the Admin API, to look into security issues and monitor usage.
+---
+
 # Audit Log For Users Activities
 
 Authgear provides the event logs for you to analyze security issues and monitor the business.

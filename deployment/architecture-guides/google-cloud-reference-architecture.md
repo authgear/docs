@@ -1,3 +1,9 @@
+---
+description: >-
+  Reference architecture for running Authgear on Google Cloud, with the cloud
+  resources it needs, such as Google Kubernetes Engine, and suggested sizes.
+---
+
 # Google Cloud Reference Architecture
 
 <figure><img src="../../.gitbook/assets/authgear-infra-gcp.png" alt=""><figcaption></figcaption></figure>

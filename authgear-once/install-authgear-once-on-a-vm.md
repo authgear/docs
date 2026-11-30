@@ -27,7 +27,7 @@ You can get started with Authgear ONCE in these 4 steps:
 
 ### 1. Get Authgear ONCE License
 
-Visit [authgear.com](https://authgear.com/) to purchase a one-time license for ONCE. Once the purchase is complete, you'll receive an email with your license and instructions on how to use it.
+Visit [authgear.com](https://www.authgear.com/) to purchase a one-time license for ONCE. Once the purchase is complete, you'll receive an email with your license and instructions on how to use it.
 
 Each license and each installation contains 1 Authgear project. To create multiple projects, you need to buy multiple licenses.
 
@@ -69,4 +69,4 @@ Once the installation is complete, log in to `authgear-portal.your-domain.com`  
 
 Congratulations on installing your own instance of Authgear ONCE. You can continue reading the [official Authgear documentation site](https://docs.authgear.com/) to learn more about using all the features of Authgear.\
 \
-Contact support [here](https://www.authgear.com/schedule-demo), if you have any questions or need help with your setup.
+Contact support [here](https://www.authgear.com/schedule-demo/), if you have any questions or need help with your setup.

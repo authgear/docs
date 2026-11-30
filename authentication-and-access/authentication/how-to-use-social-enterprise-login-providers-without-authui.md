@@ -12,7 +12,7 @@ In this post, you'll learn how to use the `x_oauth_provider_alias` parameter to 
 
 ### Pre-requisite
 
-* An Authgear account. Create one for free [here](https://authgear.com).
+* An Authgear account. Create one for free [here](https://www.authgear.com/).
 
 ### What We Will Build
 

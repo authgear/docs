@@ -1,3 +1,10 @@
+---
+description: >-
+  Set up Sign in with Microsoft AD FS: create an application on your AD FS
+  server, then add its client ID, secret and discovery endpoint in the Authgear
+  Portal.
+---
+
 # Connect Apps to Microsoft AD FS
 
 ## Prerequisite

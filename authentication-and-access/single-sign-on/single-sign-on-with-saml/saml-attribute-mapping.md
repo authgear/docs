@@ -1,3 +1,9 @@
+---
+description: >-
+  Add UserInfo fields such as email, phone number or name to the SAML assertion
+  Authgear sends, mapped from the user profile or set with a Go text template.
+---
+
 # SAML Attribute Mapping
 
 By default, Authgear includes only the `sub` field in the SAML assertion. SAML Attribute Mapping lets you add other UserInfo fields, such as email, phone number, or name, so your SAML service provider receives the user data it needs.

@@ -1,3 +1,9 @@
+---
+description: >-
+  Add WeChat Login to your website with Authgear, using a web application
+  registered on the WeChat Open Platform (微信开放平台).
+---
+
 # Connect Websites to WeChat
 
 {% hint style="info" %}

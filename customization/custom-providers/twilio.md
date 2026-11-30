@@ -14,7 +14,7 @@ By configuring your Authgear project to use Twilio as a custom SMS provider, you
 * An Authgear project with the Custom SMS Gateway feature enabled.
 
 {% hint style="info" %}
-**Note:** Your project must be on an enterprise plan to use the Custom SMS Provider feature. [Contact us](https://www.authgear.com/schedule-demo) for more details.
+**Note:** Your project must be on an enterprise plan to use the Custom SMS Provider feature. [Contact us](https://www.authgear.com/schedule-demo/) for more details.
 {% endhint %}
 
 ### Step 1: Enable Custom SMS Gateway
@@ -26,7 +26,7 @@ Next, toggle the **Enable Custom SMS Gateway** switch on to enable the SMS Gatew
 <figure><img src="../../../.gitbook/assets/authgear-custom-sms.png" alt=""><figcaption><p>authgear custom sms gateway</p></figcaption></figure>
 
 {% hint style="info" %}
-**Note:** Your project must be on an enterprise plan to use the Custom SMS Provider feature. [Contact us](https://www.authgear.com/schedule-demo) for more details.
+**Note:** Your project must be on an enterprise plan to use the Custom SMS Provider feature. [Contact us](https://www.authgear.com/schedule-demo/) for more details.
 {% endhint %}
 
 ### Step 2: Link Twilio Account Credentials

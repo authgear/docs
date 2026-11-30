@@ -12,7 +12,7 @@ In this guide, you'll learn how to set up SAML with Authgear as an Identity Prov
 
 ### Prerequisites
 
-* An Authgear account. [Sign up](https://authgear.com) for free.
+* An Authgear account. [Sign up](https://www.authgear.com/) for free.
 * A Salesforce account.
 * Email login enabled in your Authgear project. Authgear sends the user's email address to Salesforce, so every user who signs in to Salesforce needs one.
 

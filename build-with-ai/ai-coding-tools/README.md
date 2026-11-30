@@ -1,3 +1,9 @@
+---
+description: >-
+  Install Authgear Skills to help AI coding agents such as Claude Code, Cursor,
+  Codex and Gemini CLI add Authgear login to your projects correctly.
+---
+
 # Skills for AI Agent
 
 [Authgear Skills](https://github.com/authgear/authgear-skills) are installable skills for AI coding agents (Cursor, Claude Code, Codex, OpenCode, Gemini CLI, and similar) to integrate Authgear into your projects.

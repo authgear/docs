@@ -1,3 +1,10 @@
+---
+description: >-
+  How to generate the global node IDs that the Authgear Admin GraphQL API uses,
+  by base64url-encoding the node type and ID, with examples in several
+  languages.
+---
+
 # Using global node IDs
 
 The node `id` is a globally unique identifier of an object. It is needed when you call the GraphQL query and mutation. In this section, we will go through how to generate the node ID for calling the Admin GraphQL API.

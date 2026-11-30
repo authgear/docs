@@ -19,7 +19,7 @@ You can also [add custom attributes](README.md) to [User Profiles](README.md) on
 ## Prerequisites
 
 * **An Authgear account:** You need an Authgear account to follow this guide. If you don't have one, you can [create it for free](https://accounts.portal.authgear.com/signup) on the Authgear website.
-* **A Registered App:** You need a [registered application](https://docs.authgear.com/get-started/website#setup-application-in-authgear) (client) in Authgear.
+* **A Registered App:** You need a [registered application](../../get-started/single-page-app/website.md#setup-application-in-authgear) (client) in Authgear.
 
 ## Mutation on Access Tokens
 
@@ -132,7 +132,7 @@ curl --request POST \
 
 **Step 5: Verify custom attributes in the access token**
 
-Finally, we can debug the access token using the [JWT Debugger tool](https://www.authgear.com/tools/jwt-jwe-debugger) to see if the custom field and value we added previously are there inside the JWT payload.
+Finally, we can debug the access token using the [JWT Debugger tool](https://www.authgear.com/tools/jwt-jwe-debugger/) to see if the custom field and value we added previously are there inside the JWT payload.
 
 <img src="../.gitbook/assets/image (17).png" alt="" data-size="original">
 

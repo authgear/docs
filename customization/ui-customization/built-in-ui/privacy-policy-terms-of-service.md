@@ -1,3 +1,9 @@
+---
+description: >-
+  Add links to your privacy policy and terms of service on the Authgear sign-up
+  page, in the Portal or by editing the translation file.
+---
+
 # Privacy Policy & Terms of Service Links
 
 You can add a privacy policy and a terms of service link to the sign up page.&#x20;

@@ -1,3 +1,9 @@
+---
+description: >-
+  Reference for the Authgear APIs, including the Admin API and Authentication
+  Flow API, OAuth 2.0 and OpenID Connect endpoints, tokens and rate limits.
+---
+
 # API Reference
 
 This section contains comprehensive API documentation for Authgear.
