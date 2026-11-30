@@ -27,3 +27,7 @@ You can build your own custom UI powered by the new Authentication Flow API. Her
 {% content-ref url="single-sign-on-continuation-with-custom-ui.md" %}
 [single-sign-on-continuation-with-custom-ui.md](single-sign-on-continuation-with-custom-ui.md)
 {% endcontent-ref %}
+
+{% content-ref url="login-link-with-custom-ui.md" %}
+[login-link-with-custom-ui.md](login-link-with-custom-ui.md)
+{% endcontent-ref %}
