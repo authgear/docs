@@ -9,6 +9,10 @@ description: >-
 
 [authgear/helm-charts](https://github.com/authgear/helm-charts) is the recommended way to deploy Authgear on Kubernetes.
 
+{% hint style="info" %}
+Don't want to run and upgrade Authgear yourself? We can run a private deployment for you in the region you choose. See [how a vendor-run private cloud compares with managed Keycloak hosting](https://www.authgear.com/post/managed-keycloak-vs-private-cloud/).
+{% endhint %}
+
 ### Requirements
 
 This section includes information about the software and the hardware requirements to run Authgear on Kubernetes.
