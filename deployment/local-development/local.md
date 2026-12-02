@@ -8,6 +8,8 @@ Authgear is available as a Docker image. It depends on PostgreSQL (with pg\_part
 
 To make it easy to try Authgear on your own machine, we provide an example repository with a complete Docker Compose setup and step-by-step instructions.
 
+Comparing self-hosted identity providers before you start? See [Authgear vs Keycloak vs Authentik](https://www.authgear.com/post/best-self-hosted-sso-platforms-compared-authgear-vs-keycloak-vs-authentik/).
+
 {% hint style="info" %}
 This example is meant for local development and trying things out. It ships with default credentials and `DEV_MODE` turned on, so it works out of the box but isn't safe to expose to the internet.
 

@@ -32,6 +32,8 @@ The following is a possible scenario where you could use the bulk migration stra
 
 Export all your user data from the old authentication system you're moving from.
 
+Coming from Keycloak or Auth0? These guides cover exporting users with their password hashes: [Keycloak](https://www.authgear.com/post/migrate-from-keycloak/), [Auth0](https://www.authgear.com/post/how-to-migrate-from-auth0-to-open-source-identity-provider/).
+
 The following example shows rows in the `users` table of an application.
 
 ```

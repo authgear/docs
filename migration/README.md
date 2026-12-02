@@ -12,6 +12,13 @@ For more peace of mind and to avoid the feeling of being locked into Authgear as
 
 In this article, we'll cover all the best strategies and best practices you can use to migrate your users from other identity providers to Authgear.
 
+## Moving from Keycloak or Auth0
+
+These guides cover the provider-specific steps, such as exporting users with their password hashes and moving your OIDC and SAML clients:
+
+* **Keycloak:** [Migrating off Keycloak without resetting passwords](https://www.authgear.com/post/migrate-from-keycloak/)
+* **Auth0:** [How to migrate from Auth0 to an open-source identity provider](https://www.authgear.com/post/how-to-migrate-from-auth0-to-open-source-identity-provider/)
+
 {% hint style="info" %}
 Need help planning or running your migration? [Talk to us](https://www.authgear.com/schedule-demo/) and our team will help with planning, the user import and the switch-over.
 {% endhint %}
