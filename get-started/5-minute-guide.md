@@ -8,7 +8,7 @@ Authgear makes it easy to add user authentication and authorization to any appli
 
 ### Video Guide
 
-{% embed url="https://www.youtube.com/watch?v=gnCXywMZ1Sk" %}
+{% embed url="https://www.youtube.com/watch?v=Hnqnk-aD2UU" %}
 
 ### 1. Create Authgear account
 
