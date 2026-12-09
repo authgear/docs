@@ -215,13 +215,6 @@
 * [Glossary](reference/glossary.md)
 * [Billing FAQ](reference/billing-faq.md)
 
-## Authgear ONCE
-
-* [What is Authgear ONCE](authgear-once/what-is-authgear-once.md)
-* [Install Authgear ONCE on a VM](authgear-once/install-authgear-once-on-a-vm.md)
-* [Install Authgear ONCE on Amazon Web Services (AWS)](authgear-once/install-authgear-once-on-amazon-web-services-aws.md)
-* [Install Authgear ONCE on Vultr](authgear-once/install-authgear-once-on-vultr.md)
-
 ## Concepts
 
 * [Identity Fundamentals](concepts/identity-fundamentals.md)
