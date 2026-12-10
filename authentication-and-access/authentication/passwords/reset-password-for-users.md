@@ -16,7 +16,7 @@ In your project, navigate to **User Management** > **Users**. Then click on the 
 {% endstep %}
 
 {% step %}
-Go to the user's **Account Security** tab. Under **Password**, click the **⋮** menu and select **Change Password**. You can also require the user to change their password on login by enabling the **Ask to change password on login** toggle.&#x20;
+Go to the user's **Account Security** tab. Under **Password**, click the **⋮** menu and select **Change Password**. You can also require the user to change their password on login by enabling the **Ask to change password on login** toggle.
 
 <figure><img src="../../../.gitbook/assets/reset-password-account-security.png" alt=""><figcaption></figcaption></figure>
 
@@ -32,7 +32,7 @@ If you wish to force users to change their password upon logging in with the pas
 
 <figure><img src="../../../.gitbook/assets/reset-password-change-password.png" alt=""><figcaption></figcaption></figure>
 
-Finally, remember to click **Change** to save your changes.&#x20;
+Finally, remember to click **Change** to save your changes.
 {% endstep %}
 {% endstepper %}
 
