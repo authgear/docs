@@ -107,7 +107,7 @@ Navigate to **Tags** from the sidebar and create a new tag with the following co
 
 Next, expand the **Advanced Settings** section and set **Tag firing options** to **Once per page**.
 
-Now, scroll down to the Trigger section of the new tag and select **All Pages (page view)** as the trigger.&#x20;
+Now, scroll down to the Trigger section of the new tag and select **All Pages (page view)** as the trigger.
 
 Save this new tag as "Auth-gear-pageview" and continue.
 

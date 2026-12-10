@@ -12,7 +12,7 @@ You can subscribe to the plan that suits your need from the **Billing** section 
 
 If you require a more custom plan or want to subscribe to the enterprise plan, simply send an email to [hello@authgear.com](mailto:hello@authgear.com).
 
-**Note**: Billing for each month is charged on the first day of the month. In case you subscribed to a plan any other day after the 1st day of a month, you'll be charged the prorated amount immediately.&#x20;
+**Note**: Billing for each month is charged on the first day of the month. In case you subscribed to a plan any other day after the 1st day of a month, you'll be charged the prorated amount immediately.
 
 ### Can I switch between plans?
 
@@ -29,7 +29,7 @@ You can cancel your active billing plan from the **Billings** page in the Authge
 
 ### How does proration work?
 
-Proration works by calculating the total cost of your new billing plan from the day you subscribe to the last day of the same month. Instead of charging the full cost of the plan on the day you subscribe, we only charge you for the sum of days left from that day to the last day of the same month. For example, you will be charged for only 15 days when you subscribe on the 15th day of a month like September.&#x20;
+Proration works by calculating the total cost of your new billing plan from the day you subscribe to the last day of the same month. Instead of charging the full cost of the plan on the day you subscribe, we only charge you for the sum of days left from that day to the last day of the same month. For example, you will be charged for only 15 days when you subscribe on the 15th day of a month like September.
 
 **Note**: The prorated bill is charged immediately on the same day you subscribed. After that, billing for each month is done on the first day of that month.
 

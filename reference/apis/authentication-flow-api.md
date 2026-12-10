@@ -15,7 +15,7 @@ For an overview of what the Authentication Flow API is, see this post [here](../
 This section of the API reference documentation covers the following:
 
 * Endpoints
-* How to make your first HTTP request to the authentication flow endpoint.&#x20;
+* How to make your first HTTP request to the authentication flow endpoint.
 * Authentication Flow Types
 * How state token works
 * API inputs and responses
@@ -27,7 +27,7 @@ The Authentication Flow API has two endpoints. The endpoints are:
 * `/api/v1/authentication_flows` :  This endpoint can be used to initialize a new authentication flow. Or to perform a flow that requires just one step/HTTP request to finish.
 * `/api/v1/authentication_flows/states/input`: This endpoint requires a `state_token` parameter in the request body. The value for the `state_token` parameter must be a valid state token gotten from a previous step/request to the Authentication Flow API.
 
-Both endpoints only support requests made over HTTPS  using the POST method. Requests made over plain HTTP will be refused. The supported content type for the request is `application/json`.&#x20;
+Both endpoints only support requests made over HTTPS  using the POST method. Requests made over plain HTTP will be refused. The supported content type for the request is `application/json`.
 
 ### 1.2 Create a New Authentication Flow
 
@@ -63,7 +63,7 @@ The above code block shows how the structure of a typical HTTP request to the Au
 
 **HTTP Request for a Single-Step Authentication Flow:**
 
-The following section shows an example request for a single-step authentication flow that uses the phone number + password login method.&#x20;
+The following section shows an example request for a single-step authentication flow that uses the phone number + password login method.
 
 The Authentication Flow API supports the multiple login methods that you can enable for your project on the Authgear Portal. Hence, to use a single-step authentication flow like in the example below, ensure that the phone number + password login method is enabled and the user has it enabled for their account.
 
@@ -180,7 +180,7 @@ You can specify the kind of authentication flow you wish to initialize using the
 
 At the moment, the API supports these three values in the type parameter:
 
-* `signup`: The flow to sign up as a new user.&#x20;
+* `signup`: The flow to sign up as a new user.
 * `login`: The flow to sign in as a new user.
 * `signup_login`: This flow will either become a signup or login depending on the input. If the end-user enters an existing login ID, then the flow will become login, otherwise, it is signup.
 * `account_recovery`: You can use this type to create a flow like account recovery or password reset.
@@ -512,9 +512,9 @@ Sending the above input will complete the signup flow for signup using the prima
 
 ### 2.3 action.type: identify (login)
 
-If you create an authentication flow of `type: login` without defining any of `input` or `batch_input`, the response to your HTTP request will include `action.type:identify`.&#x20;
+If you create an authentication flow of `type: login` without defining any of `input` or `batch_input`, the response to your HTTP request will include `action.type:identify`.
 
-Below is the structure of a simple HTTP request for creating a login flow.&#x20;
+Below is the structure of a simple HTTP request for creating a login flow.
 
 **HTTP Request**:
 
@@ -710,9 +710,9 @@ Or, you'll get the following response if the OTP form is a link:
 ```
 
 * if `otp_form` is `link`, `can_check` initially is `false` and `websocket_url` will be present in `data`. You can connect to a WebSocket with this URL to listen for the event of the link being approved.
-* The verification link will be sent to the end user via the email in `masked_claim_value`. When the user clicks on the link,  the default approval page will open.&#x20;
+* The verification link will be sent to the end user via the email in `masked_claim_value`. When the user clicks on the link,  the default approval page will open.
 * A WebSocket message of a JSON object `{"type": "refresh"}` is sent once the user approves the link. Upon receiving the message, you can [retrieve a state again](authentication-flow-api.md#id-5.1-retrieve-a-state-again).
-* The retrieved state should have `can_check=true`.&#x20;
+* The retrieved state should have `can_check=true`.
 
 Now you can pass this input to check if the link has been approved:
 
@@ -1354,9 +1354,9 @@ The value of `error.reason` can be `ValidationFailed` when there's a missing req
     }
 ```
 
-Another cause for a `ValidationFailed` error is an invalid format in the value of a required field or an invalid constant in a required field.&#x20;
+Another cause for a `ValidationFailed` error is an invalid format in the value of a required field or an invalid constant in a required field.
 
-An example of an invalid constant is setting the value of `identification` to anything outside the allowed values (`email`, `phone`, `oauth`, `username`, `select_account`). Also, using a constant for any feature that is not supported by your current login methods may throw the same error. You can always find more specific details about the cause of the error in the `error.info` object.&#x20;
+An example of an invalid constant is setting the value of `identification` to anything outside the allowed values (`email`, `phone`, `oauth`, `username`, `select_account`). Also, using a constant for any feature that is not supported by your current login methods may throw the same error. You can always find more specific details about the cause of the error in the `error.info` object.
 
 The following example shows a `ValidationFailed` error for when a user enters a string that's not the correct format for an email address:
 

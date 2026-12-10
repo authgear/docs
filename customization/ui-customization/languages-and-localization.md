@@ -22,7 +22,7 @@ You must enable a language before you can set it as a primary language or custom
 
 
 
-**Built-in Translation**&#x20;
+**Built-in Translation**
 
 Translations for these languages are provided out of the box.
 
@@ -50,7 +50,7 @@ Translations for these languages are provided out of the box.
 * Thai
 * Vietnamese
 
-**Custom Translation**&#x20;
+**Custom Translation**
 
 Requires you to provide your own translation. Enable a language and customize the translation in Custom Text and Email/SMS Template.
 

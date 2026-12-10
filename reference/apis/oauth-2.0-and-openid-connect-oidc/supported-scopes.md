@@ -4,7 +4,7 @@ description: Details about the OAuth 2.0 Scopes Authgear supports
 
 # Supported Scopes
 
-Scope is a security mechanism that controls the level of access a client application can have to a user's data. Scope is part of the [OAuth 2.0 specification](https://datatracker.ietf.org/doc/html/rfc6749#section-3.3) and the value of scope is a parameter that contains a list of one or more scopes. Each scope is separated from the other using a single white space.&#x20;
+Scope is a security mechanism that controls the level of access a client application can have to a user's data. Scope is part of the [OAuth 2.0 specification](https://datatracker.ietf.org/doc/html/rfc6749#section-3.3) and the value of scope is a parameter that contains a list of one or more scopes. Each scope is separated from the other using a single white space.
 
 The following example shows the structure of the Authgear authorization endpoint with `openid` and `offline_access` scopes:
 

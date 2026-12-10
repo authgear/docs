@@ -56,7 +56,7 @@ The button customization option lets you customize multiple properties of the bu
 
 **Primary button label:** Use this field to set the color of the text inside a button.
 
-**Border radius style**: Set the type of border-radius you want here. Available options include square edges, curved edges, and full-rounded ends.&#x20;
+**Border radius style**: Set the type of border-radius you want here. Available options include square edges, curved edges, and full-rounded ends.
 
 **Border radius:** The curved edges Border radius style allows further customization for the actual size of the border radius in pixels. Use this option to set the level of curved edges.
 

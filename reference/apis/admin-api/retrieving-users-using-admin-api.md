@@ -4,9 +4,9 @@ description: Overview and examples for the getUser/getUsers queries
 
 # Retrieving users using Admin API
 
-The getUser and getUsers queries are a collection of [Admin API](./) queries for getting details about a single user or multiple users using specific attributes as the search key and in real-time.&#x20;
+The getUser and getUsers queries are a collection of [Admin API](./) queries for getting details about a single user or multiple users using specific attributes as the search key and in real-time.
 
-Queries in the collection vary by the type of attribute they support as a search key. The queries are:&#x20;
+Queries in the collection vary by the type of attribute they support as a search key. The queries are:
 
 * `getUsersByStandardAttribute(attributeName: String!, attributeValue: String!)`
 * `getUserByLoginID(loginIDKey: String!, loginIDValue: String!)`
@@ -16,7 +16,7 @@ Queries in the collection vary by the type of attribute they support as a search
 
 The `users` query is another type of query used to retrieve users. In the following section, we'll discuss the difference between the getUser/getUsers queries and the `users` query.
 
-* **Immediately Consistent:** the getUser and getUsers queries search the database directly for users while the `users` query depends on a search index. As a result, the `users` query may not return details about a recently edited user, while getUser and getUsers queries are immediately consistent.&#x20;
+* **Immediately Consistent:** the getUser and getUsers queries search the database directly for users while the `users` query depends on a search index. As a result, the `users` query may not return details about a recently edited user, while getUser and getUsers queries are immediately consistent.
 * **Exact Match**: the getUser and getUsers queries only return a result that is an exact match. While calling the `users` query may return users when there is a partial match of a user's email, phone number, or name.
 * **Specific attribute**: with the getUser and getUsers queries, you need to specify to retrieve the user by their email, username, or phone number. While the `users` query uses a single `searchKeyword` field.
 

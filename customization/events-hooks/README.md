@@ -6,9 +6,9 @@ description: >-
 
 # Events and Hooks
 
-Events are real-time notifications your webhooks or TypeScript hook handlers receive when key actions happen (e.g. new user signup). You can set up multiple hooks for the same event.&#x20;
+Events are real-time notifications your webhooks or TypeScript hook handlers receive when key actions happen (e.g. new user signup). You can set up multiple hooks for the same event.
 
-There are two types of events: **Blocking** and **Non-blocking**.&#x20;
+There are two types of events: **Blocking** and **Non-blocking**.
 
 The delivery order of non-blocking events is unspecified. Blocking events are delivered following the order in the configuration.
 

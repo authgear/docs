@@ -76,4 +76,4 @@ To test your SAML implementation, you need to add a new user to your Dropbox wit
 
 To add a new user to your Dropbox, navigate to **Admin console** > **People** > **Members** > **Invite member**.
 
-Accept the invite for the new user, and try to log in to Dropbox using the registered email address for the new user. You should be redirected to the Authgear SAML login page. On successful login to the Authgear account, you should be redirected and signed in to Dropbox.&#x20;
+Accept the invite for the new user, and try to log in to Dropbox using the registered email address for the new user. You should be redirected to the Authgear SAML login page. On successful login to the Authgear account, you should be redirected and signed in to Dropbox.

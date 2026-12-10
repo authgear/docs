@@ -10,19 +10,19 @@ You can configure your password policy in password settings.
 
 ## 1. Password Requirements
 
-Choose a minimum character length, and use the checkboxes provided to include one or more requirements for a valid password.&#x20;
+Choose a minimum character length, and use the checkboxes provided to include one or more requirements for a valid password.
 
 <figure><img src="../../../.gitbook/assets/Screenshot 2025-08-05 at 15.22.53.png" alt=""><figcaption></figcaption></figure>
 
-To ensure your updated password policy applies to both existing and new users, toggle on "Force password change on next login". All users will be required to update their passwords if their current passwords do not meet the newly configured policy.&#x20;
+To ensure your updated password policy applies to both existing and new users, toggle on "Force password change on next login". All users will be required to update their passwords if their current passwords do not meet the newly configured policy.
 
 ## 2. Password Strength
 
 #### What is password strength?
 
-Password strength is simply a measure of how difficult it is to guess or crack a password.&#x20;
+Password strength is simply a measure of how difficult it is to guess or crack a password.
 
-Authgear currently uses the [zxcvbn](https://github.com/dropbox/zxcvbn) password strength estimator library, which goes beyond basic requirements (like length or character variety) and uses pattern matching to recognize common insecure passwords.&#x20;
+Authgear currently uses the [zxcvbn](https://github.com/dropbox/zxcvbn) password strength estimator library, which goes beyond basic requirements (like length or character variety) and uses pattern matching to recognize common insecure passwords.
 
 <details>
 
@@ -65,7 +65,7 @@ In the following example, the new password cannot match any password used within
 
 ## 4. Keywords to be Excluded from Password
 
-You can also disallow specific keywords in the user's password. Simply add them to the "Keywords to be excluded" field, and the admin or user will not be able to set a password containing the listed keywords.&#x20;
+You can also disallow specific keywords in the user's password. Simply add them to the "Keywords to be excluded" field, and the admin or user will not be able to set a password containing the listed keywords.
 
 <figure><img src="../../../.gitbook/assets/Screenshot 2025-08-03 at 20.10.50.png" alt=""><figcaption></figcaption></figure>
 

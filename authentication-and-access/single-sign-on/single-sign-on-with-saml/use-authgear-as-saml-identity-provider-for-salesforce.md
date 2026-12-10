@@ -67,7 +67,7 @@ Next, click on the **Edit** button under Select Single Sign-On Settings then che
 
 ### Step 5: Add Authgear as SAML IdP in Salesforce
 
-To add Authgear as a SAML Identity Provider, return to the main page of Single Sign-On Settings.&#x20;
+To add Authgear as a SAML Identity Provider, return to the main page of Single Sign-On Settings.
 
 <figure><img src="../../../.gitbook/assets/sales-force-new-idp-btn.png" alt=""><figcaption></figcaption></figure>
 
@@ -93,7 +93,7 @@ You should find your Authgear SAML IdP under **Authentication Service**. Check t
 
 Once you have enabled your SAML Identity provider in this step, it will be visible on your Salesforce login page the next time you attempt login.
 
-### Step 7: Log in to Salesforce using Authgear SAML &#x20;
+### Step 7: Log in to Salesforce using Authgear SAML
 
 Before you can log in to your Salesforce project using Authgear SAML, you need to create a user using an email address that is linked to a user account in your Authgear project.
 
@@ -103,7 +103,7 @@ From the All Users page, click on **New User**. Create a new user with an email 
 
 <figure><img src="../../../.gitbook/assets/salesforce-add-user.png" alt=""><figcaption></figcaption></figure>
 
-Now, to test your SAML implementation, log out of Salesforce and attempt logging in again. This time, you should see a Login with Authgear SAML button.&#x20;
+Now, to test your SAML implementation, log out of Salesforce and attempt logging in again. This time, you should see a Login with Authgear SAML button.
 
 When you click on Login with Authgear SAML, you should be redirected to Authgear Login page. Login to the account on your Authgear project that has the same email address as the new user you created earlier in this step. You should be successfully logged in to your Salesforce project.
 

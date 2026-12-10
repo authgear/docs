@@ -100,7 +100,7 @@ Use a JSON pointer to reference any field in the UserInfo object.
 The SAML value type is derived from the JSON type: strings become `xs:string`, numbers become `xs:decimal`, booleans become `xs:boolean`, and arrays produce multiple `<AttributeValue>` elements.
 
 {% hint style="info" %}
-A field referenced by `pointer` must exist in the UserInfo. Missing fields produce an attribute with no `<AttributeValue>`.&#x20;
+A field referenced by `pointer` must exist in the UserInfo. Missing fields produce an attribute with no `<AttributeValue>`.
 {% endhint %}
 
 **Map from a text template**

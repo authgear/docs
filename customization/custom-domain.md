@@ -40,9 +40,9 @@ Users can access the login and logout pages directly in your Authgear project wh
 
 To configure these values, in Authgear Portal navigate to **Branding** > **Custom Domains**. Then scroll down to the **Default Redirect URLs** section.
 
-### Post-login link&#x20;
+### Post-login link
 
-Use this field to set the page where users will be redirected after login if they visit the login page directly instead of going through an OAuth flow.&#x20;
+Use this field to set the page where users will be redirected after login if they visit the login page directly instead of going through an OAuth flow.
 
 ### Post-logout link
 

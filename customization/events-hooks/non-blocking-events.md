@@ -6,7 +6,7 @@ description: >-
 
 # Non-blocking Events
 
-The hooks must finish within 60 seconds. Otherwise, the delivery will fail due to timeout. For Webhooks, your server must return a HTTP status code within **2xx** range. Other status codes are considered a failed delivery.&#x20;
+The hooks must finish within 60 seconds. Otherwise, the delivery will fail due to timeout. For Webhooks, your server must return a HTTP status code within **2xx** range. Other status codes are considered a failed delivery.
 
 The response of the hooks is ignored.
 

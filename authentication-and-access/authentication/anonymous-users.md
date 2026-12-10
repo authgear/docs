@@ -13,7 +13,7 @@ You can use the Anonymous Users feature to create an anonymous user account for 
 This improves the app experience because the user does not need to set up authenticators until further down the user journey, while still enjoying most of the app features. For app developers, the ability to create and assign Anonymous Users also makes it easier to link the activities of an individual before and after sign-up.
 
 {% hint style="info" %}
-**Note**: The Anonymous Users feature will only work for Authgear Client Applications of type: Native App, Single Page Application, and Traditional Web Application.&#x20;
+**Note**: The Anonymous Users feature will only work for Authgear Client Applications of type: Native App, Single Page Application, and Traditional Web Application.
 
 **OIDC/SAML Client Application type does not** support Anonymous Users. Hence, your application using this client application type will get an error when you try to create anonymous users.
 {% endhint %}

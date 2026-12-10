@@ -93,7 +93,7 @@ await authgear.ConfigureAsync();
 
 ## UserInfo and Session State
 
-`sessionState` reflect the user logged in state. However the session state is cached locally and only updated after each server call.&#x20;
+`sessionState` reflect the user logged in state. However the session state is cached locally and only updated after each server call.
 
 Usually right after login/signup via `authorize`,You will call `fetchUserInfo` as soon as possible with `authgear.sessionState` became `AUTHENTICATED`
 
@@ -196,7 +196,7 @@ When you make a API call to Backend API, you will need to include the access tok
 
 ### **The `fetch` function (JavaScript Only)**
 
-**Javascript Only**. Authgear SDK provides `fetch` function for you to call your application server. The `fetch` function will include Authorization header in your application request, and handle refresh access token automatically. `authgear.fetch` implement [fetch](https://fetch.spec.whatwg.org/).&#x20;
+**Javascript Only**. Authgear SDK provides `fetch` function for you to call your application server. The `fetch` function will include Authorization header in your application request, and handle refresh access token automatically. `authgear.fetch` implement [fetch](https://fetch.spec.whatwg.org/).
 
 If you are using another networking library, you will need to use `refreshAccessTokenIfNeeded().` and include the `Authorization` header yourself, as described in the next paragraph.
 

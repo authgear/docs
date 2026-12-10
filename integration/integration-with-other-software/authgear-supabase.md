@@ -63,7 +63,7 @@ We will need these values when initializing Authgear in our React app and in the
 
 Next, prepare your Supabase backend.
 
-1. **Create a Supabase Project:** Log in to Supabase Dashboard, create a new project (choose an organization, project name, database password, and region).&#x20;
+1. **Create a Supabase Project:** Log in to Supabase Dashboard, create a new project (choose an organization, project name, database password, and region).
 2. **Retrieve Project Keys:** In your Supabase project, go to **Project Settings → API → API keys**. Copy the **Publishable Key** and the **URL** of your project (e.g., `https://xyzcompany.supabase.co`).
 3.  **Get the JWT Secret:** Still in **Project settings**, navigate to **JWT Keys** and find the **Legacy JWT Secret** for your project. This is a secret key that Supabase uses to sign and verify JWTs for RLS. Copy the JWT secret value – we will use it in our Edge Function config.\
 
@@ -75,7 +75,7 @@ Next, prepare your Supabase backend.
 
 ## Step 3: Create an Edge Function to exchange JWTs
 
-Now we set up the critical piece: a Supabase Edge Function that will accept Authgear’s JWT and return a new JWT signed with Supabase’s secret.&#x20;
+Now we set up the critical piece: a Supabase Edge Function that will accept Authgear’s JWT and return a new JWT signed with Supabase’s secret.
 
 1. Navigate to "Edge Functions" -> "Secrets" and add the two secrets:
    1. `AUTHGEAR_ENDPOINT` = your Authgear app endpoint (e.g. `https://myapp.authgear.cloud`).
@@ -213,7 +213,7 @@ Deno.serve(async (req: Request) => {
 
 ```
 
-Once deployed, your function is accessible at:&#x20;
+Once deployed, your function is accessible at:
 
 ```
 ${SUPABASE_URL}/functions/v1/exchange-jwt
@@ -294,7 +294,7 @@ Now for the frontend. We will create a React app using Vite, integrate Authgear�
 
 1. Scaffold a React App by `npm create vite@latest my-app -- --template react`
 2. Follow the guide for build SPA in here: [react.md](../../get-started/single-page-app/react.md "mention") to setup a basic react app with Authgear authentication
-3.  Install the Supabase library by&#x20;
+3.  Install the Supabase library by
 
     ```
     npm install @supabase/supabase-js
@@ -369,7 +369,7 @@ In this configuration:
 
 * We disable `autoRefreshToken` and `persistSession` in Supabase’s client so that Authgear is the source of truth for the session.
 * We provide an `accessToken` async function. The Supabase Client will call this function every time it needs a JWT for an authenticated request. In our case, that is every query to our `instruments` table.
-* In `accessToken()`, we first ensure Authgear’s token is fresh by calling `authgear.refreshAccessTokenIfNeeded()`.&#x20;
+* In `accessToken()`, we first ensure Authgear’s token is fresh by calling `authgear.refreshAccessTokenIfNeeded()`.
 * We then get `authgear.accessToken` – this is the current JWT from Authgear’s SDK.
 * If the token exists, we call our `exchangeToken()` helper, which calls the Edge Function’s endpoint with the Authgear token and receives a Supabase JWT in response.
 
@@ -383,7 +383,7 @@ const { data, error } = await supabase.from('instruments').select('*');
 ```
 {% endcode %}
 
-To add a new instrument, call&#x20;
+To add a new instrument, call
 
 ```javascript
 supabase.from('instruments').insert({

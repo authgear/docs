@@ -8,7 +8,7 @@ In this guide, you'll learn how to set up your Authgear project to use Twilio as
 
 By configuring your Authgear project to use Twilio as a custom SMS provider, you switch from the default SMS provider to your own Twilio account. As a result, you can control and manage billing and other settings for your SMS from the Twilio console independent of Authgear.
 
-### Prerequisite&#x20;
+### Prerequisite
 
 * A Twilio account
 * An Authgear project with the Custom SMS Gateway feature enabled.
@@ -71,5 +71,3 @@ Now set the following options in Authgear Portal using the details from your Twi
 Finally, click on the **Save** button to save your new Twilio provider settings.
 
 To test your work, click on the **Test** button next to the Save button, enter your phone number then click Send to test your new SMS provider.
-
-&#x20;

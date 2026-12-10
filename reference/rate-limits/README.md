@@ -45,7 +45,7 @@ The cooldown for user verification can be set to a custom value in the Authgear 
 
 <figure><img src="../../.gitbook/assets/authgear-verfifcation-settings-corrected.png" alt=""><figcaption></figcaption></figure>
 
-Other limits you can set from the Verification tab include:&#x20;
+Other limits you can set from the Verification tab include:
 
 * **Daily 6-digit OTP limit per user**: Sets the maximum number of OTP a user can request in 24 hours.
 * **6-digit OTP valid duration (seconds):** The validity of an OTP code sent to a user. Authgear will no longer accept a code after the number of seconds specified here has passed since the user requested the OTP.
@@ -65,7 +65,7 @@ The table below shows rate limits for sending account recovery messages to users
 
 **Validate per IP**: This is the maximum number of account recoveries that can be attempted or completed from the same IP address per specific time (1 minute).
 
-**Cooldown per target:** The minimum amount of time a user must wait before they can send another request to the same target (email address or phone number).&#x20;
+**Cooldown per target:** The minimum amount of time a user must wait before they can send another request to the same target (email address or phone number).
 
 <table><thead><tr><th>Item</th><th width="165">Trigger per IP</th><th width="159">Validate per IP</th><th>cooldown per target</th></tr></thead><tbody><tr><td>Email</td><td>Disabled</td><td>60/min</td><td>1 minute</td></tr><tr><td>SMS</td><td>Disabled</td><td>60/min</td><td>1 minute</td></tr></tbody></table>
 

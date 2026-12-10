@@ -109,7 +109,7 @@ See our post on [Admin API Authentication](https://docs.authgear.com/reference/a
 
 ### Step 2: Import Users from a JSON Document
 
-To import users to your Authgear project using the User Import API, make a POST HTTP(S) request to the Initiate Import endpoint (`/_api/admin/users/import`).&#x20;
+To import users to your Authgear project using the User Import API, make a POST HTTP(S) request to the Initiate Import endpoint (`/_api/admin/users/import`).
 
 The user data you wish to import must be provided as a JSON input in the HTTP(S) request body as specified in the [API input format](../../reference/apis/user-import-api.md#input-format).
 
@@ -216,7 +216,7 @@ app.get("/status/:id", (request, response) => {
 });
 ```
 
-The response to the request to query the status of the import task will look like this:&#x20;
+The response to the request to query the status of the import task will look like this:
 
 ```json
 {

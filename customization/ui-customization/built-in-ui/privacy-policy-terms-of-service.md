@@ -6,9 +6,9 @@ description: >-
 
 # Privacy Policy & Terms of Service Links
 
-You can add a privacy policy and a terms of service link to the sign up page.&#x20;
+You can add a privacy policy and a terms of service link to the sign up page.
 
-<img src="../../../.gitbook/assets/privacy-terms-links-signup.png" alt="" data-size="original">&#x20;
+<img src="../../../.gitbook/assets/privacy-terms-links-signup.png" alt="" data-size="original">
 
 ## Change in the Portal
 

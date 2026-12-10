@@ -17,7 +17,7 @@ In this post, you'll learn how to use the `x_oauth_provider_alias` parameter to 
 ### What We Will Build
 
 * In this post, we'll walk through the steps for adding only the social/enterprise login method to an Authgear application.
-* We'll use the Authgear SDK for React Native to set the `x_oauth_provider_alias` parameter and show how to use `x_oauth_provider_alias` without the SDK in an example Express app.&#x20;
+* We'll use the Authgear SDK for React Native to set the `x_oauth_provider_alias` parameter and show how to use `x_oauth_provider_alias` without the SDK in an example Express app.
 
 <figure><img src="../../.gitbook/assets/x_oauth_provider_alias sequence.png" alt=""><figcaption></figcaption></figure>
 

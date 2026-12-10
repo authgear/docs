@@ -30,7 +30,7 @@ You can update the profiles for your users as an admin using either the Authgear
 
 ### 1.1 How to Update User Profile from the Authgear Portal
 
-This option provides an easier way to manage your users within the Authgear Portal.&#x20;
+This option provides an easier way to manage your users within the Authgear Portal.
 
 To update user profiles using this method, first, log in to the [Authgear Portal](https://portal.authgear.com/), then select your project.
 
@@ -91,7 +91,7 @@ Your users can update their profile from this settings page by following the ste
 
 First, within your application, provide a link to the user settings page for your Authgear project. The URL should look like this: `https://<YOUR_AUTHGEAR_ENDPOINT>/settings`. Note that users can not access this link directly without logging in first.
 
-After a user logs in and visits the settings page, they can view their profile photo and other details.&#x20;
+After a user logs in and visits the settings page, they can view their profile photo and other details.
 
 <figure><img src="../../.gitbook/assets/authgear-new-user-settings (2).png" alt=""><figcaption></figcaption></figure>
 
