@@ -64,7 +64,7 @@ You can now open the account deletion directly from Authgear SDKs. The account d
 
 You must enable the button in **Portal -> Advanced** -> **Account Deletion** before calling the function.
 
-The following code examples show how to open the account deletion page from Authgear SDKs:&#x20;
+The following code examples show how to open the account deletion page from Authgear SDKs:
 
 {% tabs %}
 {% tab title="React Native" %}

@@ -6,11 +6,11 @@ description: >-
 
 # Profile Custom Attributes
 
-In Authgear, a user's profile includes two types of attributes.&#x20;
+In Authgear, a user's profile includes two types of attributes.
 
-The first is the standard attributes which are basically common profile fields such as Primary Email, Primary Phone, Username, Name, Birthday, etc that are present by default.&#x20;
+The first is the standard attributes which are basically common profile fields such as Primary Email, Primary Phone, Username, Name, Birthday, etc that are present by default.
 
-The second type is the custom attributes an Authgear user can set for their project. This allows you to add custom fields to the profiles of your users. For example, you can add a Post Code custom attribute to your Authgear so users can provide this data for their profile.&#x20;
+The second type is the custom attributes an Authgear user can set for their project. This allows you to add custom fields to the profiles of your users. For example, you can add a Post Code custom attribute to your Authgear so users can provide this data for their profile.
 
 All custom attributes are returned in the [UserInfo](../../reference/apis/oauth-2.0-and-openid-connect-oidc/userinfo.md) response under the `custom_attributes` field.
 

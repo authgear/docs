@@ -24,14 +24,14 @@ Once you've toggled Enable Bot Protection, you can access more options for setti
 
 ### 1. Set a CAPTCHA Provider
 
-Scroll to the **CAPTCHA Challenge Provider** sub-section, and select one of the supported CAPTCHA providers.&#x20;
+Scroll to the **CAPTCHA Challenge Provider** sub-section, and select one of the supported CAPTCHA providers.
 
 Authgear currently supports these providers:
 
 * reCAPTCHA
 * Cloudflare Turnstile
 
-Then, enter your **Site Key** and **Secret Key** for the CAPTCHA provider.&#x20;
+Then, enter your **Site Key** and **Secret Key** for the CAPTCHA provider.
 
 #### reCAPTCHA
 

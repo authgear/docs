@@ -6,11 +6,11 @@ description: >-
 
 # How to Handle Password While Creating Accounts for Users
 
-For creating accounts and sending users their passwords using Admin API, see `createUser` in the [Admin API documentation](../../../reference/apis/admin-api/api-queries-and-mutations.md#id-2.3.-createuser).&#x20;
+For creating accounts and sending users their passwords using Admin API, see `createUser` in the [Admin API documentation](../../../reference/apis/admin-api/api-queries-and-mutations.md#id-2.3.-createuser).
 
 In this post, we'll cover a few options and describe examples of automating the process of sending passwords to new users using the Authgear Portal or webhooks.
 
-At this moment, Authgear only sends passwords to email accounts.&#x20;
+At this moment, Authgear only sends passwords to email accounts.
 
 {% hint style="info" %}
 For security reasons, it is not recommended to send users their passwords via text. SMS is unencrypted and insecure for transmitting passwords.

@@ -175,7 +175,7 @@ Both the Webhook and JavaScript/TypeScript share the same response. The followin
   * `rate_limited`: return this code if some rate limit is reached, and the user should retry the request.
   * `authentication_failed`: return this code if some form of authentication has failed, and the developer should check the current configurations.
   * `delivery_rejected`: return this code if the sms delivery service rejected the request for any reason the user cannot fix by retrying.
-* `provider_error_code`: this is an optional field to include an error code that could appear on Authgear Portal and assist debugging. A good way to use this field is to put the error code returned by your custom SMS provider (e.g., Twilio). The value should be a string.&#x20;
+* `provider_error_code`: this is an optional field to include an error code that could appear on Authgear Portal and assist debugging. A good way to use this field is to put the error code returned by your custom SMS provider (e.g., Twilio). The value should be a string.
 
 ### Step 4: Save and Test the Custom SMS Provider
 

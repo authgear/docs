@@ -30,7 +30,7 @@ The following are some scenarios where you could use the rolling migration:
 
 ### Step 1: Deploy Middleware to Support Authgear Session and Old Authentication System
 
-The first step for setting up rolling migration is to implement a middleware and server-side logic that supports both Authgear session and your old authentication provider.&#x20;
+The first step for setting up rolling migration is to implement a middleware and server-side logic that supports both Authgear session and your old authentication provider.
 
 To do this, implement code to verify both access tokens (sessions) from your old authentication system and Authgear:
 
@@ -90,11 +90,11 @@ const authenticateOldProviderToken = (req, res, next) => {
 
 ### Step 2: Enable Authgear for Portion of your Users
 
-Now that you have your app set up to use both Authgear and your old authentication system, you should decide what portion of your users you want to use Authgear.&#x20;
+Now that you have your app set up to use both Authgear and your old authentication system, you should decide what portion of your users you want to use Authgear.
 
 For our demo app here, we'll be enabling Authgear for all users signing up after the 2nd of March 2025 (2025/03/02). You can use another feature flag, such as the location (region or country) of a user.
 
-To be able to determine when a user signed up (or their region or country) before they log in, you may need to set up some external database with their loginID (username, email address, phone number, etc) and the feature flag (sign-up date, country, etc). For our example, we'll use a simple JavaScript object to create a demo user who registered on the 20th of March, 2025.&#x20;
+To be able to determine when a user signed up (or their region or country) before they log in, you may need to set up some external database with their loginID (username, email address, phone number, etc) and the feature flag (sign-up date, country, etc). For our example, we'll use a simple JavaScript object to create a demo user who registered on the 20th of March, 2025.
 
 ```javascript
 const user = { loginID: 'user1@example.com', signup_date: '2025/03/20' };
@@ -124,7 +124,7 @@ app.get("/protected", authenticateToken, (req, res) => {
 
 ### Step 3: Set up your Application to Signup/Login with Authgear and your Old Provider
 
-Update your application to allow users to sign up and log in using Authgear's authentication flow. It is also important to continue supporting your old authentication provider so that old users can still log in.&#x20;
+Update your application to allow users to sign up and log in using Authgear's authentication flow. It is also important to continue supporting your old authentication provider so that old users can still log in.
 
 However, you should disable the signup feature on your old system so that all new user data goes to Authgear.
 

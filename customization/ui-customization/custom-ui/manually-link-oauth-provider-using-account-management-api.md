@@ -39,9 +39,9 @@ Use this endpoint to initiate the flow of linking an OAuth provider to an accoun
 }
 ```
 
-* `identification`: Required. It must be the value `oauth`.&#x20;
-* `alias`: Required. The alias of the OAuth provider you want the current account to associate with.&#x20;
-* `redirect_uri`: Required. You have to specify your own redirect URI to your app or your website to receive the OAuth callback.&#x20;
+* `identification`: Required. It must be the value `oauth`.
+* `alias`: Required. The alias of the OAuth provider you want the current account to associate with.
+* `redirect_uri`: Required. You have to specify your own redirect URI to your app or your website to receive the OAuth callback.
 * `exclude_state_in_authorization_url`: Optional. The default is `false`. When it is `false`, the `authorization_url` has a `state` parameter included, the token is bound to this `state` parameter. When it is `true`, the `authorization_url` has no `state` parameter included, the token is NOT bound to `state`. If you wish to use your own state, you must set this field to `true`.
 
 **Response:**
@@ -83,7 +83,7 @@ Call this endpoint from your redirect URI to finish the process of linking an OA
 }
 ```
 
-* `token`: The token you received in the response of the [/api/v1/account/identification](manually-link-oauth-provider-using-account-management-api.md#id-1.-api-v1-account-identification) endpoint.&#x20;
+* `token`: The token you received in the response of the [/api/v1/account/identification](manually-link-oauth-provider-using-account-management-api.md#id-1.-api-v1-account-identification) endpoint.
 * `query`: The query of the redirect URI.
 
 **Response:**

@@ -72,7 +72,7 @@ For new users who go through the new sign-up flow using Authgear, a record in th
 
 ### 3. Zero-Downtime migration
 
-The Zero-Downtime migration ensures users remain logged in to your application throughout the migration from your legacy system to Authgear. &#x20;
+The Zero-Downtime migration ensures users remain logged in to your application throughout the migration from your legacy system to Authgear.
 
 In Zero-Downtime migration, Authgear seamlessly creates new sessions from external access tokens provided by your legacy authentication system.
 

@@ -10,7 +10,7 @@ description: >-
 The "amr" (Authentication Methods References) claim is defined in [IETF RFC 8176](https://www.rfc-editor.org/rfc/rfc8176.html) as an array of\
 strings that are identifiers for authentication methods used in the authentication.
 
-In the event payload, you can see the `amr` value in the payload of the `authentication` event types in the `authentication_context` object. It indicates the authentication methods used during the authentication.&#x20;
+In the event payload, you can see the `amr` value in the payload of the `authentication` event types in the `authentication_context` object. It indicates the authentication methods used during the authentication.
 
 In the hook response, use the `amr` value in `contraints` to require additional authentication methods. Learn more in [#apply-authentication-constraints](blocking-events.md#apply-authentication-constraints "mention")
 

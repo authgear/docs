@@ -80,7 +80,7 @@ query {
 
 
 
-## 2. Generate id for AuditLog node type&#x20;
+## 2. Generate id for AuditLog node type
 
 {% tabs %}
 {% tab title="Go" %}

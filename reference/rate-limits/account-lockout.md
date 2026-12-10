@@ -6,7 +6,7 @@ description: >-
 
 # Account Lockout
 
-Account lockout is a feature that places a temporary lock on a user due to them entering a wrong password, OTP, or recovery code more than the maximum number of attempts allowed.&#x20;
+Account lockout is a feature that places a temporary lock on a user due to them entering a wrong password, OTP, or recovery code more than the maximum number of attempts allowed.
 
 > Account lockout attempts are shared for all supported authenticators. For example, if the maximum attempt for account lockout is 5, a user's account will be locked after they enter the wrong pass 2 times and a wrong recovery code 3 times (2+3 sum up to 5 attempts).
 
@@ -36,7 +36,7 @@ The value for **Failed Login Attempts** is the maximum number of failed attempts
 
 This is where you can specify how long after the last failed login attempt that the system should reset the failed login attempt counter. For example, if the value for Failed Login Attempt is 10 and the Reset Failed Attempts After is 1440 minutes, this means the user will get another 10 attempts 24 hours (1440 minutes) after their last failed attempt that did not trigger a lockout.
 
-**2.0 Lockout Duration**&#x20;
+**2.0 Lockout Duration**
 
 You can use this section for the account lockout policy to configure the number of minutes an account will remain locked when it has exceeded the lockout threshold.
 

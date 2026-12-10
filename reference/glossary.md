@@ -87,7 +87,7 @@ The client secret is a confidential string sent together with the client ID as c
 
 ### Cloudflare Turnstile
 
-Turnstile is a service provided by Cloudflare that protects websites from bots and automated abuse without frustrating users with visual puzzles. It analyzes user behavior in the background to verify that a visitor is human, adapting the difficulty as needed and only requiring user interaction if suspicious activity is detected. In Authgear, Cloudflare Turnstile is one of the services you can integrate for [bot protection](../security/bot-protection.md).&#x20;
+Turnstile is a service provided by Cloudflare that protects websites from bots and automated abuse without frustrating users with visual puzzles. It analyzes user behavior in the background to verify that a visitor is human, adapting the difficulty as needed and only requiring user interaction if suspicious activity is detected. In Authgear, Cloudflare Turnstile is one of the services you can integrate for [bot protection](../security/bot-protection.md).
 
 ### Custom Attributes
 

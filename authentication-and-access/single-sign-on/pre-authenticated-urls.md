@@ -12,7 +12,7 @@ An example use case for a pre-authenticated URL is opening a web application in 
 
 ### Prerequisites
 
-&#x20;To use pre-authenticated URLs, you must have the following:
+To use pre-authenticated URLs, you must have the following:
 
 * A native app using Authgear as authentication
 * A web application using the same Authgear project as authentication
@@ -37,7 +37,7 @@ authgear
 
 ### Step 2: Add Allowed Origin to Web App Client
 
-Next, add an allowed origin to the web application client in Authgear.&#x20;
+Next, add an allowed origin to the web application client in Authgear.
 
 Navigate to **Advanced > Edit Config** in the Authgear Portal, find the **web application client** and add the origins you wish to use for Pre-authentication URLs in the `x_pre_authenticated_url_allowed_origins` key. Also set `x_pre_authenticated_url_enabled` to true.
 
@@ -117,7 +117,7 @@ authgear.configure({
 });
 ```
 
-And in the web application URI, trigger authentication as following. Note here `prompt: PromptOption.None` is used to skip the SSO continue screen. &#x20;
+And in the web application URI, trigger authentication as following. Note here `prompt: PromptOption.None` is used to skip the SSO continue screen.
 
 ```typescript
 import authgear, { PromptOption } from "@authgear/web";

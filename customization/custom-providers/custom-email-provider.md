@@ -12,7 +12,7 @@ Authgear currently supports **SendGrid** and other custom SMTP Providers.
 
 ## Send from an email address under your domain
 
-The sender address can be configured by changing the value of the`email.default.sender` key in the localization JSON. Go to **Portal** > **Branding** > **Custom Text** and add/change the value of `email.default.sender` to your own email address, for example `no-replay@myapp.com`, and **Save** the settings. The value can be set separately for each locale.&#x20;
+The sender address can be configured by changing the value of the`email.default.sender` key in the localization JSON. Go to **Portal** > **Branding** > **Custom Text** and add/change the value of `email.default.sender` to your own email address, for example `no-replay@myapp.com`, and **Save** the settings. The value can be set separately for each locale.
 
 <figure><img src="../../.gitbook/assets/authgear-default-sender-fix1.png" alt=""><figcaption></figcaption></figure>
 
@@ -35,8 +35,8 @@ The external SMTP provider can be set up in **Portal** > **Advanced** > **Custom
 3. Set the **API Key Name** for your reference the choose **Restricted Access** under **API Key Permissions**
 4. Under **Access Details,** expand **Mail Send** and give **Full Access** to the **Mail Send** permission
 5. Click **Create & View.** Copy the API key created and save it somewhere safe
-6. In Authgear **Portal**, navigate to **Custom Email Provider**&#x20;
-7. Enable **Use my own provider**.&#x20;
+6. In Authgear **Portal**, navigate to **Custom Email Provider**
+7. Enable **Use my own provider**.
 8. Choose **SendGrid** and paste the API key you copied, and **Save**
 9. You can send a test email to check the configuration
 

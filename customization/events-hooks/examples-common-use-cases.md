@@ -8,7 +8,7 @@ description: >-
 
 Here are some example of using Hook to add actions to Authgear during the authentication flow. This allows extension of security features such as more granular access control, adaptive MFA and variable rate limit.
 
-Navigate to **Advanced** > **Hooks** in the Authgear portal. Next, click on **Add** under the **Blocking Events** section. Select "TypeScript" and then "Edit Script" to write code that will be executed on your desired events.&#x20;
+Navigate to **Advanced** > **Hooks** in the Authgear portal. Next, click on **Add** under the **Blocking Events** section. Select "TypeScript" and then "Edit Script" to write code that will be executed on your desired events.
 
 Webhook can also be used if you want to run the code in your server. See [webhooks.md](webhooks.md "mention") for more details.
 
@@ -173,7 +173,7 @@ Use **authentication.pre\_initialize** to enable bot protection under specific c
 
 For example, if you want to display captcha only for user outside Hong Kong:
 
-Firstly, enable [bot-protection.md](../../security/bot-protection.md "mention") in the portal and set the requirements to "Never"&#x20;
+Firstly, enable [bot-protection.md](../../security/bot-protection.md "mention") in the portal and set the requirements to "Never"
 
 Then, return `bot_protection.mode` in your `authentication.pre_initialize` hook:
 
@@ -226,7 +226,7 @@ export default async function (
 
 If `constraints.amr` with value `["mfa"]` is returned in the response, depending on the authentication flow type:
 
-* Signup / Promote: If the user does not have any secondary authenticator setup during the flow, a step will be added at the end of the flow to force user to setup a secondary authenticator.&#x20;
+* Signup / Promote: If the user does not have any secondary authenticator setup during the flow, a step will be added at the end of the flow to force user to setup a secondary authenticator.
 * Login / Re-authentication: If the user does not use any secondary authenticator during the flow, a step will be added at the end of the flow for 2FA. If the user never setup 2FA before, the flow fail.
 * Account Recovery: No effect, because account recovery does not support 2FA.
 

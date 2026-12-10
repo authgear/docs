@@ -13,7 +13,7 @@ description: Guide on how to add LinkedIn as a social login provider
 
 Log in to the [LinkedIn Developers Portal](https://developer.linkedin.com/) and create a new app or update the configuration for an existing one.
 
-Go to the **Auth** tab of your LinkedIn app and take note of the "Client ID" and "Client Secret".&#x20;
+Go to the **Auth** tab of your LinkedIn app and take note of the "Client ID" and "Client Secret".
 
 Also, add `https://<YOUR_AUTHGEAR_ENDPOINT>/sso/oauth2/callback/linkedin` to "Authorized redirect URLs" under "OAuth 2.0 settings" section.
 

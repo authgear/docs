@@ -4,7 +4,7 @@ description: Suppress message delivery and fix OTP for testing purposes
 
 # OTP Test Mode
 
-Test mode allows for control over how OTPs are handled during development and testing.&#x20;
+Test mode allows for control over how OTPs are handled during development and testing.
 
 Common use cases include:
 
@@ -78,12 +78,12 @@ test_mode:
 
 In this case,
 
-* The rule in `oob_otp` matches all target so a fixed OTP `000000` will be used.&#x20;
+* The rule in `oob_otp` matches all target so a fixed OTP `000000` will be used.
 * SMS is not suppressed for `+85291231234` only. They will receive `000000` via SMS so the SMS sending capability can be tested.
 * No messages will be sent to WhatsApp or email channels
 
 {% hint style="info" %}
-Since `rules` are evaluated top to bottom, always order them from most to least specific. &#x20;
+Since `rules` are evaluated top to bottom, always order them from most to least specific.
 {% endhint %}
 
 If the rules in `sms` were reversed in the example above, the `.*` regex would match all accounts first, making more specific rules unreachable.

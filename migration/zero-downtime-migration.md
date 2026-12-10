@@ -28,12 +28,12 @@ Your users are not logged out. Hence, there is no need for them to repeat login.
 It is more complex to set up and deploy.
 
 {% hint style="info" %}
-Note: For security reasons, the CreateSession mutation is disabled by default. Hence, you need to [contact us](https://www.authgear.com/schedule-demo/) to enable it for your project.&#x20;
+Note: For security reasons, the CreateSession mutation is disabled by default. Hence, you need to [contact us](https://www.authgear.com/schedule-demo/) to enable it for your project.
 {% endhint %}
 
 In this guide, you'll learn how to perform a zero-downtime migration such that users who are currently logged in using your old authentication system are seamlessly moved to Authgear without being logged out at any point during the migration.
 
-For this guide, we'll be referring to the source code for a demo Express.js app. The app will take a verified access token from your existing authentication provider details for the user associated with that access token to create a new Authgear user session (access token).&#x20;
+For this guide, we'll be referring to the source code for a demo Express.js app. The app will take a verified access token from your existing authentication provider details for the user associated with that access token to create a new Authgear user session (access token).
 
 ### Step 1: Disable Update to User Data on Old Authentication System
 
@@ -70,7 +70,7 @@ const retrieveSessionFromOldSystem = () => {
 }
 ```
 
-### &#x20;Step 4: Implement Migration Endpoint
+### Step 4: Implement Migration Endpoint
 
 Now, implement an endpoint in your application that will verify the access token from your old system, and if the access token is valid, proceed.
 
@@ -107,7 +107,7 @@ const admin_api_endpoint = appUrl + "/_api/admin/graphql";
 
 ```
 
-Specify your identifier type and login ID using `loginIDKey` and `loginIDValue` respectively in the input for the `getUserByLoginID` query.&#x20;
+Specify your identifier type and login ID using `loginIDKey` and `loginIDValue` respectively in the input for the `getUserByLoginID` query.
 
 The `getUserByLoginID` query will return a base64 encoded version of the current user's `sub` (user ID) in `data.getUserByLoginID.id`. You will use this user ID in the `createSession` mutation.
 
@@ -139,4 +139,4 @@ const createSessionMutation = await axios.post(
 const authgearAccessToken = createSessionMutation.data.data.createSession.accessToken;
 ```
 
-You can now use the Authgear access token to protect resources on your application. All users will continue to use your updated app without any interruption, as the migration endpoint will generate new Authgear sessions without prompting your users to log in again. &#x20;
+You can now use the Authgear access token to protect resources on your application. All users will continue to use your updated app without any interruption, as the migration endpoint will generate new Authgear sessions without prompting your users to log in again.
