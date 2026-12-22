@@ -65,7 +65,7 @@ npm install
 
 #### Change port
 
-In the `package.json` file, update the value of `dev` field in the `script.dev` section to:
+In the `package.json` file, update the `dev` script in the `scripts` section to:
 
 ```
 "dev": "vite --port 4000",
@@ -248,7 +248,7 @@ export default AuthRedirect;
 ```
 
 {% hint style="info" %}
-Since in React 18 and later, useEffect will be fired twice in development mode, we need to implement a [cleanup function](https://beta.reactjs.org/learn/synchronizing-with-effects#how-to-handle-the-effect-firing-twice-in-development) to stop it from firing twice. We will use an `useRef` Hook to stop the user token from being sent twice to the Authgear Endpoint.
+Since in React 18 and later, useEffect will be fired twice in development mode, we need to implement a [cleanup function](https://react.dev/learn/synchronizing-with-effects#how-to-handle-the-effect-firing-twice-in-development) to stop it from firing twice. We will use an `useRef` Hook to stop the user token from being sent twice to the Authgear Endpoint.
 
 Without a cleanup function, an`useEffect`Hook will be fired twice and hence `finishAuthentication()` will send the token back to Authgear Endpoint for two times, which the second one will result in "Invalid Token" error since the token can only be used once.
 {% endhint %}
@@ -302,7 +302,7 @@ First, we will import the Authgear dependency and the React Hook that we will us
 
 ```tsx
 // src/Home.tsx
-import React, { useEffect, useState, useCallback, useContext } from 'react';
+import React, { useCallback } from 'react';
 import authgear, { PromptOption } from '@authgear/web';
 
 const Home: React.FC = () => {
@@ -316,8 +316,9 @@ const Home: React.FC = () => {
         () => {
           // started authentication, user should be redirected to Authgear
         },
-        err => {
+        (err) => {
           // failed to start authentication
+          console.error(err);
         }
       );
   }, []);
@@ -381,7 +382,7 @@ const Home: React.FC = () => {
   const startLogin = useCallback(() => {
     authgear
       .startAuthentication({
-        redirectURI: "http://localhost:4000/auth-redirect",
+        redirectURI: import.meta.env.VITE_AUTHGEAR_REDIRECT_URL,
         prompt: PromptOption.Login,
       })
       .then(
@@ -390,6 +391,7 @@ const Home: React.FC = () => {
         },
         (err) => {
           // failed to start authentication
+          console.error(err);
         }
       );
   }, []);
@@ -468,7 +470,7 @@ Run the app again, we can now log out by clicking the Logout button.
 
 Authgear provides a built-in UI for the users to set their attributes and change security settings.
 
-Use the `openURL` function to open the settings page at `<your_app_endpoint>/settings`
+Use the `open` function with `Page.Settings` to open the settings page at `<your_app_endpoint>/settings`.
 
 In `Home.tsx` Add a conditional link to the existing elements.
 
@@ -525,7 +527,7 @@ const Home: React.FC = () => {
   const startLogin = useCallback(() => {
     authgear
       .startAuthentication({
-        redirectURI: "http://localhost:4000/auth-redirect",
+        redirectURI: import.meta.env.VITE_AUTHGEAR_REDIRECT_URL,
         prompt: PromptOption.Login,
       })
       .then(
