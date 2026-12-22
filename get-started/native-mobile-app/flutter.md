@@ -6,7 +6,8 @@ description: How to integrate with a Flutter app
 
 This guide provides instructions on integrating Authgear with a Flutter app. Supported platforms include:
 
-* Flutter 3.0.0 or higher
+* Flutter 3.50.0 or higher
+* iOS 13 or later (Xcode 27 needs a deployment target of iOS 15 or later)
 * Android minimum SDK 30 (Android 11 or later)
 
 Follow this guide to add Authgear to your Flutter app in 🕐 10 minutes.
@@ -70,6 +71,13 @@ Run the following command from the root directory of your Flutter project to ins
 flutter pub add flutter_authgear
 ```
 
+{% hint style="info" %}
+The SDK needs the following build setup. A project created with `flutter create` on Flutter 3.50 or later already has it.
+
+* iOS: the SDK is a Swift package and does not support CocoaPods. Flutter uses Swift Package Manager by default, so you don't need to run `pod install`. If you turned Swift Package Manager off, turn it on again with `flutter config --enable-swift-package-manager`.
+* Android: Android Gradle Plugin 9, Kotlin Gradle Plugin 2.0 or later, Java 17, and `compileSdk` 35 or higher.
+{% endhint %}
+
 ### Step 3: Initialize Authgear
 
 First, import Authgear at the top of `lib/main.dart`:
@@ -110,7 +118,7 @@ class _MyHomePageState extends State<MyHomePage> {
 ```
 {% endhint %}
 
-Replace "\<AUTHGEAR\_ENDPOINT>" and "\<ClIENT\_ID>" with the client ID and endpoint for the client application you created earlier.
+Replace "\<AUTHGEAR\_ENDPOINT>" and "\<CLIENT\_ID>" with the client ID and endpoint for the client application you created earlier.
 
 Finally, override the `initState()` method for your State class to call your new `_init()` method. This will initiate a new instance of the Authgear SDK that you'll use to perform operations like starting an authentication flow.
 
@@ -394,7 +402,7 @@ To learn more about why minSdk is set to 30, see [https://developer.android.com/
 
 #### Declare URL Handling in Info.plist
 
-In the `Info.plist` in your project's `ios` folder, add the matching redirect URI by adding the key `CFBundleURLTypes` and the values inside `<dict>` as shown as the following example.
+In `ios/Runner/Info.plist`, add the scheme of your redirect URI by adding the key `CFBundleURLTypes` and the values inside `<dict>` as shown as the following example.
 
 ```markup
 <?xml version="1.0" encoding="UTF-8"?>
@@ -409,8 +417,8 @@ In the `Info.plist` in your project's `ios` folder, add the matching redirect UR
                       <string>Editor</string>
                       <key>CFBundleURLSchemes</key>
                       <array>
-                              <string>com.example.authgeardemo.flutter://host/path</string>
-                              <!-- Put the redirect URI your app uses here. -->
+                              <string>com.example.authgeardemo.flutter</string>
+                              <!-- Put the scheme of the redirect URI your app uses here. -->
                       </array>
               </dict>
       </array>
