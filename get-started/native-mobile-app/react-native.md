@@ -7,15 +7,15 @@ description: How to integrate with a React Native app
 This guide provides instructions on integrating Authgear with a React Native app. Supported platforms include:
 
 * React Native 0.60.0 or higher
+* iOS with Swift Package Manager: React Native 0.87 or higher and `@authgear/react-native` 7.3.0 or higher
+* Android: `compileSdk` 35 or higher
+
+This guide uses React Native 0.89.1 and `@authgear/react-native` 7.3.0.
 
 Follow this guide to add Authgear to your React Native app in 🕐 10 minutes.
 
 {% hint style="info" %}
 You can find the full code for the demo app for this tutorial in the Github repo [here](https://github.com/authgear/authgear-example-react-native).
-{% endhint %}
-
-{% hint style="info" %}
-React Native have opt-in support for the [New Architecture](https://reactnative.dev/docs/new-architecture-intro) since 0.68. Given that the New Architecture is still considered as unstable, we do not support it at the moment.
 {% endhint %}
 
 ## Video Guide for React Native
@@ -67,20 +67,27 @@ In this section, we'll walk through the steps to create a new React Native app a
 Run the following command to create a new React Native project:
 
 ```bash
-npx @react-native-community/cli init myapp
+npx @react-native-community/cli@latest init myapp
 cd myapp
 ```
+
+From React Native 0.89, a new app uses Swift Package Manager for its iOS dependencies, so it does not need CocoaPods.
 
 For a more detailed guide on how to create a project and set up a development environment for React Native, follow the [official documentation of React Native](https://reactnative.dev/docs/getting-started).
 
 ### Step 2: Install the SDK
 
-Run the following commands from the root directory of your React Native project to install the Authgear SDK:
+Run the following command from the root directory of your React Native project to install the Authgear SDK:
 
 ```bash
-npm install --exact @authgear/react-native
-(cd ios && pod install)
+npm install --save-exact @authgear/react-native
 ```
+
+You do not need to run `pod install`. When you run `npm run ios`, the React Native CLI adds the SDK to the Xcode project.
+
+{% hint style="info" %}
+Apps that still use CocoaPods keep working. Run `(cd ios && pod install)` after you install the SDK.
+{% endhint %}
 
 ### Step 3: Initialize Authgear
 
