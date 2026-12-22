@@ -48,25 +48,25 @@ Under this section, we will cover the steps for configuring the Authgear applica
 
 #### Step 1: Set up Authgear Application
 
-The first step you need to take is to create a new application or configure an existing application on the Authgear [Portal](https://portal.authgear.com).
+The first step is to create a new application in the Authgear [Portal](https://portal.authgear.com).
 
-To do that, log in to the Authgear Portal, and select your project (or create a new one if you don't have any yet). From your project dashboard navigate to the **Applications** section and enter the details for your new application as shown below:
+Log in to the Authgear Portal and select your project (or create a new one if you don't have any yet). Go to **Applications** > **Client Applications** in the sidebar, then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-configure-project (1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption><p>Client Applications</p></figcaption></figure>
 
-Once you're done, click on the Save button to continue. Then, click on Next to see the configuration page for your application.
+On the **New Application** page, enter a **Name** (for example, "My App") and select the **Other OIDC/SAML compatible** card under **Other**. There is no card for plain PHP, and this card creates the same kind of server-side application (Confidential Client) as the framework cards. Then click **Create application**.
 
-<figure><img src="../../.gitbook/assets/authgear-app-config-page (1).png" alt=""><figcaption></figcaption></figure>
+Open the **Settings** tab of the new application. The **Basic Info** section shows the `Client ID` and the **Client Secrets** section shows the `Client Secret` (click **Reveal** if it is hidden). We'll use both values later in this tutorial, so note them down.
 
-The application configuration page contains basic information like `Client ID` and `Client Secret` that we'll use later in this tutorial. Hence, try to note the values down.
-
-In addition to basic information, you can find other configuration information including endpoints and Authorized Redirect URIs.
+The **Settings** tab also lists the endpoints and the Authorized Redirect URIs.
 
 #### Step 2: Authorized Redirect URIs
 
 The Authorized Redirect URIs section contains a link to the page you want Authgear to redirect users to after login.
 
-Update the value for Authorized Redirect URIs to a page on your application. For our example PHP application the value will be `http://localhost` because we plan to test run it offline using XAMPP. Also, try to note this value down as we'll be using it in later steps.
+On the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with a page on your application, then click **Save**. For our example PHP application the value will be `http://localhost` because we plan to test run it offline using XAMPP. Also, try to note this value down as we'll be using it in later steps.
+
+<figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
 ### Part 2: Implement PHP Project
 
