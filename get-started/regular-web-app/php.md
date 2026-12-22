@@ -23,7 +23,7 @@ At the end of this post, you'll learn the following:
 
 To follow along, you'll need the following:
 
-* PHP runtime (E.g XAMPP for testing offline on Windows devices)
+* PHP 8.2 or later (E.g XAMPP for testing offline on Windows devices)
 * An Authgear account. [Sign up](https://accounts.portal.authgear.com/signup) for free if you don't have an account yet.
 * [Composer](https://getcomposer.org/download/) (PHP package manager) installation
 * Your preferred code editor (e.g VS Code).
@@ -208,10 +208,12 @@ if (isset($_GET['code'])) {
         // Failed to get the access token or user details.
         exit($e->getMessage());
     }
+
+    header("Location: /");
 }
 ```
 
-The above code exchanges the authorization code returned in the redirect for an access token. It then stores the access token in the PHP session so that we can use this token in future requests to protected resources.
+The above code exchanges the authorization code returned in the redirect for an access token. It then stores the access token in the PHP session so that we can use this token in future requests to protected resources. Finally, it redirects to the home page to remove the used code from the URL.
 
 Now that we have the access token, let's try to get the current user's details. To do that, update the HTML part in index.php like this:
 
@@ -228,9 +230,9 @@ Now that we have the access token, let's try to get the current user's details. 
             $resourceOwner = $provider->getResourceOwner($storedAccessToken);
             $userInfo = $resourceOwner->toArray();
 
-            echo "Welcome back " . $userInfo['email'];
+            echo "Welcome back " . ($userInfo['email'] ?? $userInfo['sub']); // not every user has an email
             echo "<br/>";
-            echo '<a href="">Logout</a>';
+            echo '<a href="logout.php">Logout</a>';
             
         } else { ?>
         <p><a href="login.php">Login</a></p>
@@ -245,7 +247,7 @@ Now test the app on your browser again and you should get the following page aft
 
 <figure><img src="../../.gitbook/assets/php-demo-loggin-in.png" alt=""><figcaption></figcaption></figure>
 
-We've successfully added user authentication to our PHP app using Authgear as the identity provider. The above page displays a welcome message with the email address the user registered with on your Authgear project. You can display other info about the user from the value of `$userInfo` variable.
+We've successfully added user authentication to our PHP app using Authgear as the identity provider. The above page displays a welcome message with the email address the user registered with. A user without an email address sees their user ID (`sub`) instead. You can display other info about the user from the value of `$userInfo` variable.
 
 #### Step 5: Getting and Using a Refresh Token
 
@@ -304,9 +306,10 @@ if (isset($_SESSION['accessToken'])) {
     $_SESSION['accessToken'] = null;
     $_SESSION['refreshToken'] = null;
 }
+header("Location: /");
 ```
 
-The above code will revoke your refresh token and delete all the session variables.
+The above code will revoke your refresh token, delete all the session variables, and redirect to the home page.
 
 ### Summary
 
