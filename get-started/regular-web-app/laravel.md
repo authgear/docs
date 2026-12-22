@@ -8,7 +8,7 @@ In this guide, you'll learn how to add user authentication to a Laravel app usin
 
 Authgear supports multiple ways to allow users to log in to apps such as passwordless sign-in, phone OTP, and 2FA. In this post, we'll show you how to enable all these options in your Laravel app without worrying about the underlying logic.
 
-This guide targets **Laravel 12** and **PHP 8.2+**.
+This guide targets **Laravel 13** and **PHP 8.3+**.
 
 ### What You Will Learn
 
@@ -22,7 +22,7 @@ This guide targets **Laravel 12** and **PHP 8.2+**.
 To follow along with the example, you should have the following in place:
 
 * A free Authgear account. [Sign up](https://accounts.portal.authgear.com/signup) if you don't have an account yet.
-* PHP 8.2 or later, Composer 2, and Node.js 18 or later.
+* PHP 8.3 or later, Composer 2, and Node.js 20.19 or later.
 
 You can also clone the finished app from the [Laravel Example GitHub repo](https://github.com/authgear/authgear-example-laravel) and follow along.
 
@@ -42,25 +42,33 @@ In this section, we'll walk through the complete steps for building the example 
 
 Before you can use Authgear as an OAuth identity provider, set up an application on the Authgear portal.
 
-Log in to Authgear and select a project. Navigate to the **Applications** section for your project. Create a new application or configure an existing one with **OIDC Client Application** as the Application Type, as shown below:
+Log in to the [Authgear Portal](https://portal.authgear.com/) and select a project. Go to **Applications** > **Client Applications** in the sidebar, then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-configure-project (1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption><p>Client Applications</p></figcaption></figure>
 
-Click **Save** to go to the application configuration page. This page reveals the application credentials and OAuth 2.0 endpoints.
+On the **New Application** page, enter a **Name** (for example, "My App") and select the **PHP (Laravel)** card under **Website**. Under **How does your backend authenticate users with Authgear?**, keep **OIDC tokens (recommended)** selected. Then click **Create application**.
 
-<figure><img src="../../.gitbook/assets/authgear-app-config-page (1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-new-app-laravel.jpg" alt="New Application page with the PHP (Laravel) card selected"><figcaption><p>Select PHP (Laravel)</p></figcaption></figure>
+
+The application opens on the **Quick Start** tab. Open the **Settings** tab to find the application credentials and OAuth 2.0 endpoints:
+
+* **Client ID** and **Endpoint** are in the **Basic Info** section.
+* **Client Secret** is in the **Client Secrets** section. Click **Reveal** if it is hidden.
+* The OAuth 2.0 endpoints are in the **Endpoints** section.
 
 Note down the Client ID, Client Secret, and the endpoints. You'll use them later in your Laravel project.
 
 #### Step 2: Add a Redirect URI
 
-While you're still on the application configuration page, scroll down to the URL section and click **Add URI**. Enter `localhost:8000/oauth/callback` in the text field if you'll run your Laravel app on your local machine. Click **Save**.
+While you're still on the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:8000/oauth/callback` if you'll run your Laravel app on your local machine. Click **Save**.
+
+<figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
 Authgear redirects users to this URI after authorization, so it must point to a valid route in your Laravel app.
 
 #### Step 3: Create a Laravel Project
 
-Create a new Laravel project by running the following command. This installs Laravel 12:
+Create a new Laravel project by running the following command. This installs Laravel 13:
 
 ```sh
 composer create-project laravel/laravel authgear-laravel-example
@@ -119,28 +127,22 @@ During setup, select `blade` as the stack and leave the other options as default
 
 Next, add an `oauth_uid` column to the `users` table. This field stores a user's unique ID from Authgear after a successful login.
 
-In Laravel 12, the users table is defined in `database/migrations/0001_01_01_000000_create_users_table.php` (this single file also creates the `sessions` and cache tables — there's no date-stamped users migration). Add the following line inside the `Schema::create('users', ...)` block:
+In Laravel 13, the users table is defined in `database/migrations/0001_01_01_000000_create_users_table.php`. This file also creates the `password_reset_tokens` and `sessions` tables. There's no date-stamped users migration. Add the following line inside the `Schema::create('users', ...)` block:
 
 ```php
 $table->string('oauth_uid')->nullable()->index();
 ```
 
-Then add `oauth_uid` to the `$fillable` array in `app/Models/User.php` so the field can be mass-assigned:
+Then add `oauth_uid` to the `#[Fillable]` attribute on the `User` class in `app/Models/User.php` so the field can be mass-assigned:
 
 ```php
-protected $fillable = [
-    'name',
-    'email',
-    'oauth_uid',
-    'password',
-];
+#[Fillable(['name', 'email', 'oauth_uid', 'password'])]
 ```
 
-This example uses SQLite, so you don't need a database server. A fresh Laravel project already ships with `DB_CONNECTION=sqlite` in `.env`. Create the database file and run the migrations:
+This example uses SQLite, so you don't need a database server. A fresh Laravel project already ships with `DB_CONNECTION=sqlite` in `.env`, and `create-project` has already created the database and run the migrations. Because you changed a migration that already ran, rebuild the tables:
 
 ```bash
-touch database/database.sqlite
-php artisan migrate
+php artisan migrate:fresh
 ```
 
 #### Step 5: Add the Authgear Configuration
@@ -307,6 +309,12 @@ Route::middleware('auth')->group(function () {
 The `/login` route is named `login` so Breeze's `auth` middleware redirects unauthenticated users to Authgear. You'll add the `handleRedirect()` and `logout()` methods in the next steps.
 
 Because Authgear is now the only identity provider, you no longer need Breeze's local-auth routes. Delete `routes/auth.php` entirely — it defined the register, login, password-reset, and email-verification routes. The route file above already drops the `require __DIR__.'/auth.php';` line that Breeze added to `web.php`. You can also delete the matching controllers in `app/Http/Controllers/Auth/` and their Blade views if you want to keep the project tidy.
+
+The Breeze profile page still links to the routes you removed, so it fails with a `Route [verification.send] not defined` error. Update it to match the example app:
+
+* In `resources/views/profile/edit.blade.php`, remove the `@include('profile.partials.update-password-form')` block.
+* In `resources/views/profile/partials/update-profile-information-form.blade.php`, remove the `send-verification` form and the "Your email address is unverified" block.
+* Users who sign in through Authgear don't know their local password. In `ProfileController::destroy()`, remove the `current_password` validation. In `resources/views/profile/partials/delete-user-form.blade.php`, remove the password field. See the [example app](https://github.com/authgear/authgear-example-laravel/blob/main/resources/views/profile/partials/delete-user-form.blade.php) for the result.
 
 At this point, visiting `/login` should redirect to the Authgear authorization page.
 
