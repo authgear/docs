@@ -86,7 +86,7 @@ Install the Express npm package:
 npm install express
 ```
 
-Install Nodemon (used for adding hot road to JavaScript development):
+Install Nodemon (used for adding hot reload to JavaScript development):
 
 ```sh
 npm install -D nodemon
@@ -155,7 +155,7 @@ The content `index.html` is a simple web page that contains some text, a Log in 
 The Web JS SDK is available on a CDN that you can include in any webpage using the following script tag:
 
 ```html
-<script src="https://unpkg.com/@authgear/web@2.2.0/dist/authgear-web.iife.js"></script>
+<script src="https://unpkg.com/@authgear/web@7.2.0/dist/authgear-web.iife.js"></script>
 ```
 
 The Web JS SDK is also available as [an npm package](https://www.npmjs.com/package/@authgear/web). That can be installed using any of the following commands:
@@ -192,7 +192,7 @@ To install the Authgear SDK, add the Authgear SDK CDN \<script> tag to `index.ht
     <p>Welcome to our page!</p>
     <button id="btn-login" disabled="true" onclick="login()">Log in</button>
     <button id="btn-logout" disabled="true" onclick="logout()">Log out</button>
-    <script src="https://unpkg.com/@authgear/web@2.2.0/dist/authgear-web.iife.js"></script>
+    <script src="https://unpkg.com/@authgear/web@7.2.0/dist/authgear-web.iife.js"></script>
   </body>
 </html>
 ```
@@ -258,7 +258,7 @@ Finally, link `app.js` in `index.html` using `<script src="js/app.js"></script>`
   <button id="btn-login" disabled="true" onclick="login()">Log in</button>
   <button id="btn-logout" disabled="true" onclick="logout()">Log out</button>
   <script src="js/app.js"></script>
-  <script src="https://unpkg.com/@authgear/web@2.2.0/dist/authgear-web.iife.js"></script>
+  <script src="https://unpkg.com/@authgear/web@7.2.0/dist/authgear-web.iife.js"></script>
 </body>
 ```
 
@@ -325,6 +325,28 @@ const updateUI = async () => {
 };
 ```
 
+The **Log out** button calls a `logout()` function. Add it to app.js just below the `login()` function:
+
+```javascript
+const logout = async () => {
+    await authgearClient
+        .logout({
+            // make sure it is in the "Post Logout Redirect URIs" in the application portal
+            redirectURI: window.location.origin,
+        })
+        .then(
+            () => {
+                console.log("Logged out successfully");
+            },
+            (err) => {
+                console.log("Failed to logout");
+            }
+        );
+
+    updateUI();
+};
+```
+
 The complete content of app.js at the end of this step should look like this:
 
 ```javascript
@@ -335,7 +357,7 @@ const configureClient = async () => {
 
     await authgearClient.configure({
         endpoint: "<YOUR_AUTHGEAR_PROJECT_DOMAIN>",
-        clientID: "<YOUR_AUTHGEAR_CLIENT_APP_ID>",
+        clientID: "<YOUR_AUTHGEAR_APP_CLIENT_ID>",
         sessionType: "refresh_token",
     }).then(
         () => {
@@ -361,6 +383,24 @@ const login = async () => {
                 console.log("Log in failed", err);
             }
         );
+};
+
+const logout = async () => {
+    await authgearClient
+        .logout({
+            // make sure it is in the "Post Logout Redirect URIs" in the application portal
+            redirectURI: window.location.origin,
+        })
+        .then(
+            () => {
+                console.log("Logged out successfully");
+            },
+            (err) => {
+                console.log("Failed to logout");
+            }
+        );
+
+    updateUI();
 };
 
 window.onload = async () => {
@@ -408,7 +448,7 @@ To add a User Settings button to your app, add the following tag to your `index.
 <button id="btn-settings" disabled="true" onclick="openUserSettings()">User Settings</button>
 ```
 
-Next, add the following code to `app.js`: just below the `logout()` function:
+Next, add the following code to `app.js` just below the `logout()` function:
 
 ```javascript
 const openUserSettings = () => {
