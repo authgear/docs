@@ -18,7 +18,7 @@ In this post, you'll learn how to add user authentication to an Express.js appli
 
 You'll need the following to follow along with this tutorial:
 
-* Node.js Installed
+* Node.js 20 or later
 * A free Authgear account. Sign up for one [here](https://portal.authgear.com/).
 
 Follow this guide to add user authentication to an Express application using Authgear in 🕐 **15-minute**.
@@ -66,7 +66,7 @@ Click **Save** to keep your changes.
 In this section, we'll be building a simple Express app that has the following features:
 
 * A landing page with a login link that takes users to the login route.
-* A `/start-login` route that initiates the authentication flow.
+* A `/login` route that initiates the authentication flow.
 * Logic that exchanges the authorization code from Authgear for an access token.
 * A page that uses that access token to fetch user info from Authgear.
 * A logout button to end the current user session.
@@ -100,7 +100,7 @@ npm install axios
 npm install express-session
 # Install dotenv
 npm install dotenv
-# Install Nodemon (Used to add hot road to JavaScript development)
+# Install Nodemon (Used to add hot reload to JavaScript development)
 npm install -D nodemon
 ```
 
@@ -113,7 +113,7 @@ Once Express and the other dependencies are installed, create a new `app.js` fil
 const express = require('express');
 const axios = require("axios");
 const session = require("express-session");
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -121,6 +121,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use(
   session({
     secret: "your_strong_secret_key", // Replace with a strong, randomly generated secret
+    resave: false,
+    saveUninitialized: false,
     cookie: {},
   })
 );
@@ -178,7 +180,7 @@ app.get("/login", async(req, res) => {
     authorizedUrl.searchParams.set('redirect_uri', process.env.AUTHGEAR_REDIRECT_URL);
     authorizedUrl.searchParams.set('response_type', 'code');
     authorizedUrl.searchParams.set('scope', scopes);
-    res.redirect(authorizedUrl);
+    res.redirect(authorizedUrl.toString());
 });
 ```
 
@@ -228,6 +230,7 @@ app.get("/auth-redirect", async(req, res) => {
               const accessToken = getToken.data.access_token;
         
               req.session.access_token = accessToken;
+              req.session.id_token = getToken.data.id_token;
               res.redirect("/");
 
             } catch (error) {
@@ -313,22 +316,25 @@ Your implementation of the logout route should look like this:
 
 ```javascript
 app.get("/logout", async (req, res) => {
-  const accessToken = req.session.access_token;
+  const idToken = req.session.id_token;
   const endSessionUrl = new URL(
     "/oauth2/end_session",
     process.env.AUTHGEAR_ENDPOINT
   );
+  // id_token_hint lets Authgear honor the post_logout_redirect_uri
+  if (idToken != null) {
+    endSessionUrl.searchParams.set("id_token_hint", idToken);
+  }
   endSessionUrl.searchParams.set("post_logout_redirect_uri", "http://localhost:3000");
-  
-  // Remove access token, and refresh token from express-session
+
+  // Remove access token, refresh token, and ID token from express-session
   req.session.destroy();
-  
-  res.set("Authorization", "Bearer " + accessToken);
-  res.redirect(endSessionUrl);
+
+  res.redirect(endSessionUrl.toString());
 });
 ```
 
-Finally, place a link to the logout route below the `</prev>` tag using the following code:
+Finally, place a link to the logout route below the `</pre>` tag using the following code:
 
 ```html
 <a href="/logout">Logout</a>
