@@ -20,17 +20,17 @@ The standard attributes in UserProfile in OIDC are a standardized schema for rep
 
 Every profile attribute has an access level for each of three roles. You set them from **User Profile** in the Authgear Portal, on the **Standard Attributes** or **Custom Attributes** tab.
 
-| Role in the Portal | Who it controls                          | Where it applies                                                                                                                                         |
-| ------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Portal**         | Admins using the Authgear Portal         | **User Management** > a user > **Profile** tab                                                                                                           |
+| Role in the Portal | Who it controls                          | Where it applies                                                                                                                                        |
+| ------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Portal**         | Admins using the Authgear Portal         | **User Management** > a user > **Profile** tab                                                                                                          |
 | **App**            | Your apps, using the user's access token | The [UserInfo endpoint](access-user-profiles.md#id-4.-access-user-profiles-from-the-oidc-userinfo-endpoint), including the SDK fetch user info function |
-| **User Setting**   | The end-user                             | The [User Settings page](../../customization/ui-customization/built-in-ui/user-settings.md)                                                             |
+| **User Settings**  | The end-user                             | The [User Settings page](../../customization/ui-customization/built-in-ui/user-settings.md)                                                             |
 
 The App role applies to first-party apps. A third-party app gets only the standard attributes its scopes allow.
 
 Each role has one of three levels:
 
-| Level         | Portal and User Setting           | App                                                |
+| Level         | Portal and User Settings          | App                                                |
 | ------------- | --------------------------------- | -------------------------------------------------- |
 | **Editable**  | Can view and change the attribute | Not available. The UserInfo endpoint is read-only. |
 | **Read-only** | Can view but not change           | Attribute is included in the UserInfo response     |
@@ -44,18 +44,18 @@ Access rights do not apply to the [Admin API](access-user-profiles.md#id-3.-acce
 
 You set an attribute's access by choosing an access group. Each group sets the levels of all three roles:
 
-| Access group         | Portal     | App        | User Setting | Use it for                                  |
-| -------------------- | ---------- | ---------- | ------------ | ------------------------------------------- |
-| **Full Access**      | Editable   | Read-only  | Editable     | Standard profile info, like a name          |
-| **Admin Controlled** | Editable   | Read-only  | Read-only    | Info maintained by admins, like a job title |
-| **Internal**         | Editable   | Hidden     | Hidden       | Internal data, like an ID from a CRM system |
-| **Protected**        | Read-only  | Read-only  | Hidden       | Data set only through the Admin API         |
-| **Custom**           | You choose | You choose | You choose   | Any other allowed combination               |
-| **Hidden**           | Hidden     | Hidden     | Hidden       | Data not used in this project               |
+| Access group         | Portal     | App        | User Settings | Use it for                                  |
+| -------------------- | ---------- | ---------- | ------------- | ------------------------------------------- |
+| **Full Access**      | Editable   | Read-only  | Editable      | Standard profile info, like a name          |
+| **Admin Controlled** | Editable   | Read-only  | Read-only     | Info maintained by admins, like a job title |
+| **Internal**         | Editable   | Hidden     | Hidden        | Internal data, like an ID from a CRM system |
+| **Protected**        | Read-only  | Read-only  | Hidden        | Data set only through the Admin API         |
+| **Custom**           | You choose | You choose | You choose    | Any other allowed combination               |
+| **Hidden**           | Hidden     | Hidden     | Hidden        | Data not used in this project               |
 
 Choose **Custom** to set each role's level yourself. Click **Save** to keep your changes.
 
-<figure><img src="../../.gitbook/assets/user-profile-access-group-menu.png" alt="Access group menu with the levels each group sets for Portal, App and User Setting"><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/user-profile-access-group-menu.png" alt="Access group menu with the levels each group sets for Portal, App and User Settings"><figcaption></figcaption></figure>
 
 For example, with the default settings Email is in **Full Access**: an admin can change it in the Portal, your app can read it from the UserInfo endpoint, and the user can change it on the User Settings page. Name is in **Hidden**, so nobody sees it until you move it to another group.
 
@@ -71,7 +71,7 @@ The panel next to the attribute list shows the result of your settings. On a nar
 
 * **Access Overview** shows the level of every attribute for all three roles in one table.
 
-<figure><img src="../../.gitbook/assets/user-profile-access-overview.png" alt="Access Overview listing each attribute's level for Portal, App and User Setting"><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/user-profile-access-overview.png" alt="Access Overview listing each attribute's level for Portal, App and User Settings"><figcaption></figcaption></figure>
 
 ### Allowed combinations
 

@@ -6,7 +6,7 @@ description: >-
 
 # What is User Profile
 
-The user profiles contain information about your end-users such as name, email, addresses, and their unique identifier. You can manage the profiles via the Portal & Admin API. The end-users can also manage their own profile through the Profile section in the [User Setting page](../../customization/ui-customization/built-in-ui/user-settings.md) provided by the AuthUI.
+The user profiles contain information about your end-users such as name, email, addresses, and their unique identifier. You can manage the profiles via the Portal & Admin API. The end-users can also manage their own profile through the Profile section in the [User Settings page](../../customization/ui-customization/built-in-ui/user-settings.md) provided by the AuthUI.
 
 The complete information in the user profiles is a combination of standard attributes and custom attributes. Attributes are a way of grouping the fields of the user profile information. With standard attributes containing common fields, you'll find in a user profile, hence the names of these fields are set by Authgear. You set custom fields on the other hand based on the unique needs of your project.
 
@@ -114,9 +114,9 @@ The admin user can view or edit the attributes via the Authgear Portal. This is 
 
 This is the **App** role in the access settings. It covers the session bearer: someone who has a valid session cookie or a valid access token. The standard attributes of the end-user whom the session represents can be viewed by accessing [the UserInfo endpoint](user-profile.md#userinfo-endpoint) and [the resolver endpoint](../../get-started/backend-api/nginx.md). The session bearer can be the end-user, the client mobile app, or the client website.
 
-### The User Setting
+### The End-user
 
-This is the **User Setting** role in the access settings. The end-user can view or edit the attributes through the Profile section in the [User Setting page](../../customization/ui-customization/built-in-ui/user-settings.md) provided by the AuthUI.
+This is the **User Settings** role in the access settings. The end-user can view or edit the attributes through the Profile section in the [User Settings page](../../customization/ui-customization/built-in-ui/user-settings.md) provided by the AuthUI.
 
 ## Profiles from Third-party Identity Providers
 

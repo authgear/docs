@@ -36,7 +36,7 @@ Usually, the next key action to take after adding a new custom attribute will be
 
 * **Portal**: Access control for the user profile attributes in Admin Portal > User Management.
 * **App**: Access control for the user profile attributes in the UserInfo endpoint.
-* **User Setting**: Access control for the user profile attributes in the End-user settings page.
+* **User Settings**: Access control for the user profile attributes in the End-user settings page.
 
 To set the access for an attribute, navigate to **User Profile** in the Authgear Portal and open the **Custom Attributes** tab. Choose an access group, such as **Full Access** or **Admin Controlled**, for the attribute you wish to update, or choose **Custom** to set each role yourself. Click **Save** when you're done to keep the changes. See [Access groups](access-user-profiles.md#access-groups) for what each group allows.
 
