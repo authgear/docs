@@ -69,6 +69,16 @@ Install the **Authgear plugin**. It bundles the MCP server with the [Authgear Sk
 {% endtab %}
 {% endtabs %}
 
+### Other agents
+
+For an agent the plugin doesn't support, add the MCP server by hand as a remote (Streamable HTTP) server:
+
+```
+https://portal.authgear.com/api/mcp
+```
+
+Then sign in to Authgear in your browser when the agent asks you to. The agent must support OAuth sign-in with [Client ID Metadata Document (CIMD)](../get-started/auth-for-mcp/client-id-metadata-document.md). To add the skills too, see [Skills for AI Agent](ai-coding-tools/README.md).
+
 ## Other deployments
 
 The plugin always connects to Authgear Cloud. If you run Authgear yourself, use the plugin (or `npx skills`) for the skills only, and add the MCP server of your own portal by hand. Replace `https://portal.example.com` below with your portal's origin.
@@ -99,22 +109,11 @@ The plugin always connects to Authgear Cloud. If you run Authgear yourself, use 
 
 ### Enable the MCP server on your deployment
 
-Agents sign in through the Authgear project your portal uses for its own login. That project must know about the MCP server before an agent can get a token for it. Run this once, with the same environment as your portal:
+Run this once, with the same environment as your portal, so agents can sign in to the MCP server:
 
 ```shellscript
 authgear-portal internal mcp setup --app-id <portal's project ID> --portal-origin https://portal.example.com
 ```
-
-The command registers `https://portal.example.com/api/mcp` as an API resource with the `projects:read` and `projects:write` scopes, and turns on [Client ID Metadata Document (CIMD)](../get-started/auth-for-mcp/client-id-metadata-document.md) so agents can register themselves. It is safe to run again.
-
-## Troubleshooting
-
-| Error | Cause |
-| --- | --- |
-| `does not support dynamic client registration` | The portal's Authgear project doesn't have CIMD turned on. On your own deployment, run the [setup command](#enable-the-mcp-server-on-your-deployment). |
-| `invalid_target: resource not found or not accessible to this client` | The MCP server is not registered in the portal's Authgear project, or its access policy doesn't allow the agent. Run the [setup command](#enable-the-mcp-server-on-your-deployment). |
-| The agent can list projects but not change them | You didn't grant **Change the configuration of your Authgear projects** on the consent screen. Sign in again and allow it. |
-| A project is missing from `list_projects` | You are not a collaborator of that project. |
 
 ## Disconnect an agent
 
