@@ -6,7 +6,7 @@ description: Integrate your iOS application with Authgear iOS SDK
 
 This guide provides instructions on integrating Authgear with an iOS app.
 
-The Authgear iOS SDK supports **iOS 11.0 and higher**. This tutorial builds the demo app with Apple's Observation framework (`@Observable`) and Swift Concurrency (`async`/`await`), which require **iOS 17.0 or higher**, **Xcode 16 or later**, and the **Swift 6** language mode. If you need to support older iOS versions, you can apply the same structure using `ObservableObject` and the SDK's completion handlers instead.
+The Authgear iOS SDK supports **iOS 15.0 and higher**. This tutorial builds the demo app with Apple's Observation framework (`@Observable`) and Swift Concurrency (`async`/`await`), so the demo app itself needs **iOS 17.0 or higher**, **Xcode 16 or later**, and the **Swift 6** language mode. If your app supports iOS 15 or 16, you can apply the same structure using `ObservableObject` instead of `@Observable`.
 
 Follow this guide to add Authgear to your iOS app in 🕐 10 minutes.
 
@@ -22,27 +22,23 @@ From the Project listing, create a new Project or select an existing Project. Af
 
 ### **Step 1: Create an application in the Portal**
 
-Go to **Applications** on the left menu bar.
+Go to **Applications** > **Client Applications** on the left menu bar, then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-nav-applications.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption></figcaption></figure>
 
-Click **⊕Add Application** in the top toolbar.
+On the **New Application** page, enter a **Name** for your application. Under **Mobile · Desktop**, select **iOS**, then click **Create application**.
 
-Input the name of your application and select **Native App** as the application type. Click "Save".
-
-![Create an application](../../.gitbook/assets/authgear-new-app-native-2.png)
-
-You will see a list of guides that can help you for setting up, then click "Next".
+<figure><img src="../../.gitbook/assets/portal-new-app-ios.jpg" alt="New Application page with iOS selected"><figcaption></figcaption></figure>
 
 ### **Step 2: Configure the application**
 
 Here you'll need to define a custom URI scheme that Authgear will use to redirect users back to your app after authentication. For our example app, the custom URL scheme is `com.example.authgeardemo`, and the full **Redirect URI** built on top of it is `com.example.authgeardemo://host/path`. For further instructions on setting up a custom URI scheme in iOS, see the official documentation [here](https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app).
 
-Head back to Authgear Portal, and add `com.example.authgeardemo://host/path` as Redirect URI.
+Your new application opens on the **Quick Start** tab. Under **Set Authorized Redirect URI**, the Portal shows `com.example.authgeardemo://host/path`, the same Redirect URI this guide uses. Click **Add to Authorized Redirect URIs**. If your app uses a different Redirect URI, add it on the **Settings** tab under **Authorized Redirect URIs** instead.
 
-Click "Save" button and note the **Client ID**. and **Endpoint** for your new client application as you'll use them later in your iOS application. You can also obtain the Client ID again from the Applications list later.
+Under **Configure the application**, note the **Client ID** (`authgearClientId`) and **Endpoint** (`authgearEndpoint`) of your application. You'll use them later in your iOS application. You can also find the Client ID again in the Client Applications list.
 
-![Fill in the Authorized Redirect URI](../../.gitbook/assets/authgear-app-config-android.png)
+<figure><img src="../../.gitbook/assets/portal-quick-start-ios.jpg" alt="Quick Start tab with the Redirect URI and the Client ID and Endpoint"><figcaption></figcaption></figure>
 
 ## Add Authgear to your iOS Application
 
@@ -70,6 +66,8 @@ To create a new project, open Xcode and navigate to **File** > **New** > **Proje
 ### Step 2: Install Authgear SDK
 
 The Authgear iOS SDK makes it easy to interact with Authgear services from your iOS project.
+
+The SDK is distributed with Swift Package Manager only. CocoaPods is not supported from version 4.0.0.
 
 To add Authgear SDK to your project, in Xcode navigate to **File** > **Add Package Dependencies** and enter `https://github.com/authgear/authgear-sdk-ios.git` in the Package URL text field. Select the **Up to Next Major Version** dependency rule starting from `4.0.0`.
 
@@ -248,7 +246,7 @@ final class AuthenticationModel {
 }
 ```
 
-Replace **"\<CLIENT\_ID>"** and **"\<AUTHGEAR\_ENDPOINT>"** with the client ID and endpoint from the configuration page of the client project you [created earlier](ios.md#step-2-configure-the-application).
+Replace **"\<CLIENT\_ID>"** and **"\<AUTHGEAR\_ENDPOINT>"** with the client ID and endpoint from the **Quick Start** tab of the client application you [created earlier](ios.md#step-2-configure-the-application).
 
 {% hint style="info" %}
 **Why the `AuthOutcome` / `VoidOutcome` enums?** The Authgear SDK ships completion-handler APIs, and its result types (`UserInfo`, `SessionState`, `AuthgearError`) are not `Sendable`. To stay clean under the Swift 6 language mode, each call is wrapped with `withCheckedContinuation`, and the completion closure captures **only** the continuation and resumes with a small `Sendable` value extracted inside the closure. That way no non-`Sendable` SDK type crosses the `await` boundary, so the model compiles under strict concurrency checking without extra annotations.
