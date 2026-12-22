@@ -19,7 +19,7 @@ You will learn the following:
 Before you begin, you'll need the following:
 
 * A **free Authgear account**. [Sign up](https://accounts.portal.authgear.com/signup) if you don't have one already.
-* Make sure that [Python](https://www.python.org/downloads/) 3.10 or above is installed on your machine.
+* Make sure that [Python](https://www.python.org/downloads/) 3.11 or above is installed on your machine.
 * Download and Install [Pip](https://pip.pypa.io/en/stable/installation/) to manage project packages.
 
 ### Part 1: Configure Authgear
@@ -57,10 +57,10 @@ Next, create a Flask application with a single page and routes for home, callbac
 Start with creating a `requirements.txt` file in your project directory:
 
 ```
-flask>=2.0.3
-python-dotenv>=0.19.2
-authlib>=1.0
-requests>=2.27.1
+flask==3.1.3
+python-dotenv==1.2.4
+authlib==1.10.0
+requests==2.34.2
 ```
 
 Run `pip install -r requirements.txt` from your command-line interface to make these dependencies available to the Python project.
@@ -79,7 +79,25 @@ from dotenv import find_dotenv, load_dotenv
 from flask import Flask, redirect, render_template, session, url_for
 ```
 
-Load the configuration `.env` file to use values such as `AUTHGEAR_CLIENT_ID AUTHGEAR_CLIENT_SECRET`, `AUTHGEAR_DOMAIN` and `APP_SECRET_KEY` in the app.
+Create a `.env` file in the project directory with the values from Part 1. Set `AUTHGEAR_DOMAIN` to your Authgear endpoint, including `https://`. `APP_SECRET_KEY` can be any random string. Flask uses it to sign the session cookie.
+
+```
+AUTHGEAR_CLIENT_ID=<CLIENT_ID>
+AUTHGEAR_CLIENT_SECRET=<CLIENT_SECRET>
+AUTHGEAR_DOMAIN=https://<YOUR_AUTHGEAR_ENDPOINT>
+APP_SECRET_KEY=<ANY_RANDOM_STRING>
+```
+
+Load the configuration `.env` file to use values such as `AUTHGEAR_CLIENT_ID`, `AUTHGEAR_CLIENT_SECRET`, `AUTHGEAR_DOMAIN` and `APP_SECRET_KEY` in the app, and create the Flask app:
+
+```python
+ENV_FILE = find_dotenv()
+if ENV_FILE:
+    load_dotenv(ENV_FILE)
+
+app = Flask(__name__)
+app.secret_key = env.get("APP_SECRET_KEY")
+```
 
 Configure Authlib to handle the application's authentication with Authgear based on OIDC:
 
@@ -93,7 +111,7 @@ oauth.register(
     client_kwargs={
         "scope": "openid offline_access",
     },
-    server_metadata_url=f'https://{env.get("AUTHGEAR_DOMAIN")}/.well-known/openid-configuration',
+    server_metadata_url=f'{env.get("AUTHGEAR_DOMAIN")}/.well-known/openid-configuration',
 )
 ```
 
@@ -133,11 +151,7 @@ The route `/logout` manages the user's logout process from the application. It c
 @app.route("/logout")
 def logout():
     session.clear()
-    return redirect(
-        "https://"
-        + env.get("AUTHGEAR_DOMAIN")
-        + "/oauth2/end_session"
-    )
+    return redirect(env.get("AUTHGEAR_DOMAIN") + "/oauth2/end_session")
 ```
 
 The home route will either display the details of a logged-in user or provide an option for visitors to sign in.
@@ -152,6 +166,13 @@ def home():
     )
 ```
 
+Finally, start the server on port 3000 when the file is run directly:
+
+```python
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=env.get("PORT", 3000))
+```
+
 #### Step 4: Add UI page <a href="#setup-your-routes" id="setup-your-routes"></a>
 
 Create a new sub-directory in the project folder named `templates`, and create a file `home.html`.
@@ -160,17 +181,17 @@ Create a new sub-directory in the project folder named `templates`, and create a
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Authgear Flak Login Example</title>
+    <title>Authgear Flask Login Example</title>
   </head>
   <body>
-    <div data-gb-custom-block data-tag="if">
+    {% if session %}
     <h1>Welcome {{session.userinfo.name}}!</h1>
     <p><a href="/logout" id="qsLogoutBtn">Logout</a></p>
     <div><pre>{{pretty}}</pre></div>
-    <div data-gb-custom-block data-tag="else"></div>
+    {% else %}
     <h1 id="profileDropDown">Welcome Guest</h1>
     <p><a href="/login" id="qsLoginBtn">Login</a></p>
-    </div>
+    {% endif %}
   </body>
 </html>
 ```
