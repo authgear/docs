@@ -71,7 +71,7 @@ To create a new project, open Xcode and navigate to **File** > **New** > **Proje
 
 The Authgear iOS SDK makes it easy to interact with Authgear services from your iOS project.
 
-To add Authgear SDK to your project, in Xcode navigate to **File** > **Add Package Dependencies** and enter `https://github.com/authgear/authgear-sdk-ios.git` in the Package URL text field. Select the **Up to Next Major Version** dependency rule starting from `2.0.0`.
+To add Authgear SDK to your project, in Xcode navigate to **File** > **Add Package Dependencies** and enter `https://github.com/authgear/authgear-sdk-ios.git` in the Package URL text field. Select the **Up to Next Major Version** dependency rule starting from `4.0.0`.
 
 Click **Add Package** to proceed.
 
@@ -80,12 +80,6 @@ Click **Add Package** to proceed.
 On the next screen, select your application under **Add to Target** then click on **Add Package**.
 
 <figure><img src="../../.gitbook/assets/xcode-add-authgear-step2.png" alt="" width="563"><figcaption><p>xcode add package</p></figcaption></figure>
-
-Alternatively, if your project uses cocoapods, install the SDK using:
-
-```
-pod 'Authgear', :git => 'https://github.com/authgear/authgear-sdk-ios.git'
-```
 
 ### Step 3: Create the authentication model
 
