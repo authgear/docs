@@ -22,29 +22,23 @@ After that, we will need to create an Application in the Project Portal.
 
 In this step, we'll create an Authgear client application in the Authgear Portal. We'll use the configuration for this application in later steps to connect our Vue application to Authgear.
 
-To create a client application navigate to **Applications** on the left menu bar in Authgear Portal.
+In the Authgear Portal, go to **Applications** > **Client Applications** on the left menu bar. Then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-nav-applications.png" alt=""><figcaption><p>portal navigate to applications</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt=""><figcaption><p>The Client Applications page in the Portal</p></figcaption></figure>
 
-Next, click **⊕Add Application** in the top toolbar to open the **New Application** page.
+On the **New Application** page, enter a **Name** for your application, e.g. "My App". Select the **Vue** card, then click **Create application** at the bottom of the page.
 
-Input the name of your application, e.g. "MyAwesomeApp" then select **Single Page Application** as the Application Type.
+<figure><img src="../../.gitbook/assets/portal-new-app-vue.jpg" alt=""><figcaption><p>Create a Vue application</p></figcaption></figure>
 
-Click **Save** to create the application.
-
-<figure><img src="../../.gitbook/assets/authgear-new-app-spa.png" alt=""><figcaption><p>create new client application</p></figcaption></figure>
-
-On the next screen, you'll see links to tutorials for different frameworks. Click **Next** to skip to the application configuration page
-
-### Configure Authorize Redirect URI
+### Configure Authorized Redirect URI
 
 The Redirect URI is a URL in your application where the user will be redirected to after login with Authgear. In this path, make a **finish authentication** call to complete the login process.
 
-Scroll to the URI section of the configuration page for the client application you created in the last step. For this tutorial, add `http://localhost:4000/auth-redirect` to Authorize Redirect URIs.
+The Portal opens the **Quick Start** tab of the new application. Under **Set Authorized Redirect URI**, click **Add to Authorized Redirect URIs** to authorize `http://localhost:4000/auth-redirect`, the redirect URI this tutorial uses. The badge changes to **Authorized**.
 
-Click the **Save** button to save your changes before you proceed.
+The **Update Environment Variables** step on the same tab shows your client ID and Authgear endpoint. You will use them in [Step 3](vue.md#step-3-install-authgear-sdk-to-the-project).
 
-<figure><img src="../../.gitbook/assets/image (39).png" alt="" width="375"><figcaption><p>Configure Authorized Redirect URIs</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-quick-start-vue.jpg" alt=""><figcaption><p>Authorize the redirect URI and find your client ID and endpoint</p></figcaption></figure>
 
 ## Add Authgear to Vue App
 
@@ -228,7 +222,7 @@ init().catch((e) => {
 });
 ```
 
-The Authgear container instance takes `endpoint` and `clientID` as parameters. They can be obtained from the application page created in [#setup-application-in-authgear](vue.md#setup-application-in-authgear "mention").
+The Authgear container instance takes `endpoint` and `clientID` as parameters. Copy them from the **Update Environment Variables** step on the **Quick Start** tab of the application you created in [#setup-application-in-authgear](vue.md#setup-application-in-authgear "mention").
 
 Create a `.env` file in the root directory of your project and add your Authgear client application configuration using the following fields:
 
