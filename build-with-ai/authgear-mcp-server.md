@@ -115,6 +115,8 @@ Run this once, with the same environment as your portal, so agents can sign in t
 authgear-portal internal mcp setup --app-id <portal's project ID> --portal-origin https://portal.example.com
 ```
 
+The portal's project ID is usually `accounts`.
+
 ## Disconnect an agent
 
 To stop an agent from accessing your projects, remove it from your account's **Authorized apps** in the portal's account settings, then remove the MCP server from the agent.
