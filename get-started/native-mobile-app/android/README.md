@@ -22,31 +22,29 @@ From the Project listing, create a new Project or select an existing Project. Af
 
 ### **Step 1: Create an application in the Portal**
 
-Go to **Applications** on the left menu bar.
+Go to **Applications** > **Client Applications** on the left menu bar, then click **Add Application**.
 
-<figure><img src="../../../.gitbook/assets/authgear-nav-applications.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption></figcaption></figure>
 
-Click **⊕Add Application** in the top toolbar.
+On the **New Application** page, enter a **Name** for your application. Under **Mobile · Desktop**, select **Android**, then click **Create application**.
 
-Input the name of your application and select **Native App** as the application type. Click "Save".
-
-You will see a list of guides that can help you for setting up, then click "Next".
-
-![Create an application](../../../.gitbook/assets/authgear-new-app-native-2.png)
+<figure><img src="../../../.gitbook/assets/portal-new-app-android.jpg" alt="New Application page with Android selected"><figcaption></figcaption></figure>
 
 ### **Step 2: Configure the application**
 
 Define a custom URI scheme that Authgear will use to redirect users back to your app after they have authenticated. The scheme should be based on the package name for your Android app. For the demo app, we'll be creating in this guide the scheme is: `com.example.authgeardemo://host/path`. To learn more about setting up a custom URI scheme in Android, see the official documentation [here](https://developer.android.com/training/app-links/deep-linking).
 
-Head back to Authgear Portal, and add the URL scheme you have defined as a Redirect URI. For our demo app, add the following URI:
+Your new application opens on the **Quick Start** tab. Under **Set Authorized Redirect URI**, the Portal shows the Redirect URI of our demo app:
 
 ```
 com.example.authgeardemo://host/path
 ```
 
-Click "Save" in the top toolbar and note the **Client ID** as you'll use it later in your Android app. You can also obtain it again from the Applications list later.
+Click **Add to Authorized Redirect URIs**. If your app uses a different Redirect URI, add it on the **Settings** tab under **Authorized Redirect URIs** instead.
 
-![Fill in the Redirect URI](../../../.gitbook/assets/authgear-app-config-android.png)
+Under **Configure the application**, note the **Client ID** (`AUTHGEAR_CLIENT_ID`) and **Endpoint** (`AUTHGEAR_ENDPOINT`) of your application. You'll use them later in your Android app. You can also find the Client ID again in the Client Applications list.
+
+<figure><img src="../../../.gitbook/assets/portal-quick-start-android.jpg" alt="Quick Start tab with the Redirect URI and the Client ID and Endpoint"><figcaption></figcaption></figure>
 
 ## Add Authgear to an Android Application
 
@@ -192,7 +190,7 @@ If your Android app is targeting API level 30 or above (Android 11 or above), yo
 
 Now initialize Authgear and build the screen with a **Login** button, plus **User Settings** and **Logout** for logged-in users. Choose the tab that matches your UI toolkit — both produce the same flow.
 
-Replace `<CLIENT_ID>` and `<AUTHGEAR_ENDPOINT>` in the code below with the values from the configuration page of your Authgear client application.
+Replace `<CLIENT_ID>` and `<AUTHGEAR_ENDPOINT>` in the code below with the Client ID and Endpoint from the **Quick Start** tab of your Authgear client application.
 
 {% tabs %}
 {% tab title="Jetpack Compose" %}
