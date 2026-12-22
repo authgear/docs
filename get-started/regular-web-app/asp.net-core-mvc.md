@@ -20,37 +20,46 @@ You will learn the following throughout the article:
 Before you get started, you will need the following:
 
 * A **free Authgear account**. [Sign up](https://accounts.portal.authgear.com/signup) if you don't have one already.
-* [.NET 7](https://dotnet.microsoft.com/en-us/download) downloaded and installed on your machine. You can also use [Visual Studio](https://visualstudio.microsoft.com/) and [VS code](https://code.visualstudio.com/) to automatically detect the .NET version.
+* [.NET 10](https://dotnet.microsoft.com/en-us/download) downloaded and installed on your machine. You can also use [Visual Studio](https://visualstudio.microsoft.com/) and [VS code](https://code.visualstudio.com/) to automatically detect the .NET version.
 
 ### Part 1: Configure Authgear
 
-To use Authgear services, you’ll need to have an application set up in the Authgear [Dashboard](https://portal.authgear.com/). The Authgear application is where you will configure how you want to authenticate and manage your users.
+To use Authgear services, you’ll need an application set up in the [Authgear Portal](https://portal.authgear.com/). The Authgear application is where you will configure how you want to authenticate and manage your users.
 
 #### Step 1: Configure an application
 
-Use the interactive selector to create a new **Authgear OIDC Client application** or select an existing application that represents the project you want to integrate with.
+Log in to the [Authgear Portal](https://portal.authgear.com/) and select your project. Go to **Applications** > **Client Applications** in the sidebar, then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/image (34).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption><p>Client Applications</p></figcaption></figure>
 
-Every application in Authgear is assigned an alphanumeric, unique client ID that your application code will use to call Authgear APIs through the OpenID Connect Client in the .NET app. Note down the Authgear `ISSUER` (for example, [https://example-auth.authgear.cloud](https://example-auth.authgear.cloud)), `CLIENT ID`, `CLIENT SECRET`, and `OpenID Token Endpoint` ([https://example-auth.authgear.cloud/oauth2/token](https://example-auth.authgear.cloud/oauth2/token)) from the output. You will use these values in the next step for the client app config.
+On the **New Application** page, enter a **Name** (for example, "My App") and select the **ASP.NET Core MVC** card under **Website**. Under **How does your backend authenticate users with Authgear?**, keep **OIDC tokens (recommended)** selected. Then click **Create application**.
 
-<figure><img src="../../.gitbook/assets/image (35).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-new-app-aspnet.jpg" alt="New Application page with the ASP.NET Core MVC card selected"><figcaption><p>Select ASP.NET Core MVC</p></figcaption></figure>
+
+Every application in Authgear has a unique client ID that the OpenID Connect client in the .NET app uses to call Authgear. The application opens on the **Quick Start** tab. Open the **Settings** tab and note down these values for the client app config:
+
+* `ISSUER`: the **Endpoint** in the **Basic Info** section (for example, `https://example-auth.authgear.cloud`)
+* `CLIENT ID`: the **Client ID** in the **Basic Info** section
+* `CLIENT SECRET`: the **Client Secret** in the **Client Secrets** section. Click **Reveal** if it is hidden.
+* `OpenID Token Endpoint`: the **Token Endpoint** in the **Endpoints** section (for example, `https://example-auth.authgear.cloud/oauth2/token`)
 
 #### Step 2: Configure **Redirect URI**
 
-A **Redirect URI** of your application is the URL that Authgear will redirect to after the user has authenticated in order for the **OpenID Connect middleware** to complete the authentication process. In our case, it will be a home page for our [ASP.NET](http://asp.net) and it will run at[http://localhost:5002](http://localhost:5002).
+A **Redirect URI** of your application is the URL that Authgear will redirect to after the user has authenticated in order for the **OpenID Connect middleware** to complete the authentication process. In our case, the [ASP.NET](http://asp.net) app will run at [http://localhost:5002](http://localhost:5002).
 
-Set the following redirect URI: [http://localhost:5002/signin-oidc](http://localhost:5002/signin-oidc) If not set, users will not be returned to your application after they log in.
+On the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:5002/signin-oidc`. If it is not set, users will not be returned to your application after they log in.
+
+The app sends users back to `http://localhost:5002` after they log out. Click **More options**, then click **Add URI** under **Post Logout Redirect URIs** and enter `http://localhost:5002`.
+
+<figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs and Post Logout Redirect URIs</p></figcaption></figure>
 
 #### Step 3: Enable Access Token
 
-Also, enable **Issue JWT as an access token** option under the **Access Token** section of the app configuration:
-
-<figure><img src="../../.gitbook/assets/Untitled (19).png" alt=""><figcaption></figcaption></figure>
+Also, make sure **Issue JWT as access token** is on in the **Access Token** section of the **Settings** tab. New applications have it on by default. Then click **Save**.
 
 #### Step 4: Choose a Login method
 
-After you create the **Authgear app**, you choose how users need to **authenticate on the login page**. From the **Authentication** tab, navigate to **Login Methods**, you can choose a **login method** from various options including, by email, mobile, or social, just using a username or the custom method you specify. For this demo, we choose the **Email+Passwordless** approach where our users are asked to register an account and log in by using their emails. They will receive a One-time password (OTP) to their emails and verify the code to use the app.
+After you create the **Authgear app**, you choose how users need to **authenticate on the login page**. In the Portal sidebar, go to **Authentication** > **Login Methods**. You can choose a login method such as email, mobile, social login, username, or a custom method. For this demo, select **Email** and then **Passwordless**. Users register and log in with their email address. They receive a one-time password (OTP) by email and enter the code to use the app.
 
 <figure><img src="../../.gitbook/assets/image (36).png" alt=""><figcaption></figcaption></figure>
 
@@ -63,8 +72,10 @@ This guide will be used to provide a way for your users to log in to your [ASP.N
 To integrate Authgear with [ASP.NET](http://asp.net/) Core you will use both the Cookie and OpenID Connect (OIDC) authentication handlers. If you are not using a sample project and are integrating Authgear into your own existing project, then please make sure that you add `Microsoft.AspNetCore.Authentication.OpenIdConnect` packages to your application. Run the following command in your terminal or use your editor to include the NuGet package there:
 
 ```bash
-Install-Package Microsoft.AspNetCore.Authentication.OpenIdConnect
+dotnet add package Microsoft.AspNetCore.Authentication.OpenIdConnect --version "10.*"
 ```
+
+The major version of the package must match your .NET version. For example, version 11 of the package does not work on .NET 10.
 
 #### Step 2: **Install and configure OpenID Connect Middleware**
 
@@ -97,32 +108,25 @@ public class Startup
 
      public void ConfigureServices(IServiceCollection services)
      {
-         // Prevent WS-Federation claim names being written to tokens
-         JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
-
          services.AddAuthentication(options =>
          {
              options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
              options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
          })
-         .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
-         {
-             // Use the strongest setting in production, which also enables HTTP on developer workstations
-             options.Cookie.SameSite = SameSiteMode.Strict;
-         })
+         .AddCookie()
          .AddOpenIdConnect(options =>
          {
 
-             // Use the same settings for temporary cookies
-             options.NonceCookie.SameSite = SameSiteMode.Strict;
-             options.CorrelationCookie.SameSite = SameSiteMode.Strict;
-
              // Set the main OpenID Connect settings
              options.Authority = Configuration.GetValue<string>("OpenIdConnect:Issuer");
+             options.ClaimsIssuer = "Authgear";
+
+             // Prevent WS-Federation claim names being written to tokens
+             options.MapInboundClaims = false;
+
              options.ClientId = Configuration.GetValue<string>("OpenIdConnect:ClientId");
              options.ClientSecret = Configuration.GetValue<string>("OpenIdConnect:ClientSecret");
              options.ResponseType = OpenIdConnectResponseType.Code;
-             options.ResponseMode = OpenIdConnectResponseMode.Query;
              string scopeString = Configuration.GetValue<string>("OpenIDConnect:Scope");
              options.Scope.Clear();
              scopeString.Split(" ", StringSplitOptions.TrimEntries).ToList().ForEach(scope =>
@@ -163,6 +167,8 @@ public class Startup
  }
 ```
 
+The sample project also adds a cookie policy in `Startup.cs` for older browsers that do not support `SameSite=None` cookies.
+
 #### Step 3: Add Protected resource
 
 Assume that there is a protected resource like a Razor page `Protected.cshtml` that is used to represent views:
@@ -194,7 +200,7 @@ button
 </h3>
 ```
 
-And `ProtectedModel.cs` class to which `Authorize` the attribute is applied requires authorization.
+The `ProtectedModel.cs` class has the `Authorize` attribute, so the page requires authorization.
 
 ```csharp
 [Authorize]
@@ -242,7 +248,7 @@ To see protected data, users need to go through the authentication process via A
 
 <figure><img src="../../.gitbook/assets/Untitled (21).png" alt=""><figcaption></figcaption></figure>
 
-If a user has not authenticated yet, `Unauthenticated.chtml` the page is rendered, an OpenID Connect redirect flow is triggered and the user needs to authenticate through the Authgear login page. See **Run the Application** section
+If a user has not authenticated yet, the `Unauthenticated.cshtml` page is rendered, an OpenID Connect redirect flow is triggered and the user needs to authenticate through the Authgear login page. See **Step 6: Set up and run the application**.
 
 After successful authentication, you should see the protected page with the following details:
 
@@ -285,7 +291,7 @@ public async Task OnPostLogout()
 Start by cloning the project into your local machine:
 
 ```bash
-git clone 
+git clone https://github.com/authgear/authgear-example-dotnet.git
 ```
 
 Make the project directory your current working directory:
@@ -296,17 +302,17 @@ cd authgear-example-dotnet
 
 Update the following configuration variables in the `appsettings.json` file with your Authgear app settings values from **Part1** such as `Issuer`, `ClientId`, `ClientSecret`, and Authgear endpoint:
 
-```bash
+```json
 {
     "OpenIDConnect": {
         "ClientId": "{your-client-id}",
         "ClientSecret": "{your-client-secret}",
         "Issuer": "{your-authgear-app-endpoint}",
         "Scope": "openid offline_access",
-        "PostLogoutRedirectUri": "<http://localhost:5002>",
+        "PostLogoutRedirectUri": "http://localhost:5002",
         "TokenEndpoint": "{your-authgear-app-endpoint}/oauth2/token"
     },
-    "Urls": "<http://localhost:5002>",
+    "Urls": "http://localhost:5002",
     "Logging": {
         "LogLevel": {
             "Default": "Information",

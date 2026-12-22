@@ -19,56 +19,64 @@ You will learn the following:
 Before you get started, you will need the following:
 
 * Java 17 or higher.
-* A **free Authgear account**. [Sign up](https://oursky.typeform.com/to/S5lvI8rN) if you don't have one already.
+* A **free Authgear account**. [Sign up](https://accounts.portal.authgear.com/signup) if you don't have one already.
 
 ### Add login to your Spring Webapp
 
 ### Part 1: Configure Authgear
 
-To use Authgear services, you’ll need to have an application set up in the Authgear [Dashboard](https://portal.authgear.com/). The Authgear application is where you will configure how you want authentication to work for the project you are developing.
+To use Authgear services, you’ll need an application set up in the [Authgear Portal](https://portal.authgear.com/). The Authgear application is where you will configure how you want authentication to work for the project you are developing.
 
 #### Step 1: Configure an application
 
-Use the interactive selector to create a new **Authgear OIDC Client application** or select an existing application that represents the project you want to integrate with.
+Log in to the [Authgear Portal](https://portal.authgear.com/) and select your project. Go to **Applications** > **Client Applications** in the sidebar, then click **Add Application**.
 
-<figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae4853e73acf7a9284f8a8_Untitled%20(2)%20(1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption><p>Client Applications</p></figcaption></figure>
 
-Every application in Authgear is assigned an alphanumeric, unique client ID that your application code will use to call Authgear APIs through the Spring Boot [OAuth 2 Client](https://docs.spring.io/spring-security/reference/reactive/oauth2/client/index.html). Note down the Authgear issuer (for example, https://example-auth.authgear.cloud/), CLIENT ID, CLIENT SECRET, and OpenID endpoints from the output. You will use these values in the next step for the client app config.
+On the **New Application** page, enter a **Name** (for example, "My App") and select the **Java (Spring Boot)** card under **Website**. Under **How does your backend authenticate users with Authgear?**, keep **OIDC tokens (recommended)** selected. Then click **Create application**.
 
-<figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae485914ea3016deaaad18_Untitled%20(3)%20(1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-new-app-spring-boot.jpg" alt="New Application page with the Java (Spring Boot) card selected"><figcaption><p>Select Java (Spring Boot)</p></figcaption></figure>
+
+Every application in Authgear has a unique client ID that the Spring Boot [OAuth 2 Client](https://docs.spring.io/spring-security/reference/reactive/oauth2/client/index.html) uses to call Authgear. The application opens on the **Quick Start** tab. Open the **Settings** tab and note down these values for the client app config:
+
+* The issuer: the **Endpoint** in the **Basic Info** section (for example, `https://example-auth.authgear.cloud`)
+* The **Client ID**, in the **Basic Info** section
+* The **Client Secret**, in the **Client Secrets** section. Click **Reveal** if it is hidden.
+* The OpenID endpoints, in the **Endpoints** section
 
 #### Step 2: Configure **Redirect URI**
 
 A **Redirect URI** is a URL in your application that you would like Authgear to redirect users to after they have authenticated. In our case, it will be a home page for our Spring Boot App. If not set, users will not be returned to your application after they log in.
 
-To follow the example in this post, add the following URL as a redirect URI:
+To follow the example in this post, go to the **URIs** section of the **Settings** tab. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with the following URL. Then click **Save**.
 
 ```
 http://localhost:8080/login/oauth2/code/authgear
 ```
 
+<figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
+
 #### Step 3: Choose a Login method
 
-After you create the Authgear app, you choose how users need to **authenticate on the login page**. From the “Authentication” tab, navigate to “Login Methods”, you can choose a **login method** from various options including by email, mobile, or social, just using a username or the custom method you specify. For this demo, we choose the **Email+Passwordless** approach where our users are asked to register an account and log in by using their emails. They will receive a One-time password (OTP) to their emails and verify the code to use the app.
+After you create the Authgear app, you choose how users need to **authenticate on the login page**. In the Portal sidebar, go to **Authentication** > **Login Methods**. You can choose a login method such as email, mobile, social login, username, or a custom method. For this demo, select **Email** and then **Passwordless**. Users register and log in with their email address. They receive a one-time password (OTP) by email and enter the code to use the app.
 
-<figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae48ba190172f7f9f9cc0e_Untitled%20(4)%20(1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/image (36).png" alt="Login Methods page with Email and Passwordless selected"><figcaption></figcaption></figure>
 
 ### Part 2: Configure Spring Boot application
 
 #### Step 1: Add Spring dependencies
 
-To create a new Spring Boot application you use the [Spring Initializr](https://start.spring.io/). Then you add dependencies to pom.xml file such as [spring-boot-starter-oauth2-client](https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-oauth2-client) starter provides all the Spring Security dependencies needed to add authentication to your web application and Thymeleaf is used just to build a single page UI.
+To create a new Spring Boot 4 application you use the [Spring Initializr](https://start.spring.io/). Then you add dependencies to pom.xml file such as [spring-boot-starter-security-oauth2-client](https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-security-oauth2-client). This starter provides all the Spring Security dependencies needed to add authentication to your web application and Thymeleaf is used just to build a single page UI.
 
-```
-
+```xml
   <dependencies>
       <dependency>
           <groupId>org.springframework.boot</groupId>
-          <artifactId>spring-boot-starter-web</artifactId>
+          <artifactId>spring-boot-starter-webmvc</artifactId>
       </dependency>
       <dependency>
           <groupId>org.springframework.boot</groupId>
-          <artifactId>spring-boot-starter-oauth2-client</artifactId>
+          <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
       </dependency>
       <dependency>
           <groupId>org.springframework.boot</groupId>
@@ -77,37 +85,33 @@ To create a new Spring Boot application you use the [Spring Initializr](https://
       <dependency>
           <groupId>org.thymeleaf.extras</groupId>
           <artifactId>thymeleaf-extras-springsecurity6</artifactId>
-          <version>3.1.1.RELEASE</version>
       </dependency>
   </dependencies>
-  
 ```
 
 #### Step 2: Configure OIDC authentication with Authgear
 
-Spring Security makes it easy to configure your application for authentication with OIDC providers such as Authgear. We need to add the client credentials to the **application.properties** file with your Auhgear provider configuration. You can use the sample below and replace properties with the values from your Authgear app:
+Spring Security makes it easy to configure your application for authentication with OIDC providers such as Authgear. We need to add the client credentials to the **application.properties** file with your Authgear provider configuration. You can use the sample below and replace properties with the values from your Authgear app:
 
 ```properties
-
 spring.security.oauth2.client.registration.authgear.client-id={your-client-id}
 spring.security.oauth2.client.registration.authgear.client-secret={your-client-secret}
 spring.security.oauth2.client.registration.authgear.authorization-grant-type=authorization_code
 spring.security.oauth2.client.registration.authgear.scope=openid,offline_access
-spring.security.oauth2.client.registration.authgear.redirect-uri=http://localhost:8080/login/oauth2/code/authgear/
-spring.security.oauth2.client.provider.authgear.token-uri=https://{DOMAIN}/oauth2/token
-spring.security.oauth2.client.provider.authgear.authorization-uri=https://{DOMAIN}/oauth2/authorize
+spring.security.oauth2.client.registration.authgear.redirect-uri=http://localhost:8080/login/oauth2/code/authgear
+spring.security.oauth2.client.provider.authgear.issuer-uri=https://{DOMAIN}
 
 # To logout from the app
 authgear.oauth2.end-session-endpoint=https://{DOMAIN}/oauth2/end_session
-  
 ```
+
+Spring reads the other endpoints, such as the token and JWKS endpoints, from the OpenID Connect discovery document of the issuer. Do not add a trailing slash to the `issuer-uri`. It must match the issuer of your Authgear project exactly.
 
 #### Step 3: Add login to your application
 
-To enable user login with Authgear, create a class that will provide an instance of **SecurityFilterChain**, add the `@EnableMethodSecurity` annotation, and override the necessary method:
+To enable user login with Authgear, create a configuration class with the `@EnableMethodSecurity` annotation and a **SecurityFilterChain** bean:
 
 ```java
-
 @Configuration
 @EnableMethodSecurity(securedEnabled = true)
 public class SecurityConfig {
@@ -125,7 +129,7 @@ public class SecurityConfig {
             // enable OAuth2/OIDC
             .oauth2Login(withDefaults())
             // configure logout handler
-            .logout(logout -> logout.logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
+            .logout(logout -> logout
                 .logoutSuccessUrl("/")
                 .addLogoutHandler(oidcLogoutHandler()));
         return http.build();
@@ -141,8 +145,9 @@ public class SecurityConfig {
         };
     }
 }
-  
 ```
+
+By default, Spring Security logs the user out on a `POST` request to `/logout`.
 
 #### Step 4: Add the front page
 
@@ -154,8 +159,7 @@ We create a simple home.html page using Thymeleaf templates. When a user opens t
 
 Next, we create a controller class to handle the incoming request. This controller renders the home.html page. When the user authenticates, the application retrieves the user's profile information attributes to render the page.
 
-```
-
+```java
 @Controller
 public class HomeController {
     @GetMapping("/")
@@ -163,12 +167,11 @@ public class HomeController {
         return "home";
     }
 }
-  
 ```
 
 #### Step 6: Run the Application
 
-To run the application, you can execute the `mvn spring-boot:run` goal. Or run from your editor the main ExampleApplication.java file. The sample application will be available at http://localhost:8080/.
+To run the application, you can run `./mvnw spring-boot:run`. Or run from your editor the main ExampleApplication.java file. The sample application will be available at http://localhost:8080/.
 
 <figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae61c4c93bc48ef731785f_Untitled%20(13).png" alt=""><figcaption></figcaption></figure>
 
