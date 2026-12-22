@@ -34,6 +34,8 @@ The following attributes are built-in supported by Authgear. They are the set of
 
 You can set rules for the values that Name, Given Name, Family Name, Middle Name, Nickname and each part of Address accept. Go to **Portal** > **User Profile**, open the **Standard Attributes** tab and click **Manage validation**. For each attribute, you can set a minimum and maximum length, the allowed characters and a pattern, with an error message shown when a value doesn't match.
 
+<figure><img src="../../.gitbook/assets/user-profile-validation.png" alt="Validation page for standard attributes"><figcaption></figcaption></figure>
+
 The rules are checked when a value is saved. Values saved before a rule changes aren't checked again.
 
 ### Standard Attributes that are coupled with Identities

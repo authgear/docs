@@ -55,7 +55,7 @@ You set an attribute's access by choosing an access group. Each group sets the l
 
 Choose **Custom** to set each role's level yourself. Click **Save** to keep your changes.
 
-<figure><img src="../../.gitbook/assets/authgear-profile-access-right.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/user-profile-access-group-menu.png" alt="Access group menu with the levels each group sets for Portal, App and User Setting"><figcaption></figcaption></figure>
 
 For example, with the default settings Email is in **Full Access**: an admin can change it in the Portal, your app can read it from the UserInfo endpoint, and the user can change it on the User Settings page. Name is in **Hidden**, so nobody sees it until you move it to another group.
 
@@ -66,7 +66,12 @@ Attributes in the Hidden group are not listed by default. To see them, select **
 The panel next to the attribute list shows the result of your settings. On a narrow screen, switch from **Edit** to **Result** to see it.
 
 * **Role Preview** shows what one role sees: the user's Profile tab in the Portal, the UserInfo response, or the User Settings page.
+
+<figure><img src="../../.gitbook/assets/user-profile-role-preview.png" alt="Role Preview showing the UserInfo response an app gets"><figcaption></figcaption></figure>
+
 * **Access Overview** shows the level of every attribute for all three roles in one table.
+
+<figure><img src="../../.gitbook/assets/user-profile-access-overview.png" alt="Access Overview listing each attribute's level for Portal, App and User Setting"><figcaption></figcaption></figure>
 
 ### Allowed combinations
 
@@ -111,13 +116,13 @@ To manage access for standard attributes for all users:
 
 Go to **Portal** > **User Profile** and open the **Standard Attributes** tab.
 
-<img src="../../.gitbook/assets/image (14).png" alt="" data-size="original">
+<img src="../../.gitbook/assets/user-profile-standard-attributes.png" alt="Standard Attributes tab of the User Profile page" data-size="original">
 
 To manage access and add new custom attributes for all users:
 
 Go to **Portal** > **User Profile**, open the **Custom Attributes** tab and click **Add New Attribute**.
 
-<img src="../../.gitbook/assets/image (22).png" alt="" data-size="original">
+<img src="../../.gitbook/assets/user-profile-custom-attributes.png" alt="Custom Attributes tab with Add New Attribute" data-size="original">
 
 </details>
 
