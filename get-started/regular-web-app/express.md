@@ -29,35 +29,38 @@ Follow this guide to add user authentication to an Express application using Aut
 
 ## Setup Application in Authgear
 
-Login to your Authgear account (you can sign up for one [here](https://portal.authgear.com/)) to perform the steps in this section.
+Log in to the [Authgear Portal](https://portal.authgear.com/) and select your project to perform the steps in this section.
 
 ### Create an application in the Portal
 
-In this step, we'll create the Authgear client application that we'll use later to connect Authgear to the Express application.
+In this step, you'll create the Authgear client application that the Express app uses to connect to Authgear.
 
-After you log in to Authgear Portal, select a project then navigate to **Applications** on the left menu bar.
+In the Portal, go to **Applications** > **Client Applications** in the sidebar. Then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-nav-applications.png" alt=""><figcaption><p>navigate to applications</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption><p>Client Applications</p></figcaption></figure>
 
-Next, click on the **⊕Add Application** button on the top toolbar to open the **New Application** page.
+On the **New Application** page, enter a **Name** (for example, "My App") and select the **Express.js** card under **Website**. Under **How does your backend authenticate users with Authgear?**, keep **OIDC tokens (recommended)** selected. Then click **Create application**.
 
-Enter an application name (for example: "My App") and select `OIDC/SAML Client Application` as the Application Type. Click Save to create the app.
+<figure><img src="../../.gitbook/assets/portal-new-app-express.jpg" alt="New Application page with the Express.js card selected"><figcaption><p>Select Express.js</p></figcaption></figure>
 
-<figure><img src="../../.gitbook/assets/authgear-create-app-oidc.png" alt=""><figcaption><p>new app form oidc app</p></figcaption></figure>
+The application opens on the **Quick Start** tab. Open the **Settings** tab to find the values for your Express app:
 
-On the next screen, you'll see links to tutorials for different frameworks. Click **Next** to skip to the application configuration page.
+* **Client ID** and **Endpoint** are in the **Basic Info** section.
+* **Client Secret** is in the **Client Secrets** section. Click **Reveal** if it is hidden.
 
 {% hint style="info" %}
-Note the Client ID and Client Secret for your new application as you'll use in a later step to configure your Express app.
+Note the Client ID, Client Secret and Endpoint for your new application. You'll use them in a later step to configure your Express app.
 {% endhint %}
 
 ### Configure Authorize Redirect URI
 
 The Authorized Redirect URI should be a page on your Express application where you make an HTTP(S) request to the Authgear token endpoint and exchange an Authorization Code for an Access Token.
 
-For our demo Express application for this guide, this URL will be `http://localhost:3000/auth-redirect`. So, scroll to the URI section of your application configuration page in the Authgear Portal and add `http://localhost:3000/auth-redirect` as an authorized redirect URI.
+For the demo Express application in this guide, this URL is `http://localhost:3000/auth-redirect`. On the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:3000/auth-redirect`.
 
-<figure><img src="../../.gitbook/assets/authgear-redirect-express.png" alt="" width="375"><figcaption><p>authgear set redirect uri</p></figcaption></figure>
+The logout route in [Step 5](express.md#step-5-logout) redirects users back to `http://localhost:3000`. Click **More options**, then click **Add URI** under **Post Logout Redirect URIs** and enter `http://localhost:3000`.
+
+<figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs and Post Logout Redirect URIs</p></figcaption></figure>
 
 Click **Save** to keep your changes.
 
@@ -193,7 +196,7 @@ AUTHGEAR_ENDPOINT=<AUTHGEAR_ENDPOINT>
 AUTHGEAR_REDIRECT_URL=http://localhost:3000/auth-redirect
 ```
 
-You can get the value for Client ID and Client Secret from the configuration page for the client application you created in the earlier step, [Create an application in the Portal](express.md#create-an-application-in-the-portal). The Authgear Endpoint looks like `https://project_id.authgear.cloud`if you are using Authgear Cloud version.
+Copy the Client ID, Client Secret and Endpoint from the **Settings** tab of the client application you created in [Create an application in the Portal](express.md#create-an-application-in-the-portal). On Authgear Cloud, the Endpoint looks like `https://<project_id>.authgear.cloud`.
 
 Now if you save your code and restart your app, clicking on the Login link should redirect to the Authgear authorization page.
 
@@ -308,9 +311,7 @@ At this point, save all changes and restart the application. Try logging in all 
 
 To allow your users log out, add a new `/logout` route to your Express application. Within the route, you'll implement code that will call express-session `destroy()` method to delete the access token from the session. Then you'll redirect the user to Authgear's logout endpoint to log the user's session on Authgear.
 
-To redirect the user back to your Express app after they logout, add `http://localhost:3000` as a Post Logout Redirect URI for your client application in Authgear Portal.
-
-<figure><img src="../../.gitbook/assets/authgear-post-logout.png" alt="" width="563"><figcaption><p>set post logout redirect uri</p></figcaption></figure>
+To redirect the user back to your Express app after they log out, `http://localhost:3000` must be in the **Post Logout Redirect URIs** of your client application. You added it in [Configure Authorize Redirect URI](express.md#configure-authorize-redirect-uri).
 
 Your implementation of the logout route should look like this:
 
