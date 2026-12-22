@@ -18,7 +18,7 @@ In this post, you'll learn how to add new custom attributes to your Authgear pro
 
 ### 1. How to Add a New Custom Attribute
 
-You can add new custom attributes to your project from the Authgear Portal. To do this, first, navigate to **User Profile** > **Custom Attributes**. Then, click on the **Add New Attribute** button to open the **Add Custom Attribute** page.
+You can add new custom attributes to your project from the Authgear Portal. To do this, first, navigate to **User Profile** and open the **Custom Attributes** tab. Then, click on the **Add New Attribute** button to open the **Add Custom Attribute** page.
 
 <figure><img src="../../.gitbook/assets/authgear-custom-attributes.png" alt=""><figcaption></figcaption></figure>
 
@@ -28,29 +28,27 @@ Select the appropriate **Attribute Type** based on the type of data you expect u
 
 <figure><img src="../../.gitbook/assets/authgear-add-custom-attribute-c.png" alt=""><figcaption></figcaption></figure>
 
-Once you're done, click the **Save** button to add the new custom attribute.
+Once you're done, click the **Save** button to add the new custom attribute. A new custom attribute starts in the **Internal** access group: admins can edit it in the Portal, and it is hidden from your apps and from end-users.
 
 ### 2. Set Who Can Access a Custom Attribute
 
-Usually, the next key action to take after adding a new custom attribute will be to set the access right. An attribute's Access Right is a configuration that determines who can see (Read-only) or add or modify (Editable) the value of an attribute's field.
+Usually, the next key action to take after adding a new custom attribute will be to set who can access it. Access is set for three roles:
 
-You can set the **Access Right** for an attribute under the following groups:
+* **Portal**: Access control for the user profile attributes in Admin Portal > User Management.
+* **App**: Access control for the user profile attributes in the UserInfo endpoint.
+* **User Setting**: Access control for the user profile attributes in the End-user settings page.
 
-* **Portal Admin**: Access control for the user profile attributes in Admin Portal > User Management.
-* **Token Bearer**: Access control for the user profile attributes in the UserInfo endpoint.
-* **End-user**: Access control for the user profile attributes in the End-user settings page.
-
-To set the access right for an attribute, navigate to User Profile > Custom Attributes in the Authgear Portal. On the Custom Attributes list, click the Access Right dropdown for the group and custom attribute you wish to update. Click **Save** when you're done to keep the changes.
+To set the access for an attribute, navigate to **User Profile** in the Authgear Portal and open the **Custom Attributes** tab. Choose an access group, such as **Full Access** or **Admin Controlled**, for the attribute you wish to update, or choose **Custom** to set each role yourself. Click **Save** when you're done to keep the changes. See [Access groups](access-user-profiles.md#access-groups) for what each group allows.
 
 <figure><img src="../../.gitbook/assets/authgear-custom-attributes-access-right.png" alt=""><figcaption></figcaption></figure>
 
-**Note:** Selecting the **Hidden** access right, for any group will hide the field for the attribute from that group. For example, selecting Hidden for the `post_code` attribute for the Token Bearer group means the `post_code` field will be hidden (not included) in the UserInfo endpoint response.
+**Note:** An attribute that is **Hidden** for a role is not shown to that role. For example, if the `post_code` attribute is Hidden for the App role, the `post_code` field is not included in the UserInfo endpoint response.
 
-### 3. Modify Custom Attribute Name
+### 3. Modify Custom Attributes
 
-From the Custom Attributes list, click on the pencil icon to open the **Edit Custom Attribute** page.
+In the **Custom Attributes** tab, click **Edit attributes** to open a page where you can change the name, options and validation rules of your custom attributes.
 
-**Note:** You can't modify the **Attribute Type** for an existing attribute. The alternative will be to create a new custom attribute with the new **Type** and migrate data from the old attribute to it. Also, rename and change the access right for the old attribute to make it obsolete.
+**Note:** You can't modify the **Attribute Type** for an existing attribute. The alternative will be to create a new custom attribute with the new **Type** and migrate data from the old attribute to it. Also, rename the old attribute and move it to the **Hidden** access group to make it obsolete.
 
 <figure><img src="../../.gitbook/assets/authgear-custom-attribute-edit-ico.png" alt=""><figcaption></figcaption></figure>
 
@@ -58,10 +56,10 @@ From the Custom Attributes list, click on the pencil icon to open the **Edit Cus
 
 You can set the order of how custom attributes appear in the UI.
 
-To do that, in the Custom Attributes list, click and drag the stacked icon next to an attribute up or down to move the position.
+To do that, in the **Custom Attributes** tab, drag the handle next to an attribute up or down to move the position. You can't reorder attributes while the list is filtered or searched.
 
 <figure><img src="../../.gitbook/assets/authgear-custom-attribute-order.png" alt=""><figcaption></figcaption></figure>
 
 ### 5. Delete Custom Attribute
 
-Delete is not supported. Instead, you should change the name and access right to make the attribute obsolete.
+Delete is not supported. Instead, you should change the name and move the attribute to the **Hidden** access group to make it obsolete.
