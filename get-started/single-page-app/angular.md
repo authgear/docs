@@ -15,7 +15,7 @@ Follow this :clock1: **15 minutes** tutorial to create a simple app using Angula
 {% endhint %}
 
 {% hint style="info" %}
-This tutorial targets **Angular 17 and above**, which use [standalone components](https://angular.dev/guide/components) and bootstrap the app without `NgModule`. The sample project is built with Angular 22 (standalone, zoneless change detection). If you are on an older Angular version that still uses `NgModule`, adapt the steps accordingly.
+This tutorial targets **Angular 20 and above**, which use [standalone components](https://angular.dev/guide/components) and bootstrap the app without `NgModule`. The sample project is built with Angular 22 (standalone, zoneless change detection). On older Angular versions, adapt the steps accordingly. For example, `provideBrowserGlobalErrorListeners()` needs Angular 20 and `provideAppInitializer()` needs Angular 19.
 {% endhint %}
 
 **Table of Content**
@@ -27,7 +27,7 @@ This tutorial targets **Angular 17 and above**, which use [standalone components
 * [Implement the Auth Redirect page](angular.md#step-4-implement-the-auth-redirect)
 * [Add a Login button](angular.md#step-6-add-a-login-button)
 * [Show the user information](angular.md#step-7-show-the-user-information)
-* [Add a Logout button](angular.md#step-8-add-an-logout-button)
+* [Add a Logout button](angular.md#step-8-add-a-logout-button)
 * [Open User Settings](angular.md#step-9-open-user-settings)
 * [Calling an API](angular.md#next-steps-calling-an-api)
 
@@ -100,7 +100,7 @@ Newer versions of the Angular CLI generate component and service files **without
 
 #### Edit script for launching the app
 
-In the `package.json` file, edit the `start` script in the `script` section
+In the `package.json` file, edit the `start` script in the `scripts` section
 
 ```bash
 # before
@@ -389,7 +389,7 @@ export class HomeComponent {
 ```
 
 {% hint style="info" %}
-`prompt` takes a `PromptOption` enum value (for example `PromptOption.Login`) in `@authgear/web` v5 and above. Importing and using the enum keeps the call type-safe.
+`prompt` takes a `PromptOption` enum value (for example `PromptOption.Login`). Importing and using the enum keeps the call type-safe.
 {% endhint %}
 
 Then you can add a button which will trigger the `startLogin` method in `home.component.html`:
