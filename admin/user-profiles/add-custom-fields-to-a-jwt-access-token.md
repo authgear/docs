@@ -6,174 +6,182 @@ description: >-
 
 # Add custom fields to a JWT Access Token or ID Token
 
-JWTs (JSON Web Tokens) are a common method for securely transmitting information between parties as a JSON object. This information can be verified and trusted because it is digitally signed. With Authgear, it is straightforward to add custom fields to your JWT access tokens or ID Tokens.
+A JWT (JSON Web Token) carries information as a signed JSON object, so the receiver can verify and trust it. Authgear lets you add your own fields to JWT access tokens and ID tokens.
 
-This how-to guide will walk you through the process of **adding custom fields such as** [**User Profiles**](README.md) **attributes to a JWT access token/ID token** payload using Authgear and Javascript [Hooks](../../customization/events-hooks/).
-
-Here's an example of the [fields in the JWT Access Tokens by default](../../reference/tokens/jwt-access-token.md) and an explanation of their values.
+This guide shows how to add [User Profile](README.md) attributes to the payload of an access token or ID token, using TypeScript [Hooks](../../customization/events-hooks/). See the [default fields of a JWT access token](../../reference/tokens/jwt-access-token.md) for what a token contains without them.
 
 {% hint style="info" %}
-You can also [add custom attributes](README.md) to [User Profiles](README.md) on the Authegear Portal.
+To add attributes of your own to User Profiles, see [Custom Attributes](profile-custom-attributes.md).
 {% endhint %}
 
 ## Prerequisites
 
-* **An Authgear account:** You need an Authgear account to follow this guide. If you don't have one, you can [create it for free](https://accounts.portal.authgear.com/signup) on the Authgear website.
-* **A Registered App:** You need a [registered application](../../get-started/single-page-app/website.md#setup-application-in-authgear) (client) in Authgear.
+* **An Authgear account:** If you don't have one, [create it for free](https://accounts.portal.authgear.com/signup).
+* **A registered application:** You need an [application](../../get-started/single-page-app/website.md#setup-application-in-authgear) (client) in Authgear.
 
-## Mutation on Access Tokens
+## Add fields to access tokens
 
-### Enable Access Token for your App
+### Issue JWT access tokens for your application
 
-Make sure the option **Issue JWT as access token** is enabled in your **Application** settings in the Portal.
+1. Log in to the [Authgear Portal](https://portal.authgear.com/).
+2. Go to **Applications** > **Client Applications** and select your application.
+3. On the **Settings** tab, find the **Access Token** section.
+4. Turn on **Issue JWT as access token**, then click **Save**.
 
-1. Log into your [Authgear account](https://portal.authgear.com/?_ga=2.25390521.563520449.1688969336-1174359617.1686657394).
-2. Navigate to the **Applications** tab and choose the existing App.
-3. On the **App Configuration** dashboard, locate the "**Access token**" section.
-4. Make the toggle **Issue JWT as access token** switch on.
+<figure><img src="../../.gitbook/assets/user-profile-jwt-access-token.png" alt="The Access Token section with Issue JWT as access token turned on" width="563"><figcaption></figcaption></figure>
 
-<figure><img src="../.gitbook/assets/image (28).png" alt="" width="537"><figcaption></figcaption></figure>
+### Create a hook
 
-### Create a new Event Hook
+A [blocking event](../../customization/events-hooks/blocking-events.md) lets a hook change what Authgear is about to do. The `oidc.jwt.pre_create` event happens just before Authgear issues a JWT access token, so a hook on it can add fields to the token.
 
-With the use of Hooks, Authgear provides flexibility for adding custom logic to your authentication pipeline. You can create a Hook which is triggered any of these [Events ](../../customization/events-hooks/)about to occur. For example, `oidc.jwt.pre_create` the event happens just before issuing the JWT access token and it can be used to put extra information into the token.
+1. Go to **Advanced** > **Hooks**.
+2. On the **Blocking Events** tab, click **Add**.
+3. Under **Event**, select `oidc.jwt.pre_create`. Set **Type** to **TypeScript**, then click **Edit**.
 
-1. Navigate to your Authgear Dashboard's **Advanced**->**Hooks** section.
-2. **Add** a new **Blocking Event**.
-3. Choose the Block Hook **Type** as the _TypeScript_ and set the Event option to `oidc.jwt.pre_create`. You will write a new Typescript function from scratch.
+<figure><img src="../../.gitbook/assets/user-profile-jwt-hook.png" alt="A blocking hook for oidc.jwt.pre_create with the TypeScript type"><figcaption></figcaption></figure>
 
-<figure><img src="../.gitbook/assets/image (57).png" alt=""><figcaption></figcaption></figure>
-
-4. Click on **Edit Script** under the **Config** option.
-5. Copy and paste the following into the editor:
+4. Replace the script in the editor with the following:
 
 ```typescript
-import { EventOIDCJWTPreCreate, EventOIDCJWTPreCreateHookResponse } from "https://deno.land/x/authgear_deno_hook@v2.0.0/mod.ts";
+import { EventOIDCJWTPreCreate, EventOIDCJWTPreCreateHookResponse } from "https://raw.githubusercontent.com/authgear/authgear_deno_hook/v3.1.0/mod.ts";
 
-export default async function(e: EventOIDCJWTPreCreate): Promise<EventOIDCJWTPreCreateHookResponse> {
+export default async function (e: EventOIDCJWTPreCreate): Promise<EventOIDCJWTPreCreateHookResponse> {
   return {
-    mutations:{
+    is_allowed: true,
+    mutations: {
       jwt: {
-        payload:{
+        payload: {
           ...e.payload.jwt.payload,
           standard_attributes: e.payload.user.standard_attributes,
-          custom_attributes: e.payload.user.custom_attributes
-        }
-      }
+          custom_attributes: e.payload.user.custom_attributes,
+        },
+      },
     },
-    is_allowed: true
   };
 }
 ```
 
-6. Click on **Finish Editing**.
-7. Back to the **Hooks** page from the navigation bar and click on the **Save** button at the top of the page.
+5. Click **Finish Editing**, then **Save**.
 
-In the above code, we are importing the necessary modules such as `EventOIDCJWTPreCreateHookResponse` and `EventOIDCJWTPreCreate` which are types from the Authgear [Deno](https://deno.land/) hook [Typescript library](https://deno.land/x/authgear_deno_hook). We modify the JWT payload by adding [Standard Attributes](README.md)(`e.payload.user.standard_attributes`) and [Custom Attributes](README.md)(`e.payload.user.custom_attributes`) of the user.
+The script imports the types `EventOIDCJWTPreCreate` and `EventOIDCJWTPreCreateHookResponse` from the [Authgear Deno hook library](https://github.com/authgear/authgear_deno_hook). It keeps the token's existing payload and adds the user's [standard attributes](user-profile.md#standard-attributes) (`e.payload.user.standard_attributes`) and [custom attributes](profile-custom-attributes.md) (`e.payload.user.custom_attributes`).
 
-### Verify the Custom Field in a JWT token
+### Check the fields in the token
 
-There are two ways to test it:
-
-* You can do this by [decoding the JWT token](../../get-started/backend-api/jwt.md) on your application server side using a JWT decoder and inspecting the payload.
-* If you created the application type **OIDC Client Application,** you need to follow the steps below. Expand it to see instructions.
+To check the new fields, [decode the JWT](../../get-started/backend-api/jwt.md) on your server and read its payload. If your application is an OIDC client, you can also get a token by hand, as below.
 
 <details>
 
-<summary>Verify the custom field in the JWT Token with <strong>OIDC Client Application</strong></summary>
+<summary>Get and decode an access token with an OIDC client</summary>
 
-This part explains how to retrieve an access token using **OpenID App** Endpoints and check if newly added custom attributes are in place in the JWT Access token.
+This part gets an access token through the OAuth endpoints and checks that the new fields are in it. It needs an application created with the **Other OIDC/SAML compatible** framework.
 
-**Prerequisites**
+**Step 1: Find the client details**
 
-* Make sure that you have a registered app type of **OIDC Client Application** in Authgear Portal.
+Open your application in **Applications** > **Client Applications**. The **Quick Start** tab shows the **Client ID**, **Client Secret Key**, **Login Endpoint** and **Token Endpoint**. You will use them in the next steps.
 
-**Step 1: Obtain the necessary parameters**
+<figure><img src="../../.gitbook/assets/user-profile-jwt-app.png" alt="The Quick Start tab with the client ID, client secret and endpoints"><figcaption></figcaption></figure>
 
-Open your **OpenID Auth App** configuration, and find **Client ID**, **Client Secret**, and check **Authorization**, and **Token** endpoints. You will use them in the next steps.
+On the **Settings** tab, add the URI the user should return to under **Authorized Redirect URIs**.
 
-![](<../../.gitbook/assets/image (10) (1).png>) ![](<../../.gitbook/assets/image (6) (1).png>)
-
-**Step 2: Construct the authorization endpoint URL**
-
-The URL for this endpoint is usually provided by the authorization server and includes parameters specifying the requested `scope`, `client_id`, and response\_type. Here's an example URL for the authorization endpoint:
+**Step 2: Build the authorization URL**
 
 ```
-https://<YOUR_AUTHGEAR_ENDPOINT>/oauth2/authorize?client_id={YOUR_CLIENT_ID}&response_type=code&scope=openid
+https://<YOUR_AUTHGEAR_ENDPOINT>/oauth2/authorize?client_id=<YOUR_CLIENT_ID>&response_type=code&scope=openid&redirect_uri=<YOUR_REDIRECT_URI>
 ```
 
-Replace `<YOUR_AUTHGEAR_ENDPOINT>` with your Authgear server's domain, `YOUR_CLIENT_ID` with your application's Client ID from **OpenID App.**
+Replace `<YOUR_AUTHGEAR_ENDPOINT>` with your project's endpoint, `<YOUR_CLIENT_ID>` with the application's Client ID, and `<YOUR_REDIRECT_URI>` with one of its authorized redirect URIs, URL-encoded.
 
-**Step 3: Redirect the user to the authorization endpoint**
+**Step 3: Sign in**
 
-Next, you need to redirect the user to the authorization endpoint. You can just put the URL in your browser and log in with a user credential you are interested to retrieve an access token for. After successful authentication and consent, the Authgear will redirect the user back to your specified redirect URI, including an **authorization code** as a query parameter. You will need the code in the next step
+Open the URL in a browser and sign in as the user whose token you want. Authgear then sends the browser to your redirect URI with an authorization code in the `code` query parameter:
 
-<img src="../.gitbook/assets/image (12) (1).png" alt="" data-size="original">
+```
+<YOUR_REDIRECT_URI>?code=<AUTHORIZATION_CODE>
+```
 
-**Step 4: Obtain an access token**
+**Step 4: Exchange the code for tokens**
 
-You need to make a request to the **OpenID App's Token endpoint** to exchange the authorization code we retrieved in the previous step for an access token.
-
-* The token endpoint URL is usually something like `https://<YOUR_AUTHGEAR_ENDPOINT>/oauth2/token`.
-* Include parameters such as `grant_type=authorization_code`, `code=AUTHORIZATION_CODE`, `client_id=YOUR_CLIENT_ID`, `client_secret=YOUR_CLIENT_SECRET`, and `redirect_uri=YOUR_REDIRECT_URI`.
-* Make a POST request to the token endpoint to obtain the access token.
+Send the code to the token endpoint:
 
 ```bash
 curl --request POST \
   --url 'https://<YOUR_AUTHGEAR_ENDPOINT>/oauth2/token' \
   --header 'content-type: application/x-www-form-urlencoded' \
   --data grant_type=authorization_code \
-  --data code={YOUR_AUTHORIZATION_CODE} \
-  --data redirect_uri={YOUR_REDIRECT_URI} \
-  --data 'client_id={YOUR_CLIENT_ID}' \
-  --data client_secret={YOUR_CLIENT_SECRET} \
-  --data scope=openid
+  --data code=<AUTHORIZATION_CODE> \
+  --data redirect_uri=<YOUR_REDIRECT_URI> \
+  --data client_id=<YOUR_CLIENT_ID> \
+  --data client_secret=<YOUR_CLIENT_SECRET>
 ```
 
-**Step 5: Verify custom attributes in the access token**
+The response contains `access_token` and `id_token`.
 
-Finally, we can debug the access token using the [JWT Debugger tool](https://www.authgear.com/tools/jwt-jwe-debugger/) to see if the custom field and value we added previously are there inside the JWT payload.
+**Step 5: Decode the access token**
 
-<img src="../.gitbook/assets/image (17).png" alt="" data-size="original">
+Paste the access token into the [JWT Debugger](https://www.authgear.com/tools/jwt-jwe-debugger/). The payload now includes `standard_attributes` and `custom_attributes`:
 
-\\
+```json
+{
+  "aud": ["https://my-project.authgear.cloud"],
+  "auth_time": 1797945613,
+  "client_id": "3fc6c71e7f501df3",
+  "custom_attributes": {
+    "city": "Mountain View",
+    "country": "United States",
+    "timezone": "America/Los_Angeles"
+  },
+  "exp": 1797947805,
+  "https://authgear.com/claims/user/can_reauthenticate": true,
+  "https://authgear.com/claims/user/is_anonymous": false,
+  "https://authgear.com/claims/user/is_verified": false,
+  "https://authgear.com/claims/user/roles": [],
+  "iat": 1797946005,
+  "iss": "https://my-project.authgear.cloud",
+  "jti": "bab8f9e515383bbe60d2e1e6c8f92209114cf65b50739c4ec5ab1b343db686b5",
+  "scope": "openid",
+  "standard_attributes": {
+    "email": "jane.doe@example.com",
+    "email_verified": false,
+    "family_name": "Doe",
+    "given_name": "Jane",
+    "updated_at": 1797945464
+  },
+  "sub": "3c754b6f-27ae-4228-ad66-0589e74df848"
+}
+```
 
 </details>
 
-## Mutation on ID Tokens
+## Add fields to ID tokens
 
-With the use of Hooks, Authgear provides flexibility for adding custom logic to your authentication pipeline. You can create a Hook which is triggered any of these [Events ](../../customization/events-hooks/blocking-events.md)about to occur. For example, `oidc.id_token.pre_create` the event happens just before issuing the JWT access token and it can be used to put extra information into the token.
+The `oidc.id_token.pre_create` event happens just before Authgear issues an ID token, so a hook on it can add fields to the ID token.
 
-1. Navigate to your Authgear Dashboard's **Advanced**->**Hooks** section.
-2. **Add** a new **Blocking Event**.
-3. Choose the Block Hook **Type** as the _TypeScript_ and set the Event option to `oidc.id_token.pre_create`. You will write a new Typescript function from scratch.
+1. Go to **Advanced** > **Hooks**.
+2. On the **Blocking Events** tab, click **Add**.
+3. Under **Event**, select `oidc.id_token.pre_create`. Set **Type** to **TypeScript**, then click **Edit**.
 
-<figure><img src="../.gitbook/assets/image (56).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/user-profile-id-token-hook.png" alt="A blocking hook for oidc.id_token.pre_create with the TypeScript type"><figcaption></figcaption></figure>
 
-4. Click on **Edit Script** under the **Config** option.
-5. Copy and paste the following into the editor:
+4. Replace the script in the editor with the following:
 
 ```typescript
-import { EventOIDCIDTokenPreCreate, EventOIDCIDTokenPreCreateHookResponse } from "https://deno.land/x/authgear_deno_hook@v2.0.0/mod.ts";
+import { EventOIDCIDTokenPreCreate, EventOIDCIDTokenPreCreateHookResponse } from "https://raw.githubusercontent.com/authgear/authgear_deno_hook/v3.1.0/mod.ts";
 
-export default async function(e: EventOIDCIDTokenPreCreate): Promise<EventOIDCIDTokenPreCreateHookResponse> {
-  const customAttributes = e.payload?.user?.custom_attributes ?? null;
+export default async function (e: EventOIDCIDTokenPreCreate): Promise<EventOIDCIDTokenPreCreateHookResponse> {
   return {
     is_allowed: true,
     mutations: {
       id_token: {
         payload: {
           ...e.payload.id_token.payload,
-          custom_attributes: customAttributes
-        }
-      }
-    }
-  }
+          custom_attributes: e.payload.user.custom_attributes,
+        },
+      },
+    },
+  };
 }
-
 ```
 
-6. Click on **Finish Editing**.
-7. Back to the **Hooks** page from the navigation bar and click on the **Save** button at the top of the page.
+5. Click **Finish Editing**, then **Save**.
 
-In the above code, we are importing the necessary modules such as `EventOIDCIDTokenPreCreateHookResponse` and `EventOIDCIDTokenPreCreate` which are types from the Authgear [Deno](https://deno.land/) hook [Typescript library](https://deno.land/x/authgear_deno_hook). We modify the JWT payload by adding [Custom Attributes](README.md)(`e.payload.user.custom_attributes`) of the user.
+The script keeps the ID token's existing payload and adds the user's [custom attributes](profile-custom-attributes.md) (`e.payload.user.custom_attributes`). To check it, follow the steps above and decode the `id_token` from the token response instead of the access token.
