@@ -25,33 +25,42 @@ Before you get started, you will need the following:
 
 ### Part 1: Configure Authgear
 
-To use Authgear services, you’ll need to have an application set up in the Authgear [Dashboard](https://portal.authgear.com/). The Authgear application is where you will configure how you want authentication to work for the project you are developing.
+To use Authgear services, you’ll need an application set up in the [Authgear Portal](https://portal.authgear.com/). The Authgear application is where you will configure how you want authentication to work for the project you are developing.
 
 #### Step 1: Configure an application
 
-Use the interactive selector to create a new **Authgear OIDC Client application** or select an existing application that represents the project you want to integrate with.
+Log in to the [Authgear Portal](https://portal.authgear.com/) and select your project. Go to **Applications** > **Client Applications** in the sidebar, then click **Add Application**.
 
-<figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae4853e73acf7a9284f8a8_Untitled%20(2)%20(1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption><p>Client Applications</p></figcaption></figure>
 
-Every application in Authgear is assigned an alphanumeric, unique client ID that your application code will use to call Authgear APIs through the Spring Boot [OAuth 2 Client](https://docs.spring.io/spring-security/reference/reactive/oauth2/client/index.html). Note down the Authgear issuer (for example, https://example-auth.authgear.cloud), CLIENT ID, CLIENT SECRET, and OpenID endpoints from the output. You will use these values in the next step for the client app config.
+On the **New Application** page, enter a **Name** (for example, "My App") and select the **Java (Spring Boot)** card under **Website**. Under **How does your backend authenticate users with Authgear?**, keep **OIDC tokens (recommended)** selected. Then click **Create application**.
 
-<figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae485914ea3016deaaad18_Untitled%20(3)%20(1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-new-app-spring-boot.jpg" alt="New Application page with the Java (Spring Boot) card selected"><figcaption><p>Select Java (Spring Boot)</p></figcaption></figure>
+
+Every application in Authgear has a unique client ID that the Spring Boot [OAuth 2 Client](https://docs.spring.io/spring-security/reference/reactive/oauth2/client/index.html) uses to call Authgear. The application opens on the **Quick Start** tab. Open the **Settings** tab and note down these values for the client app config:
+
+* The issuer: the **Endpoint** in the **Basic Info** section (for example, `https://example-auth.authgear.cloud`)
+* The **Client ID**, in the **Basic Info** section
+* The **Client Secret**, in the **Client Secrets** section. Click **Reveal** if it is hidden.
+* The OpenID endpoints, in the **Endpoints** section
 
 #### Step 2: Configure **Redirect URI**
 
 A **Redirect URI** is a URL in your application that you would like Authgear to redirect users to after they have authenticated. In our case, it will be a home page for our Spring Boot App. If not set, users will not be returned to your application after they log in.
 
-To follow the example in this post, add the following URL as a redirect URI:
+To follow the example in this post, go to the **URIs** section of the **Settings** tab. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with the following URL. Then click **Save**.
 
 ```
 http://localhost:8080/login/oauth2/code/authgear
 ```
 
+<figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
+
 #### Step 3: Choose a Login method
 
-After you create the Authgear app, you choose how users need to **authenticate on the login page**. From the “Authentication” tab, navigate to “Login Methods”, you can choose a **login method** from various options including by email, mobile, or social, just using a username or the custom method you specify. For this demo, we choose the **Email+Passwordless** approach where our users are asked to register an account and log in by using their emails. They will receive a One-time password (OTP) to their emails and verify the code to use the app.
+After you create the Authgear app, you choose how users need to **authenticate on the login page**. In the Portal sidebar, go to **Authentication** > **Login Methods**. You can choose a login method such as email, mobile, social login, username, or a custom method. For this demo, select **Email** and then **Passwordless**. Users register and log in with their email address. They receive a one-time password (OTP) by email and enter the code to use the app.
 
-<figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae48ba190172f7f9f9cc0e_Untitled%20(4)%20(1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/image (36).png" alt="Login Methods page with Email and Passwordless selected"><figcaption></figcaption></figure>
 
 ### Part 2: Configure Spring Boot application
 
