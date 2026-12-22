@@ -112,10 +112,8 @@ The plugin always connects to Authgear Cloud. If you run Authgear yourself, use 
 Run this once, with the same environment as your portal, so agents can sign in to the MCP server:
 
 ```shellscript
-authgear-portal internal mcp setup --app-id <portal's project ID> --portal-origin https://portal.example.com
+authgear-portal internal mcp setup --portal-origin https://portal.example.com
 ```
-
-The portal's project ID is usually `accounts`.
 
 ## Disconnect an agent
 
