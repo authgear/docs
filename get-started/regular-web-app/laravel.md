@@ -8,7 +8,7 @@ In this guide, you'll learn how to add user authentication to a Laravel app usin
 
 Authgear supports multiple ways to allow users to log in to apps such as passwordless sign-in, phone OTP, and 2FA. In this post, we'll show you how to enable all these options in your Laravel app without worrying about the underlying logic.
 
-This guide targets **Laravel 12** and **PHP 8.2+**.
+This guide targets **Laravel 13** and **PHP 8.3+**.
 
 ### What You Will Learn
 
@@ -22,7 +22,7 @@ This guide targets **Laravel 12** and **PHP 8.2+**.
 To follow along with the example, you should have the following in place:
 
 * A free Authgear account. [Sign up](https://accounts.portal.authgear.com/signup) if you don't have an account yet.
-* PHP 8.2 or later, Composer 2, and Node.js 18 or later.
+* PHP 8.3 or later, Composer 2, and Node.js 20.19 or later.
 
 You can also clone the finished app from the [Laravel Example GitHub repo](https://github.com/authgear/authgear-example-laravel) and follow along.
 
@@ -60,7 +60,7 @@ Authgear redirects users to this URI after authorization, so it must point to a 
 
 #### Step 3: Create a Laravel Project
 
-Create a new Laravel project by running the following command. This installs Laravel 12:
+Create a new Laravel project by running the following command. This installs Laravel 13:
 
 ```sh
 composer create-project laravel/laravel authgear-laravel-example
@@ -119,28 +119,22 @@ During setup, select `blade` as the stack and leave the other options as default
 
 Next, add an `oauth_uid` column to the `users` table. This field stores a user's unique ID from Authgear after a successful login.
 
-In Laravel 12, the users table is defined in `database/migrations/0001_01_01_000000_create_users_table.php` (this single file also creates the `sessions` and cache tables — there's no date-stamped users migration). Add the following line inside the `Schema::create('users', ...)` block:
+In Laravel 13, the users table is defined in `database/migrations/0001_01_01_000000_create_users_table.php`. This file also creates the `password_reset_tokens` and `sessions` tables. There's no date-stamped users migration. Add the following line inside the `Schema::create('users', ...)` block:
 
 ```php
 $table->string('oauth_uid')->nullable()->index();
 ```
 
-Then add `oauth_uid` to the `$fillable` array in `app/Models/User.php` so the field can be mass-assigned:
+Then add `oauth_uid` to the `#[Fillable]` attribute on the `User` class in `app/Models/User.php` so the field can be mass-assigned:
 
 ```php
-protected $fillable = [
-    'name',
-    'email',
-    'oauth_uid',
-    'password',
-];
+#[Fillable(['name', 'email', 'oauth_uid', 'password'])]
 ```
 
-This example uses SQLite, so you don't need a database server. A fresh Laravel project already ships with `DB_CONNECTION=sqlite` in `.env`. Create the database file and run the migrations:
+This example uses SQLite, so you don't need a database server. A fresh Laravel project already ships with `DB_CONNECTION=sqlite` in `.env`, and `create-project` has already created the database and run the migrations. Because you changed a migration that already ran, rebuild the tables:
 
 ```bash
-touch database/database.sqlite
-php artisan migrate
+php artisan migrate:fresh
 ```
 
 #### Step 5: Add the Authgear Configuration
@@ -307,6 +301,12 @@ Route::middleware('auth')->group(function () {
 The `/login` route is named `login` so Breeze's `auth` middleware redirects unauthenticated users to Authgear. You'll add the `handleRedirect()` and `logout()` methods in the next steps.
 
 Because Authgear is now the only identity provider, you no longer need Breeze's local-auth routes. Delete `routes/auth.php` entirely — it defined the register, login, password-reset, and email-verification routes. The route file above already drops the `require __DIR__.'/auth.php';` line that Breeze added to `web.php`. You can also delete the matching controllers in `app/Http/Controllers/Auth/` and their Blade views if you want to keep the project tidy.
+
+The Breeze profile page still links to the routes you removed, so it fails with a `Route [verification.send] not defined` error. Update it to match the example app:
+
+* In `resources/views/profile/edit.blade.php`, remove the `@include('profile.partials.update-password-form')` block.
+* In `resources/views/profile/partials/update-profile-information-form.blade.php`, remove the `send-verification` form and the "Your email address is unverified" block.
+* Users who sign in through Authgear don't know their local password. In `ProfileController::destroy()`, remove the `current_password` validation. In `resources/views/profile/partials/delete-user-form.blade.php`, remove the password field. See the [example app](https://github.com/authgear/authgear-example-laravel/blob/main/resources/views/profile/partials/delete-user-form.blade.php) for the result.
 
 At this point, visiting `/login` should redirect to the Authgear authorization page.
 
