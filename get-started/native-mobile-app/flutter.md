@@ -6,7 +6,8 @@ description: How to integrate with a Flutter app
 
 This guide provides instructions on integrating Authgear with a Flutter app. Supported platforms include:
 
-* Flutter 3.0.0 or higher
+* Flutter 3.50.0 or higher
+* iOS 13 or later (Xcode 27 needs a deployment target of iOS 15 or later)
 * Android minimum SDK 30 (Android 11 or later)
 
 Follow this guide to add Authgear to your Flutter app in 🕐 10 minutes.
@@ -23,27 +24,23 @@ From the Project listing, create a new Project or select an existing Project. Af
 
 ### **Step 1: Create an application in the Portal**
 
-Go to **Applications** on the left menu bar.
+Go to **Applications** > **Client Applications** on the left menu bar, then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-nav-applications.png" alt="" width="563"><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal" width="563"><figcaption></figcaption></figure>
 
-You will see the **"New Application"** page or Click **⊕Add Application** in the top tool bar.
+On the **New Application** page, enter a **Name** for your application. Under **Mobile · Desktop**, select **Flutter**, then click **Create application**.
 
-Input the name of your application and select **Native App** as the application type. Click "Save".
-
-You will see a list of guides that can help you for setting up, then click "Next".
-
-<figure><img src="../../.gitbook/assets/authgear-new-app-native-2.png" alt="" width="563"><figcaption><p>Create Application</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-new-app-flutter.jpg" alt="New Application page with Flutter selected" width="563"><figcaption><p>Create Application</p></figcaption></figure>
 
 ### **Step 2: Configure the application**
 
 In your IDE, define a custom URI scheme that Authgear will use to redirect users back to your app after they have authenticated , For your demo application for this guide, the URI scheme will be: `com.example.authgeardemo.flutter://host/path`. To learn more about setting up URI Scheme in flutter, visit [https://docs.flutter.dev/ui/navigation/deep-linking](https://docs.flutter.dev/ui/navigation/deep-linking).
 
-Head back to Authgear Portal, fill in the Redirect URI that you have defined in the previous step.
+Your new application opens on the **Quick Start** tab. Under **Set Authorized Redirect URI**, the Portal shows `com.example.authgeardemo.flutter://host/path`, the same Redirect URI this guide uses. Click **Add to Authorized Redirect URIs**. If your app uses a different Redirect URI, add it on the **Settings** tab under **Authorized Redirect URIs** instead.
 
-Click "Save" and note the **Client ID**. and **Endpoint**. You can also obtain them from the Applications list later.
+Under **Configure the application**, note the **Client ID** (`authgearClientId`) and **Endpoint** (`authgearEndpoint`) of your application. You can also find the Client ID again in the Client Applications list.
 
-![Fill in the Redirect URI](../../.gitbook/assets/authgear-app-uri-flutter.png)
+<figure><img src="../../.gitbook/assets/portal-quick-start-flutter.jpg" alt="Quick Start tab with the Redirect URI and the Client ID and Endpoint" width="563"><figcaption><p>Quick Start</p></figcaption></figure>
 
 ## Add User Authentication to Flutter App using Authgear SDK
 
@@ -69,6 +66,13 @@ Run the following command from the root directory of your Flutter project to ins
 ```bash
 flutter pub add flutter_authgear
 ```
+
+{% hint style="info" %}
+The SDK needs the following build setup. A project created with `flutter create` on Flutter 3.50 or later already has it.
+
+* iOS: the SDK is a Swift package and does not support CocoaPods. Flutter uses Swift Package Manager by default, so you don't need to run `pod install`. If you turned Swift Package Manager off, turn it on again with `flutter config --enable-swift-package-manager`.
+* Android: Android Gradle Plugin 9, Kotlin Gradle Plugin 2.0 or later, Java 17, and `compileSdk` 35 or higher.
+{% endhint %}
 
 ### Step 3: Initialize Authgear
 
@@ -110,7 +114,7 @@ class _MyHomePageState extends State<MyHomePage> {
 ```
 {% endhint %}
 
-Replace "\<AUTHGEAR\_ENDPOINT>" and "\<ClIENT\_ID>" with the client ID and endpoint for the client application you created earlier.
+Replace "\<AUTHGEAR\_ENDPOINT>" and "\<CLIENT\_ID>" with the client ID and endpoint from the **Quick Start** tab of the client application you created earlier.
 
 Finally, override the `initState()` method for your State class to call your new `_init()` method. This will initiate a new instance of the Authgear SDK that you'll use to perform operations like starting an authentication flow.
 
@@ -394,7 +398,7 @@ To learn more about why minSdk is set to 30, see [https://developer.android.com/
 
 #### Declare URL Handling in Info.plist
 
-In the `Info.plist` in your project's `ios` folder, add the matching redirect URI by adding the key `CFBundleURLTypes` and the values inside `<dict>` as shown as the following example.
+In `ios/Runner/Info.plist`, add the scheme of your redirect URI by adding the key `CFBundleURLTypes` and the values inside `<dict>` as shown as the following example.
 
 ```markup
 <?xml version="1.0" encoding="UTF-8"?>
@@ -409,8 +413,8 @@ In the `Info.plist` in your project's `ios` folder, add the matching redirect UR
                       <string>Editor</string>
                       <key>CFBundleURLSchemes</key>
                       <array>
-                              <string>com.example.authgeardemo.flutter://host/path</string>
-                              <!-- Put the redirect URI your app uses here. -->
+                              <string>com.example.authgeardemo.flutter</string>
+                              <!-- Put the scheme of the redirect URI your app uses here. -->
                       </array>
               </dict>
       </array>
