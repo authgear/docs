@@ -42,19 +42,27 @@ In this section, we'll walk through the complete steps for building the example 
 
 Before you can use Authgear as an OAuth identity provider, set up an application on the Authgear portal.
 
-Log in to Authgear and select a project. Navigate to the **Applications** section for your project. Create a new application or configure an existing one with **OIDC Client Application** as the Application Type, as shown below:
+Log in to the [Authgear Portal](https://portal.authgear.com/) and select a project. Go to **Applications** > **Client Applications** in the sidebar, then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-configure-project (1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption><p>Client Applications</p></figcaption></figure>
 
-Click **Save** to go to the application configuration page. This page reveals the application credentials and OAuth 2.0 endpoints.
+On the **New Application** page, enter a **Name** (for example, "My App") and select the **PHP (Laravel)** card under **Website**. Under **How does your backend authenticate users with Authgear?**, keep **OIDC tokens (recommended)** selected. Then click **Create application**.
 
-<figure><img src="../../.gitbook/assets/authgear-app-config-page (1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-new-app-laravel.jpg" alt="New Application page with the PHP (Laravel) card selected"><figcaption><p>Select PHP (Laravel)</p></figcaption></figure>
+
+The application opens on the **Quick Start** tab. Open the **Settings** tab to find the application credentials and OAuth 2.0 endpoints:
+
+* **Client ID** and **Endpoint** are in the **Basic Info** section.
+* **Client Secret** is in the **Client Secrets** section. Click **Reveal** if it is hidden.
+* The OAuth 2.0 endpoints are in the **Endpoints** section.
 
 Note down the Client ID, Client Secret, and the endpoints. You'll use them later in your Laravel project.
 
 #### Step 2: Add a Redirect URI
 
-While you're still on the application configuration page, scroll down to the URL section and click **Add URI**. Enter `localhost:8000/oauth/callback` in the text field if you'll run your Laravel app on your local machine. Click **Save**.
+While you're still on the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:8000/oauth/callback` if you'll run your Laravel app on your local machine. Click **Save**.
+
+<figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
 Authgear redirects users to this URI after authorization, so it must point to a valid route in your Laravel app.
 
