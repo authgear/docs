@@ -106,11 +106,11 @@ The Portal is the quickest way to view and manage user profiles.
 To view a user's profile:
 
 1. Go to the [Authgear Portal](https://portal.authgear.com/).
-2. Navigate to **User Management.**
+2. Go to **User Management** > **Users**.
 3. Select the user.
 4. Open the **Profile** tab on the **User Details** page.
 
-<img src="../../.gitbook/assets/image (13) (1).png" alt="" data-size="original">
+<img src="../../.gitbook/assets/user-profile-user-details.png" alt="The Profile tab of a user's details page" data-size="original">
 
 To manage access to standard attributes for all users:
 
@@ -238,24 +238,24 @@ The [Admin API](../../reference/apis/admin-api/) is a GraphQL endpoint that your
 1. Go to the **Portal**.
 2. Go to **Advanced** > **Admin API**.
 3. Find the **GraphiQL Explorer** section.
-4. Click the **GraphiQL tool** link.
+4. Click **Open GraphiQL Explorer**.
 
-<img src="../../.gitbook/assets/image (8) (1).png" alt="" data-size="original">
+<img src="../../.gitbook/assets/user-profile-admin-api.png" alt="The Admin API page with the GraphiQL Explorer section" data-size="original">
 
 The explorer opens in a new browser tab.
 
-<img src="../../.gitbook/assets/image (16).png" alt="" data-size="original">
+<img src="../../.gitbook/assets/user-profile-graphiql.png" alt="A users query in GraphiQL returning standard and custom attributes" data-size="original">
 
 5. Search for a user by email and select `standardAttributes` and `customAttributes`. For example:
 
 ```json5
 query {
   users(
-    searchKeyword: "user@example.com"
+    searchKeyword: "jane.doe@example.com"
   ) {
     edges {
       node {
-	standardAttributes
+        standardAttributes
         customAttributes
       }
     }
