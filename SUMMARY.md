@@ -49,6 +49,7 @@
 ## Build with AI
 
 * [Skills for AI Agent](build-with-ai/ai-coding-tools/README.md)
+* [Authgear MCP Server](build-with-ai/authgear-mcp-server.md)
 
 ## Authentication and Access
 
