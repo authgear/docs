@@ -116,7 +116,6 @@ const delegate = useMemo(() => {
     ) => {
       setSessionState(container.sessionState);
     },
-    sendWechatAuthRequest: () => {},
   };
   return d;
 }, [setSessionState]);
@@ -166,35 +165,40 @@ Replace the content for the `return` statement in the `App()` function inside th
 
 ```tsx
 return (
-  <SafeAreaView>
-    <StatusBar />
+  <SafeAreaProvider>
+    <SafeAreaView>
+      <StatusBar />
       <View style={{justifyContent: 'center', alignItems: 'center'}}>
-      {!loggedIn ?
-        <View>
-          <Text style={{paddingTop: 50, paddingBottom: 16, fontSize: 40}}>Welcome</Text>
-          <Button onPress={authenticate} title="Login" />
-        </View> :
-        <View>
-          <Text style={{paddingTop: 50, paddingBottom: 16}}>Welcome User</Text>
-        </View>
-      }
+        {!loggedIn ? (
+          <View>
+            <Text style={{paddingTop: 50, paddingBottom: 16, fontSize: 40}}>Welcome</Text>
+            <Button onPress={authenticate} title="Login" />
+          </View>
+        ) : (
+          <View>
+            <Text style={{paddingTop: 50, paddingBottom: 16}}>Welcome User</Text>
+          </View>
+        )}
       </View>
-  </SafeAreaView>
+    </SafeAreaView>
+  </SafeAreaProvider>
 );
 ```
 
-Import the necessary components at the top `App.tsx`:
+Import the necessary components at the top of `App.tsx`:
 
 ```typescript
 import {
   Alert,
   Button,
-  SafeAreaView,
   StatusBar,
   Text,
   View,
 } from 'react-native';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 ```
+
+A new React Native app already includes `react-native-safe-area-context`. If your app does not have it, run `npm install react-native-safe-area-context`.
 
 ### Step 5: Start Authentication Flow
 
@@ -205,10 +209,9 @@ Add the following code to the `App()` function just after the `useEffect()` for 
 ```typescript
 const authenticate = useCallback(async () => {
   try {
-    authgear
-        .authenticate({
-          redirectURI: "com.authgear.example.rn://host/path",
-        });
+    await authgear.authenticate({
+      redirectURI: "com.authgear.example.rn://host/path",
+    });
   } catch (error) {
     console.log("Authentication Error:" + error);
   }
@@ -228,7 +231,8 @@ import authgear, {
   SessionStateChangeReason,
 } from '@authgear/react-native';
 
-import {Alert, Button, SafeAreaView, StatusBar, Text, View} from 'react-native';
+import {Alert, Button, StatusBar, Text, View} from 'react-native';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 
 function App(): React.JSX.Element {
   const [sessionState, setSessionState] = useState<SessionState | null>(() => {
@@ -244,7 +248,6 @@ function App(): React.JSX.Element {
       ) => {
         setSessionState(container.sessionState);
       },
-      sendWechatAuthRequest: () => {},
     };
     return d;
   }, [setSessionState]);
@@ -284,7 +287,7 @@ function App(): React.JSX.Element {
 
   const authenticate = useCallback(async () => {
     try {
-      authgear.authenticate({
+      await authgear.authenticate({
         redirectURI: 'com.authgear.example.rn://host/path',
       });
     } catch (error) {
@@ -293,25 +296,27 @@ function App(): React.JSX.Element {
   }, []);
 
   return (
-    <SafeAreaView>
-      <StatusBar />
-      <View style={{justifyContent: 'center', alignItems: 'center'}}>
-        {!loggedIn ? (
-          <View>
-            <Text style={{paddingTop: 50, paddingBottom: 16, fontSize: 40}}>
-              Welcome
-            </Text>
-            <Button onPress={authenticate} title="Login" />
-          </View>
-        ) : (
-          <View>
-            <Text style={{paddingTop: 50, paddingBottom: 16}}>
-              Welcome User
-            </Text>
-          </View>
-        )}
-      </View>
-    </SafeAreaView>
+    <SafeAreaProvider>
+      <SafeAreaView>
+        <StatusBar />
+        <View style={{justifyContent: 'center', alignItems: 'center'}}>
+          {!loggedIn ? (
+            <View>
+              <Text style={{paddingTop: 50, paddingBottom: 16, fontSize: 40}}>
+                Welcome
+              </Text>
+              <Button onPress={authenticate} title="Login" />
+            </View>
+          ) : (
+            <View>
+              <Text style={{paddingTop: 50, paddingBottom: 16}}>
+                Welcome User
+              </Text>
+            </View>
+          )}
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
