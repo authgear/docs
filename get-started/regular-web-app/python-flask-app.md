@@ -24,27 +24,35 @@ Before you begin, you'll need the following:
 
 ### Part 1: Configure Authgear
 
-To use Authgear services, you’ll need to have an application set up in the Authgear [Dashboard](https://portal.authgear.com/). This setup allows users in Authgear to sign in to the Flask application automatically once they are authenticated by Authgear.
+To use Authgear services, you’ll need an application set up in the [Authgear Portal](https://portal.authgear.com/). This setup allows users in Authgear to sign in to the Flask application automatically once they are authenticated by Authgear.
 
 #### Step 1: Configure an application
 
-To set up the application, navigate to the [Authgear Portal UI](https://portal.authgear.com/) and select **Applications** on the left-hand navigation bar. Use the interactive selector to create a new **Authgear OIDC Client application** or select an existing application that represents the project you want to integrate with.
+Log in to the [Authgear Portal](https://portal.authgear.com/) and select your project. Go to **Applications** > **Client Applications** in the sidebar, then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/image (34).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption><p>Client Applications</p></figcaption></figure>
 
-Every application in Authgear is assigned an alphanumeric, unique client ID that your application code will use to call Authgear APIs through the Authlib client library in the Flask app. Record the generated Authgear Issuer `Domain` (for example, `example-auth.authgear-apps.com`), `CLIENT ID`, `CLIENT SECRET` from the output. You will use these values in Part 2 for the Flask app config.
+On the **New Application** page, enter a **Name** (for example, "My App") and select the **Python (Flask)** card under **Website**. Under **How does your backend authenticate users with Authgear?**, keep **OIDC tokens (recommended)** selected. Then click **Create application**.
 
-<figure><img src="../../.gitbook/assets/image (35).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-new-app-flask.jpg" alt="New Application page with the Python (Flask) card selected"><figcaption><p>Select Python (Flask)</p></figcaption></figure>
+
+Every application in Authgear has a unique client ID that the Flask app uses to call Authgear through the Authlib library. The application opens on the **Quick Start** tab. Open the **Settings** tab and record these values for the Flask app config in Part 2:
+
+* **Endpoint**, in the **Basic Info** section (for example, `https://example-auth.authgear.cloud`)
+* **Client ID**, in the **Basic Info** section
+* **Client Secret**, in the **Client Secrets** section. Click **Reveal** if it is hidden.
 
 #### Step 2: Configure **Redirect URI**
 
-An **Authorized Redirect URI** of your application is the URL that Authgear will redirect to after the user has authenticated in the Authgear to complete the authentication process. In our case, it will be a home page for our Flask and it will run at [http://localhost:3000](http://localhost:3000).
+An **Authorized Redirect URI** of your application is the URL that Authgear will redirect to after the user has authenticated in the Authgear to complete the authentication process. In our case, the Flask app runs at [http://localhost:3000](http://localhost:3000) and receives the user at its `/callback` route.
 
-Set the following [http://localhost:3000/callback](python-flask-app.md#learning-objectives) to the **Authorized Redirect URIs** field. If not set, users will not be returned to your application after they log in.
+On the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:3000/callback`. Then click **Save**. If this URI is not set, users will not be returned to your application after they log in.
+
+<figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
 #### Step 3: Choose a Login method
 
-After you create the **Authgear app**, you choose how users need to **authenticate on the login page**. From the **Authentication** tab, navigate to **Login Methods**, you can choose a **login method** from various options including, by email, mobile, or social, just using a username or the custom method you specify. For this demo, we choose the **Email+Passwordless** approach where our users are asked to register an account and log in by using their emails. They will receive a One-time password (OTP) to their emails and verify the code to use the app.
+After you create the **Authgear app**, you choose how users need to **authenticate on the login page**. In the Portal sidebar, go to **Authentication** > **Login Methods**. You can choose a login method such as email, mobile, social login, username, or a custom method. For this demo, select **Email** and then **Passwordless**. Users register and log in with their email address. They receive a one-time password (OTP) by email and enter the code to use the app.
 
 <figure><img src="../../.gitbook/assets/image (36).png" alt=""><figcaption></figcaption></figure>
 
