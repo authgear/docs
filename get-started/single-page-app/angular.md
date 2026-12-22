@@ -39,27 +39,23 @@ After that, we will need to create an Application in the Project Portal.
 
 ### Create an application in the Portal
 
-1. Go to **Applications** on the left menu bar.
-2. Click **⊕Add Application** in the top tool bar.
-3. Input the name of your application, e.g. "MyAwesomeApp".
-4. Select **Single Page Application** as the application type
-5. Click "Save" to create the application
+In the Authgear Portal, go to **Applications** > **Client Applications** on the left menu bar. Then click **Add Application**.
 
-### Configure Authorize Redirect URI
+![The Client Applications page in the Portal](../../.gitbook/assets/portal-client-applications.jpg)
 
-The Redirect URI is a URL in you application where the user will be redirected to after login with Authgear. In this path, make a **finish authentication** call to complete the login process.
+On the **New Application** page, enter a **Name** for your application, e.g. "My App". Select the **Angular** card, then click **Create application** at the bottom of the page.
 
-For this tutorial, add `http://localhost:4000/auth-redirect` to Authorize Redirect URIs.
+![Create an Angular application](../../.gitbook/assets/portal-new-app-angular.jpg)
 
-### Configure Post Logout Redirect URI
+### Configure Authorized Redirect URI
 
-The Post Logout Redirect URI is the URL users will be redirected after they have logged out. The URL must be whitelisted.
+The Redirect URI is a URL in your application where the user will be redirected to after login with Authgear. In this path, make a **finish authentication** call to complete the login process.
 
-For this tutorial, add `http://localhost:4000/` to Post Logout Redirect URIs.
+The Portal opens the **Quick Start** tab of the new application. Under **Set Authorized Redirect URI**, click **Add to Authorized Redirect URIs** to authorize `http://localhost:4000/auth-redirect`, the redirect URI this tutorial uses. The badge changes to **Authorized**.
 
-**Save** the configuration before next steps.
+The **Update Environment Variables** step on the same tab shows your client ID and Authgear endpoint. This tutorial puts them directly in the code in [Step 2](angular.md#step-2-install-authgear-sdk-to-the-project), so you don't need the `.env` file.
 
-![Configure Authorized Redirect URIs and Post Logout Redirect URIs.](../../.gitbook/assets/application-config-spa-react.jpg)
+![Authorize the redirect URI and find your client ID and endpoint](../../.gitbook/assets/portal-quick-start-angular.jpg)
 
 ## Step 1: Create a simple Angular project
 
@@ -174,7 +170,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-The Authgear container instance takes `endpoint` and `clientID` as parameters. They can be obtained from the application page created in [#setup-application-in-authgear](angular.md#setup-application-in-authgear "mention").
+The Authgear container instance takes `endpoint` and `clientID` as parameters. Copy them from the **Update Environment Variables** step on the **Quick Start** tab of the application you created in [#setup-application-in-authgear](angular.md#setup-application-in-authgear "mention").
 
 Because the initializer is awaited, by the time any route renders Authgear is ready to use.
 
