@@ -6,7 +6,7 @@ description: Integrate your iOS application with Authgear iOS SDK
 
 This guide provides instructions on integrating Authgear with an iOS app.
 
-The Authgear iOS SDK supports **iOS 11.0 and higher**. This tutorial builds the demo app with Apple's Observation framework (`@Observable`) and Swift Concurrency (`async`/`await`), which require **iOS 17.0 or higher**, **Xcode 16 or later**, and the **Swift 6** language mode. If you need to support older iOS versions, you can apply the same structure using `ObservableObject` and the SDK's completion handlers instead.
+The Authgear iOS SDK supports **iOS 15.0 and higher**. This tutorial builds the demo app with Apple's Observation framework (`@Observable`) and Swift Concurrency (`async`/`await`), so the demo app itself needs **iOS 17.0 or higher**, **Xcode 16 or later**, and the **Swift 6** language mode. If your app supports iOS 15 or 16, you can apply the same structure using `ObservableObject` instead of `@Observable`.
 
 Follow this guide to add Authgear to your iOS app in 🕐 10 minutes.
 
@@ -70,6 +70,8 @@ To create a new project, open Xcode and navigate to **File** > **New** > **Proje
 ### Step 2: Install Authgear SDK
 
 The Authgear iOS SDK makes it easy to interact with Authgear services from your iOS project.
+
+The SDK is distributed with Swift Package Manager only. CocoaPods is not supported from version 4.0.0.
 
 To add Authgear SDK to your project, in Xcode navigate to **File** > **Add Package Dependencies** and enter `https://github.com/authgear/authgear-sdk-ios.git` in the Package URL text field. Select the **Up to Next Major Version** dependency rule starting from `4.0.0`.
 
