@@ -29,33 +29,27 @@ From the Project listing, create a new Project or select an existing Project. Af
 
 ### **Step 1: Create an application in the Portal**
 
-Go to **Applications** on the left menu bar.
+Go to **Applications** > **Client Applications** on the left menu bar. Then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-nav-applications.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt=""><figcaption><p>The Client Applications page in the Portal</p></figcaption></figure>
 
-Click **⊕Add Application** in the top toolbar.
+On the **New Application** page, enter a **Name** for your application. Select the **Other SPAs** card, then click **Create application** at the bottom of the page.
 
-Input the name of your application and select the application type **Single Page Application**. Click the **Save** button to proceed.
-
-<figure><img src="../../.gitbook/assets/authgear-new-app-spa.png" alt=""><figcaption><p>create spa application authgear portal</p></figcaption></figure>
-
-On the next screen you will see a list of tutorials for different frameworks, click on **Next** to skip to your client application configuration page.
+<figure><img src="../../.gitbook/assets/portal-new-app-other-spas.jpg" alt=""><figcaption><p>Create an application with the Other SPAs card</p></figcaption></figure>
 
 ### **Step 2: Configure the application**
 
 First, decide the paths in your website that users will be redirected to after they have authenticated with Authgear.
 
-To run the demo app in this tutorial offline, scroll to the URIs section of your client application page add the following URI:
-
-Under **Authorized Redirect URIs** add `http://localhost:3000/`
+The Portal opens the **Quick Start** tab of the new application. Under **Set Authorized Redirect URI**, click **Add to Authorized Redirect URIs** to authorize `http://localhost:3000/`, the redirect URI this tutorial uses. The badge changes to **Authorized**.
 
 {% hint style="info" %}
-Note that the trailing "/" in the above URLs must be included.
+Note that the trailing "/" in the above URL must be included.
 {% endhint %}
 
-![Edit an application](../../.gitbook/assets/authgear-client-app-config-spa.png)
+The **Configure the application** step on the same tab shows your client ID and Authgear endpoint. You will use them in [Step 5](website.md#step-5-initialize-authgear-sdk).
 
-Click on the **Save** button to keep your changes.
+<figure><img src="../../.gitbook/assets/portal-quick-start-other-spas.jpg" alt=""><figcaption><p>Authorize the redirect URI and find your client ID and endpoint</p></figcaption></figure>
 
 ## Add Authgear to any web page using JavaScript
 
@@ -247,7 +241,7 @@ window.onload = async () => {
 
 In app.js, the `configureClient()` function gets an instance of the Authgear Web SDK (`authgearClient`) and then calls the `configure()` function of the SDK to initialize Authgear.
 
-You can find value for `clientID` and `endpoint` from your Authgear client application configuration page.
+You can find the values for `clientID` and `endpoint` in the **Configure the application** step on the **Quick Start** tab of your Authgear client application.
 
 Finally, link `app.js` in `index.html` using `<script src="js/app.js"></script>` just above the line with the Authgear CDN `<script>` tag as shown below:
 
