@@ -85,6 +85,7 @@ The SDK is published on Maven Central. Make sure the `mavenCentral()` repository
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        google()
         mavenCentral()
     }
 }
@@ -95,11 +96,13 @@ Next, add the Authgear SDK to the `dependencies` section of your app-level (`/ap
 ```groovy
 dependencies {
     // Other implementations
-    implementation 'com.authgear:android-sdk:3.0.0'
+    implementation 'com.authgear:android-sdk:4.2.0'
 }
 ```
 
-`3.0.0` is the latest version at the time of writing. Check for newer releases on [Maven Central](https://central.sonatype.com/artifact/com.authgear/android-sdk) or the [release tags](https://github.com/authgear/authgear-sdk-android/tags).
+`4.2.0` is the latest version at the time of writing. Check for newer releases on [Maven Central](https://central.sonatype.com/artifact/com.authgear/android-sdk) or the [release tags](https://github.com/authgear/authgear-sdk-android/tags).
+
+Version `4.2.0` requires `compileSdk` 35 or higher. New Android Studio projects already use a recent value. If your project uses a lower one, raise `compileSdk` in the `android` section of the app-level `build.gradle`.
 
 #### Enable Java 8+ API desugaring support
 
@@ -118,7 +121,7 @@ compileOptions {
 ```gradle
 dependencies {
     // Other implementations
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 }
 ```
 
