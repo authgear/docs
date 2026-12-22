@@ -21,7 +21,7 @@
   * [Flutter SDK](get-started/native-mobile-app/flutter.md)
   * [React Native SDK](get-started/native-mobile-app/react-native.md)
   * [Ionic SDK](get-started/native-mobile-app/ionic.md)
-  * [Xamarin SDK](get-started/native-mobile-app/xamarin.md)
+  * [Xamarin SDK (deprecated)](get-started/native-mobile-app/xamarin.md)
   * [Using Authgear without SDK (Client side)](get-started/native-mobile-app/using-authgear-without-sdk-client-side.md)
 * [Regular Web App](get-started/regular-web-app/README.md)
   * [Next.js](get-started/regular-web-app/nextjs.md)
@@ -229,7 +229,7 @@
 * [iOS SDK Reference](https://authgear.github.io/authgear-sdk-ios/)
 * [Android SDK Reference](https://authgear.github.io/authgear-sdk-android/)
 * [Flutter SDK Reference](https://authgear.github.io/authgear-sdk-flutter/)
-* [Xamarin SDK Reference](https://authgear.github.io/authgear-sdk-xamarin/)
+* [Xamarin SDK Reference (deprecated)](https://authgear.github.io/authgear-sdk-xamarin/)
 
 ## Deployment
 

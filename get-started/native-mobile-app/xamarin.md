@@ -4,6 +4,10 @@ description: How to integrate with a Xamarin app
 
 # Xamarin SDK
 
+{% hint style="warning" %}
+The Xamarin SDK is deprecated and no longer maintained. Microsoft ended support for Xamarin on 1 May 2024. There is no Authgear SDK for .NET MAUI. To add Authgear to a .NET MAUI app, follow [Using Authgear without SDK (Client side)](using-authgear-without-sdk-client-side.md).
+{% endhint %}
+
 This guide provides instructions on integrating Authgear with a Xamarin app. Supported packages include:
 
 * Xamarin.Essentials 1.7.2 or higher
