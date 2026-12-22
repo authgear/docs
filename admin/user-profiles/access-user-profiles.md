@@ -18,17 +18,19 @@ The standard attributes in UserProfile in OIDC are a standardized schema for rep
 
 ## Profile Attribute Access Rights
 
-Every profile attribute has three access rights, one for each party that can reach it. You set them per attribute from **User Profile** > **Standard Attributes** or **User Profile** > **Custom Attributes** in the Authgear Portal.
+Every profile attribute has an access level for each of three roles. You set them from **User Profile** in the Authgear Portal, on the **Standard Attributes** or **Custom Attributes** tab.
 
-| Column in the Portal          | Who it controls                            | Where it applies                                                                                                                                             |
-| ----------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Portal Admin Access Right** | Admins using the Authgear Portal           | **User Management** > a user > **Profile** tab                                                                                                               |
-| **Token Bearer Access Right** | Any client holding the user's access token | The [UserInfo endpoint](access-user-profiles.md#id-4.-access-user-profiles-from-the-oidc-userinfo-endpoint), including the SDK fetch user info function |
-| **End-user Access Right**     | The user themselves                        | The [User Settings page](../../customization/ui-customization/built-in-ui/user-settings.md)                                                                 |
+| Role in the Portal | Who it controls                          | Where it applies                                                                                                                                         |
+| ------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Portal**         | Admins using the Authgear Portal         | **User Management** > a user > **Profile** tab                                                                                                           |
+| **App**            | Your apps, using the user's access token | The [UserInfo endpoint](access-user-profiles.md#id-4.-access-user-profiles-from-the-oidc-userinfo-endpoint), including the SDK fetch user info function |
+| **User Setting**   | The end-user                             | The [User Settings page](../../customization/ui-customization/built-in-ui/user-settings.md)                                                             |
 
-Each access right is one of three levels:
+The App role applies to first-party apps. A third-party app gets only the standard attributes its scopes allow.
 
-| Level         | Portal Admin and End-user         | Token Bearer                                       |
+Each role has one of three levels:
+
+| Level         | Portal and User Setting           | App                                                |
 | ------------- | --------------------------------- | -------------------------------------------------- |
 | **Editable**  | Can view and change the attribute | Not available. The UserInfo endpoint is read-only. |
 | **Read-only** | Can view but not change           | Attribute is included in the UserInfo response     |
@@ -38,24 +40,48 @@ Each access right is one of three levels:
 Access rights do not apply to the [Admin API](access-user-profiles.md#id-3.-access-user-profiles-from-admin-api), which always has full access to every attribute, or to the user object passed to the [JWT customization hook](add-custom-fields-to-a-jwt-access-token.md).
 {% endhint %}
 
-### Example
+### Access groups
+
+You set an attribute's access by choosing an access group. Each group sets the levels of all three roles:
+
+| Access group         | Portal     | App        | User Setting | Use it for                                  |
+| -------------------- | ---------- | ---------- | ------------ | ------------------------------------------- |
+| **Full Access**      | Editable   | Read-only  | Editable     | Standard profile info, like a name          |
+| **Admin Controlled** | Editable   | Read-only  | Read-only    | Info maintained by admins, like a job title |
+| **Internal**         | Editable   | Hidden     | Hidden       | Internal data, like an ID from a CRM system |
+| **Protected**        | Read-only  | Read-only  | Hidden       | Data set only through the Admin API         |
+| **Custom**           | You choose | You choose | You choose   | Any other allowed combination               |
+| **Hidden**           | Hidden     | Hidden     | Hidden       | Data not used in this project               |
+
+Choose **Custom** to set each role's level yourself. Click **Save** to keep your changes.
 
 <figure><img src="../../.gitbook/assets/authgear-profile-access-right.png" alt=""><figcaption></figcaption></figure>
 
-In this screenshot, Primary Email is **Editable** for Portal Admin, **Read-only** for Token Bearer and **Editable** for End-user. An admin can change it in the Portal, your app can read it from the UserInfo endpoint, and the user can change it on the User Settings page. Name is **Hidden** in all three columns, so nobody sees it until you change the setting.
+For example, with the default settings Email is in **Full Access**: an admin can change it in the Portal, your app can read it from the UserInfo endpoint, and the user can change it on the User Settings page. Name is in **Hidden**, so nobody sees it until you move it to another group.
+
+Attributes in the Hidden group are not listed by default. To see them, select **Hidden** in the access group filter.
+
+### Check what each role sees
+
+The panel next to the attribute list shows the result of your settings. On a narrow screen, switch from **Edit** to **Result** to see it.
+
+* **Role Preview** shows what one role sees: the user's Profile tab in the Portal, the UserInfo response, or the User Settings page.
+* **Access Overview** shows the level of every attribute for all three roles in one table.
 
 ### Allowed combinations
 
-The Portal enforces two rules:
+The Portal enforces these rules:
 
-* An admin always has at least as much access as the other two parties.
-* If end-users can see an attribute, token bearers can see it too.
+* The Portal role always has at least as much access as the other two roles.
+* If end-users can see an attribute, apps can see it too.
+* App can only be Hidden or Read-only.
+* Attributes used for login (email, phone number and username) can't be hidden from all three roles.
 
-Token Bearer can only be Hidden or Read-only. If a change would break a rule, the Portal adjusts the other columns to match and asks you to confirm before saving.
+When you choose a level in **Custom** that would break a rule, the Portal adjusts the other roles to match.
 
 ### Defaults
 
-Authgear ships default access rights for every standard attribute. You can see and change them on the **Standard Attributes** page. Custom attributes get their access rights when you create them on the **Custom Attributes** page.
+Standard attributes are in **Full Access** or **Hidden** by default. See [Standard Attributes](user-profile.md#standard-attributes) for each one's default. New custom attributes start in **Internal**.
 
 ## How to Retrieve and Manage User Profiles
 
@@ -83,13 +109,13 @@ To view see user profile of a specific user:
 
 To manage access for standard attributes for all users:
 
-Go to **Portal** > **User Profile** > **Standard Attributes**
+Go to **Portal** > **User Profile** and open the **Standard Attributes** tab.
 
 <img src="../../.gitbook/assets/image (14).png" alt="" data-size="original">
 
 To manage access and add new custom attributes for all users:
 
-Go to **Portal** > **User Profile** > **Custom Attributes** and click **Add New Attribute**
+Go to **Portal** > **User Profile**, open the **Custom Attributes** tab and click **Add New Attribute**.
 
 <img src="../../.gitbook/assets/image (22).png" alt="" data-size="original">
 
