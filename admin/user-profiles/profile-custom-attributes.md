@@ -6,60 +6,57 @@ description: >-
 
 # Profile Custom Attributes
 
-In Authgear, a user's profile includes two types of attributes.
+A user's profile in Authgear has two types of attributes:
 
-The first is the standard attributes which are basically common profile fields such as Primary Email, Primary Phone, Username, Name, Birthday, etc that are present by default.
+* **Standard attributes** are common profile fields that every project has, such as Primary Email, Primary Phone, Username, Name and Birthdate.
+* **Custom attributes** are fields you add for your own project. For example, you can add a `post_code` attribute so users can enter their post code in their profile.
 
-The second type is the custom attributes an Authgear user can set for their project. This allows you to add custom fields to the profiles of your users. For example, you can add a Post Code custom attribute to your Authgear so users can provide this data for their profile.
+Authgear returns all custom attributes in the [UserInfo](../../reference/apis/oauth-2.0-and-openid-connect-oidc/userinfo.md) response, under the `custom_attributes` field.
 
-All custom attributes are returned in the [UserInfo](../../reference/apis/oauth-2.0-and-openid-connect-oidc/userinfo.md) response under the `custom_attributes` field.
+This guide shows how to add a custom attribute and how to manage existing ones.
 
-In this post, you'll learn how to add new custom attributes to your Authgear project. You'll also learn how to manage existing custom attributes.
+### 1. Add a Custom Attribute
 
-### 1. How to Add a New Custom Attribute
-
-You can add new custom attributes to your project from the Authgear Portal. To do this, first, navigate to **User Profile** and open the **Custom Attributes** tab. Then, click on the **Add New Attribute** button to open the **Add Custom Attribute** page.
+In the Authgear Portal, go to **User Profile** and open the **Custom Attributes** tab. Click **Add New Attribute** to open the **Add Custom Attribute** page.
 
 <figure><img src="../../.gitbook/assets/user-profile-custom-attributes.png" alt="Custom Attributes tab with Add New Attribute"><figcaption></figcaption></figure>
 
-Enter the  **Attribute Name**, a valid attribute name should consist of lowercase letters (a-z), digits (0-9), and underscore (_) only, must start with lowercase letters (a-z), and NOT end with an underscore (\__).
+Enter the **Attribute Name**. It can contain only lowercase letters (`a-z`), digits (`0-9`) and underscores (`_`). It must start with a lowercase letter and must not end with an underscore.
 
-Select the appropriate **Attribute Type** based on the type of data you expect users to enter in the custom attribute. The option you select will affect the type of input field (text field, dropdown, etc) users will see in their profile settings UI.
+Choose the **Attribute Type** that matches the data you expect. The type decides the input users see on their profile settings page, such as a text field or a dropdown.
 
 <figure><img src="../../.gitbook/assets/user-profile-add-custom-attribute.png" alt="Add Custom Attribute page"><figcaption></figcaption></figure>
 
-Once you're done, click the **Save** button to add the new custom attribute. A new custom attribute starts in the **Internal** access group: admins can edit it in the Portal, and it is hidden from your apps and from end-users.
+Click **Save** to add the attribute. A new custom attribute starts in the **Internal** access group: admins can edit it in the Portal, and it is hidden from your apps and from end-users.
 
 ### 2. Set Who Can Access a Custom Attribute
 
-Usually, the next key action to take after adding a new custom attribute will be to set who can access it. Access is set for three roles:
+Next, decide who can see or change the attribute. Each attribute has an access level for three roles:
 
-* **Portal**: Access control for the user profile attributes in Admin Portal > User Management.
-* **App**: Access control for the user profile attributes in the UserInfo endpoint.
-* **User Settings**: Access control for the user profile attributes in the End-user settings page.
+* **Portal**: admins, on the user's page under **User Management**.
+* **App**: your apps, through the UserInfo endpoint.
+* **User Settings**: the end-user, on the User Settings page.
 
-To set the access for an attribute, navigate to **User Profile** in the Authgear Portal and open the **Custom Attributes** tab. Choose an access group, such as **Full Access** or **Admin Controlled**, for the attribute you wish to update, or choose **Custom** to set each role yourself. Click **Save** when you're done to keep the changes. See [Access groups](access-user-profiles.md#access-groups) for what each group allows.
+In the **Custom Attributes** tab, choose an access group for the attribute, such as **Full Access** or **Admin Controlled**. To set each role yourself, choose **Custom**. Click **Save** to keep your changes. See [Access groups](access-user-profiles.md#access-groups) for what each group allows.
 
 <figure><img src="../../.gitbook/assets/user-profile-access-group-menu.png" alt="Access group menu for a custom attribute"><figcaption></figcaption></figure>
 
-**Note:** An attribute that is **Hidden** for a role is not shown to that role. For example, if the `post_code` attribute is Hidden for the App role, the `post_code` field is not included in the UserInfo endpoint response.
+**Note:** A role does not see an attribute that is **Hidden** for it. For example, if `post_code` is Hidden for the App role, the UserInfo response does not include `post_code`.
 
-### 3. Modify Custom Attributes
+### 3. Edit Custom Attributes
 
-In the **Custom Attributes** tab, click **Edit attributes** to open a page where you can change the name, options and validation rules of your custom attributes.
+In the **Custom Attributes** tab, click **Edit attributes**. On that page, you can change the name, options and validation rules of each custom attribute.
 
-**Note:** You can't modify the **Attribute Type** for an existing attribute. The alternative will be to create a new custom attribute with the new **Type** and migrate data from the old attribute to it. Also, rename the old attribute and move it to the **Hidden** access group to make it obsolete.
+**Note:** You can't change the **Attribute Type** of an existing attribute. Instead, create a new attribute with the type you need and move the data to it. Then rename the old attribute and move it to the **Hidden** access group.
 
 <figure><img src="../../.gitbook/assets/user-profile-edit-custom-attributes.png" alt="Edit attributes page"><figcaption></figcaption></figure>
 
-### 4. Reorder Custom Attribute Position
+### 4. Reorder Custom Attributes
 
-You can set the order of how custom attributes appear in the UI.
-
-To do that, in the **Custom Attributes** tab, drag the handle next to an attribute up or down to move the position. You can't reorder attributes while the list is filtered or searched.
+The order of the list is the order in which custom attributes appear to users. To move an attribute, drag the handle next to it up or down in the **Custom Attributes** tab. You can't reorder attributes while the list is filtered or searched.
 
 <figure><img src="../../.gitbook/assets/user-profile-custom-attributes.png" alt="Drag handles next to custom attributes"><figcaption></figcaption></figure>
 
-### 5. Delete Custom Attribute
+### 5. Delete a Custom Attribute
 
-Delete is not supported. Instead, you should change the name and move the attribute to the **Hidden** access group to make it obsolete.
+You can't delete a custom attribute. To retire one, rename it and move it to the **Hidden** access group.

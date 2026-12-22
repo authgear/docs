@@ -4,16 +4,16 @@ description: Learn how to access User Profiles
 
 # Access User Profiles
 
-To access any of the applications in your Authgear account, each user must have a profile in the account. [User Profiles](user-profile.md) contain information about your users such as name, contact information, and [standard](user-profile.md#standard-attributes) and[ custom attributes](user-profile.md#custom-attributes) you define. You can retrieve and manage user profiles in the following ways:
+Every user in your Authgear project has a [user profile](user-profile.md). It holds information such as their name and contact details, as [standard attributes](user-profile.md#standard-attributes) and the [custom attributes](user-profile.md#custom-attributes) you define. You can read and manage user profiles in these ways:
 
 * [From the Authgear UI portal](access-user-profiles.md#id-1.-access-user-profiles-from-the-authgear-ui-portal).
 * [From your apps using Authgear SDKs](access-user-profiles.md#id-2.-access-user-profiles-from-apps-using-authgear-sdks).
-* [From Admin API](access-user-profiles.md#id-3.-access-user-profiles-from-admin-api).
+* [From the Admin API](access-user-profiles.md#id-3.-access-user-profiles-from-admin-api).
 * [From the OIDC UserInfo endpoint](access-user-profiles.md#id-4.-access-user-profiles-from-the-oidc-userinfo-endpoint).
-* [Embed User Profiles into JWT](access-user-profiles.md#id-5.-embed-user-profiles-into-jwt)
+* [Embedded in the JWT access token](access-user-profiles.md#id-5.-embed-user-profiles-into-the-jwt-access-token).
 
 {% hint style="info" %}
-The standard attributes in UserProfile in OIDC are a standardized schema for representing the end-users identity information and you can not add or delete them. To introduce additional attributes, use custom attributes.
+Standard attributes follow the OIDC standard for an end-user's identity information, so you can't add or delete them. To store other information, use custom attributes.
 {% endhint %}
 
 ## Profile Attribute Access Rights
@@ -92,33 +92,33 @@ Standard attributes are in **Full Access** or **Hidden** by default. See [Standa
 
 ### Prerequisites
 
-* **An Authgear account:** You need an Authgear account to follow this guide. If you don't have one, you can[ create it for free](https://accounts.portal.authgear.com/signup) on the Authgear website.
+* **An Authgear account:** You need an Authgear account to follow this guide. If you don't have one, you can [create one for free](https://accounts.portal.authgear.com/signup).
 * **A Registered App:** You need a [registered application](../../get-started/single-page-app/website.md#setup-application-in-authgear) (client) in Authgear.
 
 ### 1. Access user profiles from the Authgear UI portal
 
-It is the fastest and easiest way to view user profiles and manage them.
+The Portal is the quickest way to view and manage user profiles.
 
 <details>
 
 <summary>Expand this to see the guide</summary>
 
-To view see user profile of a specific user:
+To view a user's profile:
 
 1. Go to the [Authgear Portal](https://portal.authgear.com/).
 2. Navigate to **User Management.**
-3. Choose a user you would like to view a profile.
-4. On the **User Details** page, you will see the **Profile** tab.
+3. Select the user.
+4. Open the **Profile** tab on the **User Details** page.
 
 <img src="../../.gitbook/assets/image (13) (1).png" alt="" data-size="original">
 
-To manage access for standard attributes for all users:
+To manage access to standard attributes for all users:
 
 Go to **Portal** > **User Profile** and open the **Standard Attributes** tab.
 
 <img src="../../.gitbook/assets/user-profile-standard-attributes.png" alt="Standard Attributes tab of the User Profile page" data-size="original">
 
-To manage access and add new custom attributes for all users:
+To manage access to custom attributes, or to add one:
 
 Go to **Portal** > **User Profile**, open the **Custom Attributes** tab and click **Add New Attribute**.
 
@@ -128,7 +128,7 @@ Go to **Portal** > **User Profile**, open the **Custom Attributes** tab and clic
 
 ### 2. Access user profiles from apps using Authgear SDKs
 
-Once Authgear completes authentication and returns control to your application, it provides the user profile to the application. Most developers prefer to use the **Authgear SDKs** to get the UserInfo object using the **fetch user info** function. To start using this function read [getting started guides](../../get-started/start-building.md) relevant to the **SDK of your choice**. Here are some code snippets that call the fetch user info function for different Authgear SDKs:
+After a user signs in, your app can read their profile. Most apps use the **fetch user info** function of an Authgear SDK to get the UserInfo object. To set up an SDK, follow the [getting started guide](../../get-started/start-building.md) for your platform. These snippets call fetch user info in each SDK:
 
 {% tabs %}
 {% tab title="JavaScript" %}
@@ -224,34 +224,34 @@ catch
 {% endtabs %}
 
 {% hint style="info" %}
-See the [UserInfo page](https://docs.authgear.com/reference/apis/oauth-2.0-and-openid-connect-oidc/userinfo) for more details about the shape of user info and the available user profile attributes.
+See the [UserInfo page](../../reference/apis/oauth-2.0-and-openid-connect-oidc/userinfo.md) for the shape of the UserInfo object and the profile attributes it can contain.
 {% endhint %}
 
 ### 3. Access user profiles from Admin API
 
-Authgear provides an [Admin API](../../reference/apis/admin-api/) GraphQL endpoint that allows applications and services to access and manipulate the User Profile object. The [API Explorer](../../reference/apis/admin-api/#api-explorer) lets users interactively explore the Admin API. With the API Explorer, you can search for users' profiles or update their standard or custom attributes. See the example steps of how to achieve this below:
+The [Admin API](../../reference/apis/admin-api/) is a GraphQL endpoint that your servers and services can use to read and change user profiles. You can try it in the [API Explorer](../../reference/apis/admin-api/#api-explorer), for example to search for a user and read or update their standard and custom attributes:
 
 <details>
 
 <summary>Expand this to see the guide</summary>
 
 1. Go to the **Portal**.
-2. Navigate to the **Advanced** -> **Admin API.**
-3. Find a section called **GraphiQL Explorer.**
-4. Click on the **GraphiQL tool** link.
+2. Go to **Advanced** > **Admin API**.
+3. Find the **GraphiQL Explorer** section.
+4. Click the **GraphiQL tool** link.
 
 <img src="../../.gitbook/assets/image (8) (1).png" alt="" data-size="original">
 
-The explorer will be opened in a separate browser tab.
+The explorer opens in a new browser tab.
 
 <img src="../../.gitbook/assets/image (16).png" alt="" data-size="original">
 
-5. Search for a user by `email`and put in your query `standardAttributes` and `customAttributes`. For example:
+5. Search for a user by email and select `standardAttributes` and `customAttributes`. For example:
 
 ```json5
 query {
   users(
-    searchKeyword: "bobur@oursky.com"
+    searchKeyword: "user@example.com"
   ) {
     edges {
       node {
@@ -267,48 +267,48 @@ query {
 
 ### 4. Access user profiles from the OIDC UserInfo endpoint
 
-The OpenID Connect (OIDC) [UseInfo](user-profile.md#userinfo-endpoint) endpoint is a protected resource that provides information about a user when a service provider presents an access token that has been issued by your **Authgear Token endpoint**. The scopes in the access token specify the user attributes that are returned in the response of the user info endpoint. It is important to note that the `openid` scope must be one of the access token claims.
+The OpenID Connect (OIDC) [UserInfo](../../reference/apis/oauth-2.0-and-openid-connect-oidc/userinfo.md) endpoint returns information about a user to a client that presents an access token issued by your project's **token endpoint**. The scopes of the access token decide which attributes the response includes, and the token must include the `openid` scope.
 
 #### UserInfo Endpoint
 
-The UserInfo endpoint returns the Claims about the authenticated end-user, including the standard profile and custom attributes.
+The UserInfo endpoint returns claims about the signed-in end-user, including their standard and custom attributes.
 
-The `userInfo` object is returned from calling **fetch user info** function which contains a unique identifier of the user.
+The **fetch user info** function of the SDKs returns the same information as a `userInfo` object, which includes the user's unique identifier.
 
-The following are some attributes that are usually in the userInfo object. Other attributes like email, phoneNumber and custom attributes will be in the userInfo object if those attributes were set for the current user.
+The `userInfo` object usually includes the attributes below. Others, such as email, phone number and custom attributes, are included when the user has them.
 
-| Key         | Type      | Description                                                                                                                                                                                                       |
-| ----------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| isAnonymous | _boolean_ | Indicate if the user is anonymous, i.e. no [identity](../../concepts/user-identity-and-authenticator.md#identity) or [authenticator](../../concepts/user-identity-and-authenticator.md#authenticator) is provided |
-| isVerified  | _boolean_ | Indicate if the user completed the verification requirement                                                                                                                                                       |
-| sub         | _string_  | Unique identifier of the user in your Authgear project                                                                                                                                                            |
+| Key         | Type      | Description                                                                                                                                                                                                           |
+| ----------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| isAnonymous | _boolean_ | Whether the user is anonymous, that is, has no [identity](../../concepts/user-identity-and-authenticator.md#identity) or [authenticator](../../concepts/user-identity-and-authenticator.md#authenticator) is provided |
+| isVerified  | _boolean_ | Whether the user completed the verification requirement                                                                                                                                                               |
+| sub         | _string_  | Unique identifier of the user in your Authgear project                                                                                                                                                                |
 
-To access a user's profile using the UserInfo endpoint of OpenID Connect, you need to follow these steps:
+To read a user's profile from the UserInfo endpoint:
 
 <details>
 
 <summary>Expand this to see the guide</summary>
 
-To access a user profile endpoint, you need to have a JWT access token in the header of a request to `/oauth2/userinfo`
+Send a request to `/oauth2/userinfo` with the user's JWT access token in the header.
 
-We are going to use **cURL** commands in our API calls or you can also use [Postman](https://www.postman.com/) or similar tools.
+The examples below use **cURL**. You can also use [Postman](https://www.postman.com/) or a similar tool.
 
 **Prerequisites**
 
-* Make sure that you have a registered app type of **OIDC Client Application** in Authgear Portal.
-* You have successfully configured your application to use Authgear as an OIDC provider. See your [getting started guide](../../get-started/start-building.md) for detailed steps.
+* An application of type **OIDC Client Application** registered in the Authgear Portal.
+* Your application set up to use Authgear as its OIDC provider. See the [getting started guide](../../get-started/start-building.md) for the steps.
 
 **Step 1: Obtain an access token**
 
-Your client application needs a valid access token for a user in order to make request to the UserInfo endpoint.
+Your application needs a valid access token for the user to call the UserInfo endpoint.
 
-To get an access token, you need to make a request to the **OpenID App's Token endpoint** to exchange the **authorization code** that was retrieved after authorization for an access token.
+To get one, exchange the **authorization code** you received after authorization for an access token at the **token endpoint**.
 
-* The token endpoint URL is usually something like `https://<YOUR_AUTHGEAR_ENDPOINT>/oauth2/token`.
+* The token endpoint is `https://<YOUR_AUTHGEAR_ENDPOINT>/oauth2/token`.
 * Include parameters such as `grant_type=authorization_code`, `code=AUTHORIZATION_CODE`, `client_id=YOUR_CLIENT_ID`, `client_secret=YOUR_CLIENT_SECRET`, and `redirect_uri=YOUR_REDIRECT_URI`.
-* Make a POST request to the token endpoint to obtain the access token.
+* Send it as a POST request.
 
-The following is an example of a request to the token endpoint sent for a terminal using cURL:
+For example, with cURL:
 
 ```bash
 curl --request POST \
@@ -324,25 +324,25 @@ curl --request POST \
 
 **Step 2: Make a request to the Userinfo endpoint**
 
-Once you have obtained a **JWT access token**, you can use it to make a request to the Userinfo endpoint. The request to the Userinfo endpoint should include the access token in the `Authorization` header using the `Bearer` scheme.
+Call the UserInfo endpoint with the **JWT access token** in the `Authorization` header, using the `Bearer` scheme.
 
 ```bash
 curl -X GET \
   -H "Authorization: Bearer ACCESS_TOKEN" \
-  https://<YOUR_AUTHGEAR_ENDPOINT>/userinfo
+  https://<YOUR_AUTHGEAR_ENDPOINT>/oauth2/userinfo
 
 ```
 
-If you are using Postman, you can enable the Authorization type of OAuth2.0, provide the necessary information for getting the authorization code, obtaining an access token and use that token to request the Userinfo endpoint:
+In Postman, set the Authorization type to OAuth 2.0 and fill in the details it needs to get an authorization code and an access token. Postman then uses the token to call the UserInfo endpoint:
 
 ![](<../../.gitbook/assets/image (19).png>)
 
 </details>
 
-See a detailed explanation of the structure and fields included in the response of the UserInfo endpoint [here](../../reference/apis/oauth-2.0-and-openid-connect-oidc/userinfo.md).
+For every field in the UserInfo response, see the [UserInfo reference](../../reference/apis/oauth-2.0-and-openid-connect-oidc/userinfo.md).
 
 ### 5. Embed User Profiles into the JWT Access Token
 
-Authgear WebHooks makes it possible to embed the standard attributes and custom attributes for a user's profile into the OIDC JSON Web Token (JWT). Hence, you access both profile attributes in the JWT returned to your OIDC client without making another call to the UserInfo endpoint.
+With Authgear hooks, you can add a user's standard and custom attributes to the JSON Web Token (JWT) access token. Your client can then read them from the token without calling the UserInfo endpoint.
 
-See our post about how to [Add custom fields to a JWT Access Token](add-custom-fields-to-a-jwt-access-token.md) to learn more.
+To learn how, see [Add custom fields to a JWT Access Token](add-custom-fields-to-a-jwt-access-token.md).
