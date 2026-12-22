@@ -20,7 +20,7 @@ You will learn the following throughout the article:
 Before you get started, you will need the following:
 
 * A **free Authgear account**. [Sign up](https://accounts.portal.authgear.com/signup) if you don't have one already.
-* [.NET 7](https://dotnet.microsoft.com/en-us/download) downloaded and installed on your machine. You can also use [Visual Studio](https://visualstudio.microsoft.com/) and [VS code](https://code.visualstudio.com/) to automatically detect the .NET version.
+* [.NET 10](https://dotnet.microsoft.com/en-us/download) downloaded and installed on your machine. You can also use [Visual Studio](https://visualstudio.microsoft.com/) and [VS code](https://code.visualstudio.com/) to automatically detect the .NET version.
 
 ### Part 1: Configure Authgear
 
@@ -63,8 +63,10 @@ This guide will be used to provide a way for your users to log in to your [ASP.N
 To integrate Authgear with [ASP.NET](http://asp.net/) Core you will use both the Cookie and OpenID Connect (OIDC) authentication handlers. If you are not using a sample project and are integrating Authgear into your own existing project, then please make sure that you add `Microsoft.AspNetCore.Authentication.OpenIdConnect` packages to your application. Run the following command in your terminal or use your editor to include the NuGet package there:
 
 ```bash
-Install-Package Microsoft.AspNetCore.Authentication.OpenIdConnect
+dotnet add package Microsoft.AspNetCore.Authentication.OpenIdConnect --version "10.*"
 ```
+
+The major version of the package must match your .NET version. For example, version 11 of the package does not work on .NET 10.
 
 #### Step 2: **Install and configure OpenID Connect Middleware**
 
@@ -97,32 +99,25 @@ public class Startup
 
      public void ConfigureServices(IServiceCollection services)
      {
-         // Prevent WS-Federation claim names being written to tokens
-         JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
-
          services.AddAuthentication(options =>
          {
              options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
              options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
          })
-         .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
-         {
-             // Use the strongest setting in production, which also enables HTTP on developer workstations
-             options.Cookie.SameSite = SameSiteMode.Strict;
-         })
+         .AddCookie()
          .AddOpenIdConnect(options =>
          {
 
-             // Use the same settings for temporary cookies
-             options.NonceCookie.SameSite = SameSiteMode.Strict;
-             options.CorrelationCookie.SameSite = SameSiteMode.Strict;
-
              // Set the main OpenID Connect settings
              options.Authority = Configuration.GetValue<string>("OpenIdConnect:Issuer");
+             options.ClaimsIssuer = "Authgear";
+
+             // Prevent WS-Federation claim names being written to tokens
+             options.MapInboundClaims = false;
+
              options.ClientId = Configuration.GetValue<string>("OpenIdConnect:ClientId");
              options.ClientSecret = Configuration.GetValue<string>("OpenIdConnect:ClientSecret");
              options.ResponseType = OpenIdConnectResponseType.Code;
-             options.ResponseMode = OpenIdConnectResponseMode.Query;
              string scopeString = Configuration.GetValue<string>("OpenIDConnect:Scope");
              options.Scope.Clear();
              scopeString.Split(" ", StringSplitOptions.TrimEntries).ToList().ForEach(scope =>
@@ -163,6 +158,8 @@ public class Startup
  }
 ```
 
+The sample project also adds a cookie policy in `Startup.cs` for older browsers that do not support `SameSite=None` cookies.
+
 #### Step 3: Add Protected resource
 
 Assume that there is a protected resource like a Razor page `Protected.cshtml` that is used to represent views:
@@ -194,7 +191,7 @@ button
 </h3>
 ```
 
-And `ProtectedModel.cs` class to which `Authorize` the attribute is applied requires authorization.
+The `ProtectedModel.cs` class has the `Authorize` attribute, so the page requires authorization.
 
 ```csharp
 [Authorize]
@@ -242,7 +239,7 @@ To see protected data, users need to go through the authentication process via A
 
 <figure><img src="../../.gitbook/assets/Untitled (21).png" alt=""><figcaption></figcaption></figure>
 
-If a user has not authenticated yet, `Unauthenticated.chtml` the page is rendered, an OpenID Connect redirect flow is triggered and the user needs to authenticate through the Authgear login page. See **Run the Application** section
+If a user has not authenticated yet, the `Unauthenticated.cshtml` page is rendered, an OpenID Connect redirect flow is triggered and the user needs to authenticate through the Authgear login page. See **Step 6: Set up and run the application**.
 
 After successful authentication, you should see the protected page with the following details:
 
@@ -285,7 +282,7 @@ public async Task OnPostLogout()
 Start by cloning the project into your local machine:
 
 ```bash
-git clone 
+git clone https://github.com/authgear/authgear-example-dotnet.git
 ```
 
 Make the project directory your current working directory:
@@ -296,17 +293,17 @@ cd authgear-example-dotnet
 
 Update the following configuration variables in the `appsettings.json` file with your Authgear app settings values from **Part1** such as `Issuer`, `ClientId`, `ClientSecret`, and Authgear endpoint:
 
-```bash
+```json
 {
     "OpenIDConnect": {
         "ClientId": "{your-client-id}",
         "ClientSecret": "{your-client-secret}",
         "Issuer": "{your-authgear-app-endpoint}",
         "Scope": "openid offline_access",
-        "PostLogoutRedirectUri": "<http://localhost:5002>",
+        "PostLogoutRedirectUri": "http://localhost:5002",
         "TokenEndpoint": "{your-authgear-app-endpoint}/oauth2/token"
     },
-    "Urls": "<http://localhost:5002>",
+    "Urls": "http://localhost:5002",
     "Logging": {
         "LogLevel": {
             "Default": "Information",
