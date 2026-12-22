@@ -10,7 +10,7 @@ Here are easy steps to achieve this:
 
 **Step 1.** Make sure that you have an Authgear account. If you don't have one, you can [create it for free](https://accounts.portal.authgear.com/signup) on the Authgear website. Start by logging into your [Authgear dashboard](https://portal.authgear.com/).
 
-**Step 2.** Go to **User Profile** → **Custom Attributes** page.
+**Step 2.** Go to **User Profile** and open the **Custom Attributes** tab.
 
 **Step 3.** Add 3 new attributes there, namely _city_, _name_, and _timezone_:
 
