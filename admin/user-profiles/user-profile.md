@@ -12,23 +12,29 @@ The complete information in the user profiles is a combination of standard attri
 
 ## Standard Attributes
 
-The following attributes are built-in supported by Authgear. They are the set of [**Standard Claims** defined by the OIDC specifications](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims). Some of them are default hidden from the Admin Portal and end-users. Their visibility and mutability can be configured through the Admin Portal.
+The following attributes are built-in supported by Authgear. They are the set of [**Standard Claims** defined by the OIDC specifications](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims). Some of them are hidden by default. You can change who can see or edit each one by choosing its [access group](access-user-profiles.md#access-groups) in the Portal.
 
-| Attribute name | Default Visibility | Format                                                                                |
-| -------------- | ------------------ | ------------------------------------------------------------------------------------- |
-| Name           | Hidden             | String                                                                                |
-| Given Name     | Editable           | String                                                                                |
-| Family Name    | Editable           | String                                                                                |
-| Middle Name    | Hidden             | String                                                                                |
-| Nickname       | Hidden             | String                                                                                |
-| Profile        | Hidden             | URL String                                                                            |
-| Picture        | Editable           | URL String                                                                            |
-| Website        | Hidden             | URL String                                                                            |
-| Gender         | Editable           | `male`, `female` or Custom String                                                     |
-| Birthdate      | Editable           | Date in YYYY-MM-DD                                                                    |
-| Timezone       | Editable           | [tz database zone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) |
-| Language       | Editable           | BCP47 language tag enabled by the project                                             |
-| Address        | Hidden             | JSON Object                                                                           |
+| Attribute name | Default Access Group | Format                                                                                |
+| -------------- | -------------------- | ------------------------------------------------------------------------------------- |
+| Name           | Hidden               | String                                                                                |
+| Given Name     | Full Access          | String                                                                                |
+| Family Name    | Full Access          | String                                                                                |
+| Middle Name    | Hidden               | String                                                                                |
+| Nickname       | Hidden               | String                                                                                |
+| Profile        | Hidden               | URL String                                                                            |
+| Picture        | Full Access          | URL String                                                                            |
+| Website        | Hidden               | URL String                                                                            |
+| Gender         | Full Access          | `male`, `female` or Custom String                                                     |
+| Birthdate      | Full Access          | Date in YYYY-MM-DD                                                                    |
+| Timezone       | Full Access          | [tz database zone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) |
+| Language       | Full Access          | BCP47 language tag enabled by the project                                             |
+| Address        | Hidden               | JSON Object                                                                           |
+
+### Validate standard attributes
+
+You can set rules for the values that Name, Given Name, Family Name, Middle Name, Nickname and each part of Address accept. Go to **Portal** > **User Profile**, open the **Standard Attributes** tab and click **Manage validation**. For each attribute, you can set a minimum and maximum length, the allowed characters and a pattern, with an error message shown when a value doesn't match.
+
+The rules are checked when a value is saved. Values saved before a rule changes aren't checked again.
 
 ### Standard Attributes that are coupled with Identities
 
@@ -61,7 +67,7 @@ You can define a set of custom attributes in the user profile. They are returned
 
 ### Add new custom attributes
 
-Go to **Portal** > **User Profile** > **Custom Attributes** and click **Add New Attribute**
+Go to **Portal** > **User Profile**, open the **Custom Attributes** tab and click **Add New Attribute**. A new custom attribute starts in the **Internal** access group.
 
 The custom attribute name should consist of lowercase letters (a-z), digits (0-9) and underscore (\_) only. It must start with lowercase letters (a-z), and NOT end with an underscore (_\__). The default display name will be the attribute name split with underscore and in title case. e.g. `my_string` will render as `My String` in the [AuthUI Settings page](../../customization/ui-customization/built-in-ui/user-settings.md).
 
@@ -78,19 +84,19 @@ Authgear supports the following attribute types:
 
 ### Modify custom attributes
 
-You can change a custom attribute name and validation settings such as min and max value. The attribute type cannot be changed once it's set. To migrate the attribute into a new type, create a new attribute, migrate the values from the old to the new one, and then change the name and access right of the old attribute to make it obsolete.
+In the **Custom Attributes** tab, click **Edit attributes** to change a custom attribute's name and validation settings such as min and max value. The attribute type cannot be changed once it's set. To migrate the attribute into a new type, create a new attribute, migrate the values from the old to the new one, and then rename the old attribute and move it to the **Hidden** access group to make it obsolete.
 
 ### Delete custom attributes
 
-Deleting custom attributes is not supported. You can change the name and access rights to make an attribute obsolete.
+Deleting custom attributes is not supported. You can rename an attribute and move it to the **Hidden** access group to make it obsolete.
 
 ### Custom attribute order
 
-You can arrange the attribute order by drag-and-drop the handle in the custom attribute configuration in the Portal. This will control the order of how the attributes are shown to the end-users in the [AuthUI User Settings page](../../customization/ui-customization/built-in-ui/user-settings.md).
+You can arrange the attribute order by dragging the handle next to an attribute in the **Custom Attributes** tab. This will control the order of how the attributes are shown to the end-users in the [AuthUI User Settings page](../../customization/ui-customization/built-in-ui/user-settings.md).
 
 ## User Profile Configuration
 
-The access rights for different parties on individual attributes can be configured through the Authgear Portal. Under the hood, all the attributes are available, however, they can be configured to be `hidden` or `read-only` according to the needs of your projects to avoid confusion.
+The access rights for different parties on individual attributes can be configured through the Authgear Portal, by choosing an [access group](access-user-profiles.md#access-groups) for each attribute. Under the hood, all the attributes are available, however, they can be configured to be `hidden` or `read-only` according to the needs of your projects to avoid confusion.
 
 These are the parties that have access to the user profile:
 
@@ -100,15 +106,15 @@ Through [the Admin API](../../reference/apis/admin-api/), developers **ALWAYS** 
 
 ### The Portal
 
-The admin user can view or edit the standard attributes via the Authgear Portal.
+The admin user can view or edit the attributes via the Authgear Portal. This is the **Portal** role in the access settings.
 
-### The Session Bearer
+### The App
 
-The session bearer is someone who has a valid session cookie or a valid access token. The standard attributes of the end-user whom the session represents can be viewed by accessing [the UserInfo endpoint](user-profile.md#userinfo-endpoint) and [the resolver endpoint](../../get-started/backend-api/nginx.md). The session bearer can be the end-user, the client mobile app, or the client website.
+This is the **App** role in the access settings. It covers the session bearer: someone who has a valid session cookie or a valid access token. The standard attributes of the end-user whom the session represents can be viewed by accessing [the UserInfo endpoint](user-profile.md#userinfo-endpoint) and [the resolver endpoint](../../get-started/backend-api/nginx.md). The session bearer can be the end-user, the client mobile app, or the client website.
 
-### The End-user
+### The User Setting
 
-The end-user can view or edit the standard attributes through the Profile section in the [User Setting page](../../customization/ui-customization/built-in-ui/user-settings.md) provided by the AuthUI.
+This is the **User Setting** role in the access settings. The end-user can view or edit the attributes through the Profile section in the [User Setting page](../../customization/ui-customization/built-in-ui/user-settings.md) provided by the AuthUI.
 
 ## Profiles from Third-party Identity Providers
 
