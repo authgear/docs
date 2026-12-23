@@ -1,8 +1,8 @@
 ---
 description: >-
-  Let OAuth clients, such as the MCP clients used by AI agents, register themselves with
-  your project at runtime using Dynamic Client Registration (RFC 7591), instead
-  of an admin creating every application by hand.
+  Let OAuth clients, such as the MCP clients used by AI agents, register
+  themselves with your project at runtime using Dynamic Client Registration
+  (RFC 7591).
 ---
 
 # Dynamic Client Registration (DCR)

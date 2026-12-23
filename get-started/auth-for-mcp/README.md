@@ -2,7 +2,7 @@
 description: >-
   Use Authgear as the OAuth authorization server for your MCP (Model Context
   Protocol) server, so AI agents can sign your users in and call your MCP tools
-  with properly scoped, audience-bound access tokens.
+  with scoped access tokens.
 ---
 
 # Auth for MCP
