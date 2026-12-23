@@ -54,6 +54,12 @@ To follow the example in this post, go to the **URIs** section of the **Settings
 http://localhost:8080/login/oauth2/code/authgear
 ```
 
+Under **Post Logout Redirect URIs**, add the page Authgear should send users back to after they log out:
+
+```
+http://localhost:8080/
+```
+
 <figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
 #### Step 3: Choose a Login method
@@ -101,9 +107,6 @@ spring.security.oauth2.client.registration.authgear.scope=openid,offline_access
 spring.security.oauth2.client.registration.authgear.redirect-uri={baseUrl}/login/oauth2/code/{registrationId}
 # Spring reads the other endpoints from the issuer's discovery document.
 spring.security.oauth2.client.provider.authgear.issuer-uri=${AUTHGEAR_ENDPOINT}
-
-# To logout from the app
-authgear.oauth2.end-session-endpoint=${AUTHGEAR_ENDPOINT}/oauth2/end_session
 ```
 
 Spring reads the other endpoints, such as the token and JWKS endpoints, from the OpenID Connect discovery document of the issuer. `AUTHGEAR_ENDPOINT` must match the issuer of your Authgear project exactly, so do not add a trailing slash. Spring fills in `{baseUrl}` and `{registrationId}`, so the redirect URI is `http://localhost:8080/login/oauth2/code/authgear` when you run the app locally. It must match the URI you registered in Step 2 exactly; a trailing slash makes it a different URI.
@@ -113,15 +116,28 @@ Spring reads the other endpoints, such as the token and JWKS endpoints, from the
 To enable user login with Authgear, create a configuration class with the `@EnableMethodSecurity` annotation and a **SecurityFilterChain** bean:
 
 ```java
+package com.authgear.example.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.web.SecurityFilterChain;
+
+import static org.springframework.security.config.Customizer.withDefaults;
+
 @Configuration
 @EnableMethodSecurity(securedEnabled = true)
 public class SecurityConfig {
 
-    @Value("${authgear.oauth2.end-session-endpoint}")
-    private String endSessionEndpoint;
-
     @Bean
-    public SecurityFilterChain configure(HttpSecurity http) throws Exception {
+    public SecurityFilterChain configure(HttpSecurity http, ClientRegistrationRepository clientRegistrations) throws Exception {
+        // Redirects to Authgear's end_session_endpoint with id_token_hint, then back to the home page.
+        var logoutSuccessHandler = new OidcClientInitiatedLogoutSuccessHandler(clientRegistrations);
+        logoutSuccessHandler.setPostLogoutRedirectUri("{baseUrl}/");
+
         http.authorizeHttpRequests((requests) -> requests
                 // allow anonymous access to the root page
                 .requestMatchers("/").permitAll()
@@ -129,26 +145,14 @@ public class SecurityConfig {
                 .anyRequest().authenticated())
             // enable OAuth2/OIDC
             .oauth2Login(withDefaults())
-            // configure logout handler
-            .logout(logout -> logout
-                .logoutSuccessUrl("/")
-                .addLogoutHandler(oidcLogoutHandler()));
+            // end the Authgear session on logout too
+            .logout(logout -> logout.logoutSuccessHandler(logoutSuccessHandler));
         return http.build();
-    }
-
-    LogoutHandler oidcLogoutHandler() {
-        return (request, response, authentication) -> {
-            try {
-                response.sendRedirect(endSessionEndpoint);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        };
     }
 }
 ```
 
-By default, Spring Security logs the user out on a `POST` request to `/logout`.
+By default, Spring Security logs the user out on a `POST` request to `/logout`. It then ends the Spring session, and `OidcClientInitiatedLogoutSuccessHandler` redirects to Authgear's end session endpoint, which it reads from the discovery document. It sends `id_token_hint`, so Authgear knows which session to end and logs the user out without asking, and `post_logout_redirect_uri` (`http://localhost:8080/` when you run locally), which must be one of the **Post Logout Redirect URIs** you added in Step 2.
 
 #### Step 4: Add the front page
 
