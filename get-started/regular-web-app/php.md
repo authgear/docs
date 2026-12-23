@@ -133,7 +133,7 @@ $provider = new \League\OAuth2\Client\Provider\GenericProvider([
     'redirectUri'             => $redirectUri, // The authorized Redirect URI you specified in your authgear app.
     'urlAuthorize'            => $appUrl.'/oauth2/authorize',
     'urlAccessToken'          => $appUrl.'/oauth2/token',
-    'urlResourceOwnerDetails' => $appUrl.'/oauth2/userInfo',
+    'urlResourceOwnerDetails' => $appUrl.'/oauth2/userinfo',
     'scopes' => 'openid offline_access'
 ]);
 ?>
