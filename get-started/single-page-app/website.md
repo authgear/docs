@@ -330,23 +330,22 @@ The **Log out** button calls a `logout()` function. Add it to app.js just below 
 
 ```javascript
 const logout = async () => {
-    await authgearClient
-        .logout({
-            // make sure it is in the "Post Logout Redirect URIs" in the application portal
+    try {
+        // force: clear the local session even if revoking the token fails.
+        await authgearClient.logout({
+            force: true,
             redirectURI: window.location.origin,
-        })
-        .then(
-            () => {
-                console.log("Logged out successfully");
-            },
-            (err) => {
-                console.log("Failed to logout");
-            }
-        );
-
-    updateUI();
+        });
+    } catch (err) {
+        console.error("Failed to logout", err);
+    } finally {
+        // Logout does not navigate. Reload at "/" so the page starts logged out.
+        window.location.replace("/");
+    }
 };
 ```
+
+With `sessionType: "refresh_token"`, `logout()` does not navigate away, and if revoking the token fails it throws before clearing the session. `force: true` clears the session anyway, and reloading at `/` in `finally` always shows the logged-out page.
 
 The complete content of app.js at the end of this step should look like this:
 
@@ -387,21 +386,18 @@ const login = async () => {
 };
 
 const logout = async () => {
-    await authgearClient
-        .logout({
-            // make sure it is in the "Post Logout Redirect URIs" in the application portal
+    try {
+        // force: clear the local session even if revoking the token fails.
+        await authgearClient.logout({
+            force: true,
             redirectURI: window.location.origin,
-        })
-        .then(
-            () => {
-                console.log("Logged out successfully");
-            },
-            (err) => {
-                console.log("Failed to logout");
-            }
-        );
-
-    updateUI();
+        });
+    } catch (err) {
+        console.error("Failed to logout", err);
+    } finally {
+        // Logout does not navigate. Reload at "/" so the page starts logged out.
+        window.location.replace("/");
+    }
 };
 
 window.onload = async () => {
@@ -510,25 +506,22 @@ See more user info [examples](../../reference/apis/oauth-2.0-and-openid-connect-
 
 #### Log the user out
 
-Use the `logout` function to log out the user. The user will be redirected to your Authgear endpoint to log out their session. You should provide the `redirectURI` for the user to return to your app.
+Use the `logout` function to log out the user. With `sessionType: "refresh_token"`, it revokes the refresh token and clears the session, but does not navigate. Reload the page yourself afterwards:
 
 ```javascript
-
-authgearClient
-  .logout({
-    // user will navigate to the redirectURI after logged out
-    // make sure it is in the "Post Logout Redirect URIs" in the application portal
-    redirectURI: "https://yourdomain.com",
-  })
-  .then(
-    () => {
-      // logged out successfully
-    },
-    (err) => {
-      // failed to logout
-    }
-  );
+try {
+  // force: clear the local session even if revoking the token fails.
+  await authgearClient.logout({
+    force: true,
+    // Required, but used only with sessionType: "cookie".
+    redirectURI: window.location.origin,
+  });
+} finally {
+  window.location.replace("/");
+}
 ```
+
+With `sessionType: "cookie"`, `logout()` navigates to your Authgear endpoint to end the session and then to `redirectURI`. Add that URI to **Post Logout Redirect URIs** in the Portal.
 
 #### Calling an API
 

@@ -194,20 +194,18 @@ const login = async () => {
 };
 
 const logout = async () => {
-    await authgearClient
-    .logout({
-      redirectURI: window.location.origin,
-    })
-    .then(
-      () => {
-        console.log("Logged out successfully");
-      },
-      (err) => {
-        console.log("Failed to logout");
-      }
-    );
-
-    updateUI();
+    try {
+        // force: clear the local session even if revoking the token fails.
+        await authgearClient.logout({
+            force: true,
+            redirectURI: window.location.origin,
+        });
+    } catch (err) {
+        console.error("Failed to logout", err);
+    } finally {
+        // Logout does not navigate. Reload at "/" so the page starts logged out.
+        window.location.replace("/");
+    }
 };
 
 window.onload = async () => {
