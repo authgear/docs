@@ -1,8 +1,8 @@
 ---
 description: >-
   Let OAuth clients, such as the MCP clients used by AI agents, identify
-  themselves with a metadata document they host at a URL, instead of registering
-  with your project or an admin creating every application by hand.
+  themselves with a metadata document they host at a URL, with no registration
+  step.
 ---
 
 # Client ID Metadata Document (CIMD)
