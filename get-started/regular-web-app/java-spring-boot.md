@@ -91,21 +91,22 @@ To create a new Spring Boot 4 application you use the [Spring Initializr](https:
 
 #### Step 2: Configure OIDC authentication with Authgear
 
-Spring Security makes it easy to configure your application for authentication with OIDC providers such as Authgear. We need to add the client credentials to the **application.properties** file with your Authgear provider configuration. You can use the sample below and replace properties with the values from your Authgear app:
+Spring Security makes it easy to configure your application for authentication with OIDC providers such as Authgear. Add your Authgear provider configuration to the **application.properties** file. The values from your Authgear app come from environment variables, so the client secret stays out of the file:
 
 ```properties
-spring.security.oauth2.client.registration.authgear.client-id={your-client-id}
-spring.security.oauth2.client.registration.authgear.client-secret={your-client-secret}
+spring.security.oauth2.client.registration.authgear.client-id=${AUTHGEAR_CLIENT_ID}
+spring.security.oauth2.client.registration.authgear.client-secret=${AUTHGEAR_CLIENT_SECRET}
 spring.security.oauth2.client.registration.authgear.authorization-grant-type=authorization_code
 spring.security.oauth2.client.registration.authgear.scope=openid,offline_access
-spring.security.oauth2.client.registration.authgear.redirect-uri=http://localhost:8080/login/oauth2/code/authgear
-spring.security.oauth2.client.provider.authgear.issuer-uri=https://{DOMAIN}
+spring.security.oauth2.client.registration.authgear.redirect-uri={baseUrl}/login/oauth2/code/{registrationId}
+# Spring reads the other endpoints from the issuer's discovery document.
+spring.security.oauth2.client.provider.authgear.issuer-uri=${AUTHGEAR_ENDPOINT}
 
 # To logout from the app
-authgear.oauth2.end-session-endpoint=https://{DOMAIN}/oauth2/end_session
+authgear.oauth2.end-session-endpoint=${AUTHGEAR_ENDPOINT}/oauth2/end_session
 ```
 
-Spring reads the other endpoints, such as the token and JWKS endpoints, from the OpenID Connect discovery document of the issuer. Do not add a trailing slash to the `issuer-uri`. It must match the issuer of your Authgear project exactly.
+Spring reads the other endpoints, such as the token and JWKS endpoints, from the OpenID Connect discovery document of the issuer. `AUTHGEAR_ENDPOINT` must match the issuer of your Authgear project exactly, so do not add a trailing slash. Spring fills in `{baseUrl}` and `{registrationId}`, so the redirect URI is `http://localhost:8080/login/oauth2/code/authgear` when you run the app locally. It must match the URI you registered in Step 2 exactly; a trailing slash makes it a different URI.
 
 #### Step 3: Add login to your application
 
@@ -171,7 +172,16 @@ public class HomeController {
 
 #### Step 6: Run the Application
 
-To run the application, you can run `./mvnw spring-boot:run`. Or run from your editor the main ExampleApplication.java file. The sample application will be available at http://localhost:8080/.
+Set the values from your Authgear app as environment variables, then run the application with the Maven wrapper:
+
+```sh
+export AUTHGEAR_ENDPOINT=https://myapp.authgear.cloud  # no trailing slash
+export AUTHGEAR_CLIENT_ID=<client id>
+export AUTHGEAR_CLIENT_SECRET=<client secret>
+./mvnw spring-boot:run
+```
+
+You can also run the main ExampleApplication.java file from your editor, with the same environment variables. The sample application will be available at http://localhost:8080/.
 
 <figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae61c4c93bc48ef731785f_Untitled%20(13).png" alt=""><figcaption></figcaption></figure>
 
