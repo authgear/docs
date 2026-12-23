@@ -45,100 +45,132 @@ Here is [an example of how it looks](https://accounts.portal.authgear.com/.well-
 
 ## Decode user from an access token
 
-Follow this step-by-step example to verify and decode the JWT token.
+Your backend must check all of the following, and respond with HTTP 401 if any check fails:
+
+* The `Authorization` header is `Bearer <access_token>`.
+* The signature is valid. Authgear signs access tokens with RS256. Pick the key by the token's `kid` from your JWKS, and cache the keys instead of fetching them on every request.
+* `iss` is your Authgear endpoint, for example `https://myapp.authgear.cloud`.
+* `aud` contains your Authgear endpoint. The client ID of your application is in the `client_id` claim, not in `aud`.
+* `exp`: the token has not expired.
+
+{% hint style="info" %}
+If your frontend requests an access token for an [API resource](../m2m-applications.md) (for example with the `resource` option of the SDK), `aud` is the resource URI, such as `https://api.example.com`, instead of your Authgear endpoint. Validate `aud` against that URI. In the samples below, set `AUTHGEAR_AUDIENCE` to it.
+{% endhint %}
+
+The samples below read two environment variables:
+
+* `AUTHGEAR_ENDPOINT`: your Authgear endpoint without a trailing slash, for example `https://myapp.authgear.cloud`.
+* `AUTHGEAR_AUDIENCE` (optional): the expected `aud`. Defaults to `AUTHGEAR_ENDPOINT`.
+
+The user's roles are in the `https://authgear.com/claims/user/roles` claim, as an array of role keys.
 
 {% tabs %}
 {% tab title="Python" %}
 **Step 1: Install packages**
 
 ```bash
-pip install cryptography
-pip install PyJWT
+pip install "PyJWT[crypto]>=2.10" flask
 ```
 
-**Step 2: Find the JSON Web Key Sets (JWKS) endpoint**
+**Step 2: Verify the access token**
 
-Define a function to find the JWKS endpoint from the OpenID Connect configuration. Use your Authgear endpoint as the `base_address`
+Create `authgear_auth.py`. `PyJWKClient` is created once, from the `jwks_uri` in the OpenID Connect configuration, and caches the keys. `require_auth` guards a Flask view and responds with HTTP 401 if the token is invalid.
 
 ```python
+import functools
 import json
-from contextlib import closing
-from urllib.request import urlopen
+import os
+import urllib.request
 
-base_address = "https://<your_app_endpoint>"
-
-def fetch_jwks_uri(base_address):
-    doc_url = base_address + "/.well-known/openid-configuration"
-    with closing(urlopen(doc_url)) as f:
-        doc = json.load(f)
-    jwks_uri = doc["jwks_uri"]
-    if not jwks_uri:
-        raise Exception('Failed to fetch jwks uri.')
-    return jwks_uri
-```
-
-**Step 3: Get the JWT token from the Authorization header**
-
-Define a function to extract the access token from the Authorization header in the incoming request. It should look like `Authorization: Bearer <access_token>`.
-
-```python
-def parse_header(authz_header):
-    parts = authz_header.split(" ")
-    if len(parts) != 2:
-        return
-
-    scheme = parts[0]
-    if scheme.lower() != "bearer":
-        return
-
-    return parts[1]
-```
-
-**Step 4: Verify and decode the JWT token**
-
-Here we show an example of using the Flask web framework to guard a path. You may need to adjust some of the codes to suit your technologies.
-
-```python
-from flask import request
 import jwt
-from jwt import PyJWKClient
+from flask import abort, g, request
 
-@app.route("/hello")
-def hello():
-    authz_header = request.headers.get("Authorization")
-    if not authz_header:
-        return {
-            "message": "authz header not found"
-        }
+AUTHGEAR_ENDPOINT = os.environ["AUTHGEAR_ENDPOINT"].rstrip("/")  # e.g. https://myapp.authgear.cloud
+# The endpoint, or your API resource URI if the frontend requests a `resource`.
+AUTHGEAR_AUDIENCE = os.environ.get("AUTHGEAR_AUDIENCE", AUTHGEAR_ENDPOINT)
+ROLES_CLAIM = "https://authgear.com/claims/user/roles"
 
-    # get jwt token from Authorization header
-    token = parse_header(authz_header)
-    if token:
+
+@functools.cache
+def _jwks_client() -> jwt.PyJWKClient:
+    with urllib.request.urlopen(AUTHGEAR_ENDPOINT + "/.well-known/openid-configuration") as r:
+        jwks_uri = json.load(r)["jwks_uri"]
+    # Caches the key set for 5 minutes; an unknown kid forces a refetch (at most every 30 s).
+    return jwt.PyJWKClient(jwks_uri)
+
+
+def verify_access_token(authorization: str | None) -> dict:
+    """Return the claims of a valid Authgear access token; raise jwt.PyJWTError otherwise."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise jwt.InvalidTokenError("missing bearer token")
+    token = authorization.removeprefix("Bearer ")
+    if not token or " " in token:
+        raise jwt.InvalidTokenError("malformed bearer token")
+    key = _jwks_client().get_signing_key_from_jwt(token)
+    return jwt.decode(
+        token,
+        key.key,
+        algorithms=["RS256"],
+        issuer=AUTHGEAR_ENDPOINT,
+        audience=AUTHGEAR_AUDIENCE,
+        options={"require": ["exp", "iat", "iss", "aud", "sub"]},
+    )
+
+
+def require_auth(view):
+    @functools.wraps(view)
+    def wrapper(*args, **kwargs):
         try:
-            # fetch jwks_uri from the Authgear Discovery Endpoint
-            jwks_uri = fetch_jwks_uri(base_address)
-            # Reuse PyJWKClient for better performance
-            jwks_client = PyJWKClient(jwks_uri)
-            signing_key = jwks_client.get_signing_key_from_jwt(token)
-            user_data = jwt.decode(
-                token,
-                signing_key.key,
-                algorithms=["RS256"],
-                audience=base_address,
-                options={"verify_exp": True},
-            )
-            return {
-                "message": "Hello!",
-                "user_data": user_data
-            }
-        except:
-            return {
-                "message": "JWT decode failed"
-            }
-    else:
-        return {
-            "message": "no token"
-        }
+            g.claims = verify_access_token(request.headers.get("Authorization"))
+        except jwt.PyJWTError:
+            abort(401)
+        return view(*args, **kwargs)
+
+    return wrapper
+```
+
+**Step 3: Protect a route**
+
+Here we show an example of using the Flask web framework to guard a path.
+
+```python
+from flask import Flask, g
+
+from authgear_auth import ROLES_CLAIM, require_auth
+
+app = Flask(__name__)
+
+
+@app.get("/api/me")
+@require_auth
+def me():
+    return {"sub": g.claims["sub"], "roles": g.claims.get(ROLES_CLAIM, [])}
+```
+
+With FastAPI, reuse `verify_access_token` in a dependency instead:
+
+```python
+from typing import Annotated
+
+import jwt
+from fastapi import Depends, FastAPI, Header, HTTPException
+
+from authgear_auth import ROLES_CLAIM, verify_access_token
+
+
+def current_claims(authorization: Annotated[str | None, Header()] = None) -> dict:
+    try:
+        return verify_access_token(authorization)
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, headers={"WWW-Authenticate": "Bearer"})
+
+
+app = FastAPI()
+
+
+@app.get("/api/me")
+def me(claims: Annotated[dict, Depends(current_claims)]):
+    return {"sub": claims["sub"], "roles": claims.get(ROLES_CLAIM, [])}
 ```
 {% endtab %}
 
@@ -146,581 +178,563 @@ def hello():
 **Step 1: Install dependencies**
 
 ```bash
-npm install --save axios jwks-rsa jsonwebtoken
+npm install jsonwebtoken@9 jwks-rsa@4 express@5
 ```
 
-**Step 2: Find the JWKS Endpoint**
+**Step 2: Verify the access token**
 
-Use the following method to get the JWKS URI (you'll need to URI to extract the public signing key from a JWT).
+Create `authgear-auth.js` (ES module). The JWKS client is created once, from the `jwks_uri` in the OpenID Connect configuration, and caches the keys. `requireAuth` is an Express middleware that responds with HTTP 401 if the token is invalid.
 
 ```javascript
-const appUrl = ""; //place your authgear app endpoint here
-const getJwksUri = async (appUrl) => {
-    const config_endpoint = appUrl + "/.well-known/openid-configuration";
-    const data = await axios.get(config_endpoint);
-    return data.data.jwks_uri;
+import jwt from "jsonwebtoken";
+import jwksRsa from "jwks-rsa";
+
+const AUTHGEAR_ENDPOINT = process.env.AUTHGEAR_ENDPOINT.replace(/\/$/, ""); // e.g. https://myapp.authgear.cloud
+// The endpoint, or your API resource URI if the frontend requests a `resource`.
+const AUTHGEAR_AUDIENCE = process.env.AUTHGEAR_AUDIENCE ?? AUTHGEAR_ENDPOINT;
+export const ROLES_CLAIM = "https://authgear.com/claims/user/roles";
+
+let jwksClientPromise;
+function getJwksClient() {
+  jwksClientPromise ??= fetch(`${AUTHGEAR_ENDPOINT}/.well-known/openid-configuration`)
+    .then((res) => {
+      if (!res.ok) throw new Error(`OIDC discovery failed: ${res.status}`);
+      return res.json();
+    })
+    .then(({ jwks_uri }) =>
+      // Caches keys by kid; an unknown kid triggers a (rate-limited) refetch.
+      jwksRsa({ jwksUri: jwks_uri, cache: true, rateLimit: true, jwksRequestsPerMinute: 10 }),
+    )
+    .catch((err) => {
+      jwksClientPromise = undefined; // retry discovery on the next request
+      throw err;
+    });
+  return jwksClientPromise;
+}
+
+export async function verifyAccessToken(authorization) {
+  if (!authorization?.startsWith("Bearer ")) throw new Error("missing bearer token");
+  const token = authorization.slice("Bearer ".length);
+  if (!token || token.includes(" ")) throw new Error("malformed bearer token");
+
+  const client = await getJwksClient();
+  const getKey = (header, callback) => {
+    client.getSigningKey(header.kid).then(
+      (key) => callback(null, key.getPublicKey()),
+      (err) => callback(err),
+    );
+  };
+  return new Promise((resolve, reject) => {
+    jwt.verify(
+      token,
+      getKey,
+      { algorithms: ["RS256"], issuer: AUTHGEAR_ENDPOINT, audience: AUTHGEAR_AUDIENCE },
+      (err, claims) => (err ? reject(err) : resolve(claims)),
+    );
+  });
+}
+
+// Express middleware: sets req.auth to the token claims, or responds 401.
+export async function requireAuth(req, res, next) {
+  try {
+    req.auth = await verifyAccessToken(req.get("Authorization"));
+  } catch {
+    res.set("WWW-Authenticate", "Bearer").sendStatus(401);
+    return;
+  }
+  next();
 }
 ```
 
-**Step 3: Extract JWT from Request Header**
-
-Use the following code to extract only the token part from a `Bearer [token]` authorization header in your Express app:
+**Step 3: Protect a route**
 
 ```javascript
-const express = require("express");
-const axios = require("axios");
-const node_jwt = require('jsonwebtoken');
-const jwksClient = require('jwks-rsa');
+import express from "express";
+import { requireAuth, ROLES_CLAIM } from "./authgear-auth.js";
 
 const app = express();
-const port = 3002;
-app.get('/', async (req, res) => {
 
-    const requestHeader = req.headers;
-    if (requestHeader.authorization == undefined) {
-        res.send("Invalid header");
-        return;
-    }
-    const authorizationHeader = requestHeader.authorization.split(" ");
-    const access_token = authorizationHeader[1];
-
-}
-```
-
-**Step 4: Decode Access Token**
-
-Next, decode the access token so that you can extract the JWT `kid` from the result. You'll need this \`kid to get the public signing key. Use the following code to decode the JWT:
-
-```javascript
-const decoded_access_token = node_jwt.decode(access_token, {complete: true});
-```
-
-**Step 5: Get JWT Signing Keys and Verify the JWT**
-
-Use the following code to extract the JWT public keys then verify the JWT using the keys:
-
-```javascript
-const jwks_uri = await getJwksUri(appUrl);
-    const client = jwksClient({
-        strictSsl: true,
-        jwksUri: jwks_uri
-    });
-    const signing_key = await client.getSigningKey(decoded_access_token.header.kid);
-
-    try {
-        const verify = node_jwt.verify(access_token, signing_key.publicKey, { algorithms: ['RS256'] });
-        res.send(JSON.stringify(verify))
-    }
-    catch(error) {
-        res.send(error);  
-    }
-    
-```
-
-Here's what your Express app should look like after putting the code in all the steps together:
-
-```javascript
-const express = require("express");
-const axios = require("axios");
-const node_jwt = require('jsonwebtoken');
-const jwksClient = require('jwks-rsa');
-
-const app = express();
-const port = 3002;
-
-const appUrl = "https://demo-1-ea.authgear.cloud";
-const getJwksUri = async (appUrl) => {
-    const config_endpoint = appUrl + "/.well-known/openid-configuration";
-    const data = await axios.get(config_endpoint);
-    return data.data.jwks_uri;
-}
-
-app.get('/', async (req, res) => {
-
-    const requestHeader = req.headers;
-    if (requestHeader.authorization == undefined) {
-        res.send("Invalid header");
-        return;
-    }
-    const authorizationHeader = requestHeader.authorization.split(" ");
-    const access_token = authorizationHeader[1];
-    const decoded_access_token = node_jwt.decode(access_token, {complete: true});
-    const jwks_uri = await getJwksUri(appUrl);
-    const client = jwksClient({
-        strictSsl: true,
-        jwksUri: jwks_uri
-    });
-    const signing_key = await client.getSigningKey(decoded_access_token.header.kid);
-
-    try {
-        const verify = node_jwt.verify(access_token, signing_key.publicKey, { algorithms: ['RS256'] });
-        res.send(JSON.stringify(verify))
-    }
-    catch(error) {
-        res.send(error);  
-    }
+app.get("/api/me", requireAuth, (req, res) => {
+  res.json({ sub: req.auth.sub, roles: req.auth[ROLES_CLAIM] ?? [] });
 });
 
-app.listen(port, () => {
-    console.log(`server started on port ${port}`);
-});
+app.listen(process.env.PORT ?? 3001);
 ```
 {% endtab %}
 
 {% tab title="Go" %}
-Use your Authgear endpoint as `base_address`
+**Step 1: Install packages**
+
+```bash
+go get github.com/lestrrat-go/jwx/v3 github.com/lestrrat-go/httprc/v3
+```
+
+**Step 2: Verify the access token**
+
+Create `authgear.go`. `jwk.Cache` keeps the keys and refreshes them in the background. It does not refetch when a token has an unknown `kid`, so `Verify` refreshes it once (at most every 30 seconds) when that happens, for example after a key rotation.
 
 ```go
+package main
+
 import (
-    "context"
-    "encoding/json"
-    "fmt"
-    "net/http"
-    "time"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"strings"
+	"sync"
+	"time"
 
-    "github.com/lestrrat-go/jwx/v3/jwk"
-    "github.com/lestrrat-go/jwx/v3/jwt"
+	"github.com/lestrrat-go/httprc/v3"
+	"github.com/lestrrat-go/jwx/v3/jwk"
+	"github.com/lestrrat-go/jwx/v3/jws"
+	"github.com/lestrrat-go/jwx/v3/jwt"
 )
 
-var (
-    baseAddress = "https://<your_app_endpoint>"
+const RolesClaim = "https://authgear.com/claims/user/roles"
+
+type claimsKey struct{}
+
+type Verifier struct {
+	issuer   string
+	audience string
+	cache    *jwk.Cache
+	jwksURI  string
+	keys     jwk.Set
+
+	mu          sync.Mutex
+	lastRefresh time.Time
+}
+
+// NewVerifier discovers the JWKS URI and starts a background-refreshing key cache.
+// audience is the endpoint, or your API resource URI if the frontend requests a `resource`.
+func NewVerifier(ctx context.Context, endpoint, audience string) (*Verifier, error) {
+	endpoint = strings.TrimSuffix(endpoint, "/")
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"/.well-known/openid-configuration", nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("OIDC discovery: unexpected status %d", resp.StatusCode)
+	}
+	var doc struct {
+		JWKSURI string `json:"jwks_uri"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&doc); err != nil {
+		return nil, err
+	}
+
+	cache, err := jwk.NewCache(ctx, httprc.NewClient())
+	if err != nil {
+		return nil, err
+	}
+	if err := cache.Register(ctx, doc.JWKSURI); err != nil {
+		return nil, err
+	}
+	keys, err := cache.CachedSet(doc.JWKSURI)
+	if err != nil {
+		return nil, err
+	}
+	return &Verifier{issuer: endpoint, audience: audience, cache: cache, jwksURI: doc.JWKSURI, keys: keys}, nil
+}
+
+func (v *Verifier) Verify(authorization string) (jwt.Token, error) {
+	token, ok := strings.CutPrefix(authorization, "Bearer ")
+	if !ok || token == "" || strings.Contains(token, " ") {
+		return nil, errors.New("missing or malformed bearer token")
+	}
+	parsed, err := v.parse(token)
+	if err != nil && v.refreshIfUnknownKID(token) {
+		parsed, err = v.parse(token)
+	}
+	return parsed, err
+}
+
+func (v *Verifier) parse(token string) (jwt.Token, error) {
+	// WithKeySet matches the token's kid and uses the key's alg (RS256).
+	return jwt.ParseString(token,
+		jwt.WithKeySet(v.keys),
+		jwt.WithIssuer(v.issuer),
+		jwt.WithAudience(v.audience),
+		jwt.WithValidate(true),
+	)
+}
+
+// refreshIfUnknownKID refetches the JWKS (at most every 30 s) when the token's kid
+// is not cached, so a rotated key works without waiting for the periodic refresh.
+func (v *Verifier) refreshIfUnknownKID(token string) bool {
+	msg, err := jws.ParseString(token)
+	if err != nil || len(msg.Signatures()) != 1 {
+		return false
+	}
+	kid, ok := msg.Signatures()[0].ProtectedHeaders().KeyID()
+	if !ok {
+		return false
+	}
+	if _, found := v.keys.LookupKeyID(kid); found {
+		return false
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if time.Since(v.lastRefresh) < 30*time.Second {
+		return false
+	}
+	v.lastRefresh = time.Now()
+	_, err = v.cache.Refresh(context.Background(), v.jwksURI)
+	return err == nil
+}
+
+// Middleware responds 401 unless the request carries a valid access token.
+func (v *Verifier) Middleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		token, err := v.Verify(r.Header.Get("Authorization"))
+		if err != nil {
+			w.Header().Set("WWW-Authenticate", "Bearer")
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), claimsKey{}, token)))
+	})
+}
+
+func TokenFromContext(ctx context.Context) (jwt.Token, bool) {
+	token, ok := ctx.Value(claimsKey{}).(jwt.Token)
+	return token, ok
+}
+
+// Roles returns the user's effective role keys; empty when the user has none.
+func Roles(token jwt.Token) []string {
+	var raw []any // JSON arrays decode to []any; Get into []string fails
+	_ = token.Get(RolesClaim, &raw)
+	roles := make([]string, 0, len(raw))
+	for _, r := range raw {
+		if s, ok := r.(string); ok {
+			roles = append(roles, s)
+		}
+	}
+	return roles
+}
+```
+
+**Step 3: Protect a route**
+
+Create `main.go`:
+
+```go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"log"
+	"net/http"
+	"os"
 )
 
-type OIDCDiscoveryDocument struct {
-    JWKSURI string `json:"jwks_uri"`
-}
+func main() {
+	endpoint := os.Getenv("AUTHGEAR_ENDPOINT")
+	audience := os.Getenv("AUTHGEAR_AUDIENCE")
+	if audience == "" {
+		audience = endpoint
+	}
+	verifier, err := NewVerifier(context.Background(), endpoint, audience)
+	if err != nil {
+		log.Fatal(err)
+	}
 
-func FetchOIDCDiscoveryDocument(endpoint string) (*OIDCDiscoveryDocument, error) {
-    resp, err := http.DefaultClient.Get(endpoint)
-    if err != nil {
-        return nil, err
-    }
-    defer resp.Body.Close()
-
-    if resp.StatusCode != http.StatusOK {
-        return nil, fmt.Errorf(
-            "failed to fetch discovery document: unexpected status code: %d",
-            resp.StatusCode,
-        )
-    }
-
-    var document OIDCDiscoveryDocument
-    err = json.NewDecoder(resp.Body).Decode(&document)
-    if err != nil {
-        return nil, err
-    }
-    return &document, nil
-}
-
-func FetchJWK(baseAddress string) (jwk.Set, error) {
-    doc, err := FetchOIDCDiscoveryDocument(
-        baseAddress + "/.well-known/openid-configuration",
-    )
-    if err != nil {
-        return nil, err
-    }
-
-    set, err := jwk.Fetch(context.Background(), doc.JWKSURI)
-    return set, err
-}
-
-// DecodeUser parse request Authorization header and obtain user id and claims
-func DecodeUser(r *http.Request) (string, bool, bool, error) {
-    // fetch jwks_uri from Authgear
-    // you can cache the value of jwks using jwk.Cache to have better performance
-    set, err := FetchJWK(baseAddress)
-    if err != nil {
-        return "", false, false, fmt.Errorf("failed to fetch JWK: %s", err)
-    }
-
-    // parse jwt token
-    token, err := jwt.ParseRequest(
-        r, 
-        // This may not work out of the box depending on the jwk.Set.
-        // Please read about requirements for "kid" and "alg" (and possibly
-        // "WithDefaultKey") when using jwk.Set in the jwt.WithKeySet documentation.
-        jwt.WithKeySet(set),
-    )
-    if err != nil {
-        return "", false, false, fmt.Errorf("invalid token: %s", err)
-    }
-
-    // validate jwt token
-    err = jwt.Validate(token,
-        jwt.WithClock(jwt.ClockFunc(
-            func() time.Time { return time.Now().UTC() },
-        )),
-        jwt.WithAudience(baseAddress),
-    )
-    if err != nil {
-        return "", false, false, fmt.Errorf("invalid token: %s", err)
-    }
-
-    var verified bool
-    var anonymous bool
-    // ignore errors -- if the claim does not exist, it doesn't matter
-    _ = token.Get("https://authgear.com/claims/user/is_verified", &verified)
-    _ = token.Get("https://authgear.com/claims/user/is_anonymous", &anonymous)
-
-    // In jwx v3, Subject() returns (value, ok).
-    sub, _ := token.Subject()
-    return sub, verified, anonymous, nil
-}
-
-func handler(w http.ResponseWriter, r *http.Request) {
-    // decode user example
-    userid, isUserVerified, isAnonymousUser, err := DecodeUser(r)
-
-    // ... your handler logic
+	mux := http.NewServeMux()
+	mux.Handle("GET /api/me", verifier.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		token, _ := TokenFromContext(r.Context())
+		sub, _ := token.Subject()
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"sub": sub, "roles": Roles(token)})
+	})))
+	log.Fatal(http.ListenAndServe(":"+os.Getenv("PORT"), mux))
 }
 ```
 {% endtab %}
 
 {% tab title="Java" %}
-The following example uses Spring Boot.
+The following example uses Spring Boot 4 as an OAuth 2.0 resource server. Spring Security reads your OpenID Connect configuration, caches the JWKS, and checks the signature, `iss`, `aud` and `exp`.
 
 **Step 1: Install dependencies**
 
-Add the following dependencies to your build.gradle file:
+Create a project on [Spring Initializr](https://start.spring.io/) with the **Spring Web** and **OAuth2 Resource Server** dependencies, or add them to your `pom.xml`:
 
-```gradle
-dependencies {
-	implementation("com.nimbusds:nimbus-jose-jwt:10.2")
-	implementation("org.json:json:20250107")
+```xml
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+</dependency>
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
+```
+
+**Step 2: Configure the resource server**
+
+Add the following to `src/main/resources/application.properties`:
+
+```properties
+# Your Authgear endpoint, e.g. https://myapp.authgear.cloud (no trailing slash). Spring reads
+# <issuer-uri>/.well-known/openid-configuration, checks iss, and fetches the JWKS from it.
+spring.security.oauth2.resourceserver.jwt.issuer-uri=${AUTHGEAR_ENDPOINT}
+# The endpoint, or your API resource URI if the frontend requests a `resource`.
+spring.security.oauth2.resourceserver.jwt.audiences=${AUTHGEAR_AUDIENCE:${AUTHGEAR_ENDPOINT}}
+# Map Authgear roles to authorities: role "admin" -> ROLE_admin -> hasRole("admin").
+spring.security.oauth2.resourceserver.jwt.authorities-claim-name=https://authgear.com/claims/user/roles
+spring.security.oauth2.resourceserver.jwt.authority-prefix=ROLE_
+```
+
+**Step 3: Configure Spring Security**
+
+Create `SecurityConfig.java`. The `JwtTypeValidator` bean is required: Authgear access tokens have the JOSE header `"typ": "at+jwt"`, and Spring Security 7 accepts only `"typ": "JWT"` by default, so it rejects every Authgear access token with HTTP 401.
+
+```java
+package com.example.api;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.JwtTypeValidator;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+    @Bean
+    SecurityFilterChain api(HttpSecurity http) throws Exception {
+        http
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/admin/**").hasRole("admin")
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        return http.build();
+    }
+
+    // Authgear access tokens have "typ": "at+jwt". Spring Security 7 accepts only "JWT"
+    // unless a JwtTypeValidator bean replaces its default.
+    @Bean
+    JwtTypeValidator authgearAccessTokenType() {
+        return new JwtTypeValidator("at+jwt");
+    }
 }
 ```
 
-Then add the following imports to the top of your controller file:
+{% hint style="info" %}
+**Spring Boot 3.5 (Spring Security 6.5):** the starters are `spring-boot-starter-oauth2-resource-server` and `spring-boot-starter-web`. Keep the same properties and the `JwtTypeValidator` bean, and also turn off the type check of the underlying Nimbus library. Otherwise every token fails with `JOSE header typ (type) at+jwt not allowed`. Add this bean to `SecurityConfig`:
 
 ```java
-import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.jwk.RSAKey;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
+import org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.JwkSetUriJwtDecoderBuilderCustomizer;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
+@Bean
+JwkSetUriJwtDecoderBuilderCustomizer authgearSkipNimbusTypeCheck() {
+    return builder -> builder.validateType(false);
+}
+```
+{% endhint %}
+
+**Step 4: Read the user in a controller**
+
+```java
+package com.example.api;
+
 import java.util.List;
-```
+import java.util.Map;
+import java.util.Objects;
 
-**Step 2: Get JWKS Endpoint**
-
-Implement the following method to fetch the JWKS URI:
-
-```java
-
-private static String fetchJwksUri(String baseAddress) throws Exception {
-	String docUrl = baseAddress + "/.well-known/openid-configuration";
-	HttpURLConnection conn = (HttpURLConnection) new URL(docUrl).openConnection();
-	conn.setRequestMethod("GET");
-
-	try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
-		StringBuilder response = new StringBuilder();
-		String line;
-		while ((line = reader.readLine()) != null) {
-			response.append(line);
-		}
-
-		String jwksUri = new org.json.JSONObject(response.toString()).getString("jwks_uri");
-		if (jwksUri == null || jwksUri.isEmpty()) {
-			throw new Exception("Failed to fetch JWKS URI.");
-		}
-		return jwksUri;
-	}
-}
-```
-
-**Step 3: Get Signing Key**
-
-Get the signing key from the JWK using the following method:
-
-```java
-private static RSAKey getSigningKeyFromJwks(String jwksUri, String token) throws Exception {
-	JWKSet jwkSet = JWKSet.load(new URL(jwksUri));
-	List<com.nimbusds.jose.jwk.JWK> keys = jwkSet.getKeys();
-
-	SignedJWT signedJWT = SignedJWT.parse(token);
-	String keyId = signedJWT.getHeader().getKeyID();
-
-	return keys.stream()
-			.filter(jwk -> jwk.getKeyID().equals(keyId))
-			.findFirst()
-			.map(jwk -> (RSAKey) jwk)
-			.orElse(null);
-}
-```
-
-**Step 4: Validate JWT**
-
-To demonstrate how to validate a JWT, we'll implement a `validateJWT` endpoint in a Spring Boot application. The endpoint will read access tokens from the bearer authorization header.
-
-It will call the `fetchJwksUri()` and `getSigningKeyFromJwks()` from steps 1 and 2 to get the JWK URI and signing key required to parse the JWT.
-
-```java
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.util.List;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.jwk.RSAKey;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
-
-
-@SpringBootApplication
 @RestController
-public class DemoApplication {
+public class MeController {
+    static final String ROLES_CLAIM = "https://authgear.com/claims/user/roles";
 
-	//paste implementation for fetchJwksUri() method below this line.
-	
-	
-	//paste implemetation of getSigningKeyFromJwks() method below this line.
+    @GetMapping("/api/me")
+    Map<String, Object> me(@AuthenticationPrincipal Jwt jwt) {
+        List<String> roles = Objects.requireNonNullElse(jwt.getClaimAsStringList(ROLES_CLAIM), List.of());
+        return Map.of("sub", jwt.getSubject(), "roles", roles);
+    }
 
-	private static final String BASE_ADDRESS = ""; //place your authgear app endpoint here
-
-	@GetMapping("/validateJwt")
-	public Object validateJwt(@RequestHeader("Authorization") String authorizationHeader) {
-		if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-			return new ResponseMessage("authorization header not found");
-		}
-
-		String token = authorizationHeader.substring(7); // Extract token
-
-		try {
-			// Fetch JWKS URI dynamically
-			String jwksUri = fetchJwksUri(BASE_ADDRESS);
-
-			// Get signing key from JWKS
-			RSAKey signingKey = getSigningKeyFromJwks(jwksUri, token);
-			if (signingKey == null) {
-				return new ResponseMessage("JWT decode failed: Signing key not found");
-			}
-
-			// Validate and decode JWT
-			SignedJWT signedJWT = SignedJWT.parse(token);
-			JWTClaimsSet claimsSet = signedJWT.getJWTClaimsSet();
-
-			return new ResponseMessage("Hello!", claimsSet.toJSONObject());
-
-		} catch (Exception e) {
-			return new ResponseMessage("JWT decode failed: " + e.getMessage());
-		}
-	}
-
-	private static String fetchJwksUri(String baseAddress) throws Exception {
-		String docUrl = baseAddress + "/.well-known/openid-configuration";
-		HttpURLConnection conn = (HttpURLConnection) new URL(docUrl).openConnection();
-		conn.setRequestMethod("GET");
-
-		try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
-			StringBuilder response = new StringBuilder();
-			String line;
-			while ((line = reader.readLine()) != null) {
-				response.append(line);
-			}
-
-			String jwksUri = new org.json.JSONObject(response.toString()).getString("jwks_uri");
-			if (jwksUri == null || jwksUri.isEmpty()) {
-				throw new Exception("Failed to fetch JWKS URI.");
-			}
-			return jwksUri;
-		}
-	}
-
-	private static RSAKey getSigningKeyFromJwks(String jwksUri, String token) throws Exception {
-		JWKSet jwkSet = JWKSet.load(new URL(jwksUri));
-		List<com.nimbusds.jose.jwk.JWK> keys = jwkSet.getKeys();
-
-		SignedJWT signedJWT = SignedJWT.parse(token);
-		String keyId = signedJWT.getHeader().getKeyID();
-
-		return keys.stream()
-				.filter(jwk -> jwk.getKeyID().equals(keyId))
-				.findFirst()
-				.map(jwk -> (RSAKey) jwk)
-				.orElse(null);
-	}
-
-	static class ResponseMessage {
-		public String message;
-		public Object user_data;
-
-		public ResponseMessage(String message) {
-			this.message = message;
-		}
-
-		public ResponseMessage(String message, Object user_data) {
-			this.message = message;
-			this.user_data = user_data;
-		}
-	}
+    @GetMapping("/api/admin/ping")
+    Map<String, String> adminPing() {
+        return Map.of("status", "ok");
+    }
 }
-
 ```
 {% endtab %}
 
 {% tab title="PHP" %}
-**Step 1: Install Packages**
-
-First, install the dependencies required by running these com
+**Step 1: Install packages**
 
 ```bash
-composer require firebase/php-jwt
+composer require firebase/php-jwt:^7 guzzlehttp/guzzle:^7 symfony/cache
 ```
 
-```bash
-composer require guzzlehttp/guzzle
-```
+**Step 2: Verify the access token**
 
-**Step 2: Find the JWKS Endpoint**
-
-Create a function that finds the JWKS endpoint from your Authgear application endpoint using the following code:
+Create `authgear_auth.php`. php-jwt checks the signature, `exp`, `nbf` and `iat`; the function checks `iss` and `aud` itself. PHP keeps no state between requests, so the keys are kept in a PSR-6 cache.
 
 ```php
 <?php
-require 'vendor/autoload.php';
+require __DIR__ . '/vendor/autoload.php';
+
+use Firebase\JWT\CachedKeySet;
 use Firebase\JWT\JWT;
-
-use Firebase\JWT\JWK;
-use Firebase\JWT\Key;
 use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 
-$appUrl = ""; //place your authgear app endpoint here
+const ROLES_CLAIM = 'https://authgear.com/claims/user/roles';
 
-function getJwksUri($appUrl) {
-    $configEndpoint = $appUrl . "/.well-known/openid-configuration";
-    $httpClient = new Client();
-    $response = $httpClient->request('GET', $configEndpoint);
-    $responseObject = json_decode($response->getBody());
-    return $responseObject->jwks_uri;
+/** Returns the claims of a valid Authgear access token, or throws. */
+function verify_access_token(?string $authorization): stdClass
+{
+    $endpoint = rtrim(getenv('AUTHGEAR_ENDPOINT'), '/'); // e.g. https://myapp.authgear.cloud
+    // The endpoint, or your API resource URI if the frontend requests a `resource`.
+    $audience = getenv('AUTHGEAR_AUDIENCE') ?: $endpoint;
+
+    if ($authorization === null || !str_starts_with($authorization, 'Bearer ')) {
+        throw new UnexpectedValueException('missing bearer token');
+    }
+    $token = substr($authorization, strlen('Bearer '));
+    if ($token === '' || str_contains($token, ' ')) {
+        throw new UnexpectedValueException('malformed bearer token');
+    }
+
+    // jwks_uri from <endpoint>/.well-known/openid-configuration; fixed for every Authgear project.
+    // Keys are cached across requests; an unknown kid triggers a rate-limited refetch.
+    $keys = new CachedKeySet(
+        $endpoint . '/oauth2/jwks',
+        new Client(['timeout' => 5]),
+        new HttpFactory(),
+        new FilesystemAdapter('authgear-jwks'),
+        3600,  // cache keys for 1 hour
+        true,  // rate-limit refetches
+        'RS256',
+    );
+    // Verifies the RS256 signature, exp, nbf and iat.
+    $claims = JWT::decode($token, $keys);
+
+    if (($claims->iss ?? null) !== $endpoint) {
+        throw new UnexpectedValueException('wrong issuer');
+    }
+    if (!in_array($audience, (array) ($claims->aud ?? []), true)) {
+        throw new UnexpectedValueException('wrong audience');
+    }
+    return $claims;
 }
 ```
 
-**Step 3: Get Signing Key**
-
-Add the following code to your application to get the JWT signing key:
+**Step 3: Protect a route**
 
 ```php
-$jwksUri = getJwksUri($appUrl);
-$httpClient = new Client();
-$jwksUriResponse = $httpClient->request('GET', $jwksUri);
-$keysObject = json_decode($jwksUriResponse->getBody());
+<?php
+require __DIR__ . '/authgear_auth.php';
 
-$jwks = (array) ($keysObject->keys)[0];
-
-$parsedKey = JWK::parseKey($jwks, "RS256");
-$signingKey = $parsedKey->getKeyMaterial();
+header('Content-Type: application/json');
+try {
+    $claims = verify_access_token($_SERVER['HTTP_AUTHORIZATION'] ?? null);
+} catch (Throwable $e) {
+    http_response_code(401);
+    header('WWW-Authenticate: Bearer');
+    echo json_encode(['error' => 'unauthorized']);
+    exit;
+}
+echo json_encode(['sub' => $claims->sub, 'roles' => $claims->{ROLES_CLAIM} ?? []]);
 ```
 
-**Step 4: Extract the JWT From the Request Header**
-
-To extract the access token from the HTTP request use the following code:
-
-```php
-if (!isset($_SERVER['HTTP_AUTHORIZATION']))
-    throw new Exception("Invalid authorization header");
-$authorizationHeader = $_SERVER['HTTP_AUTHORIZATION'];
-$jwt = (explode(" ", $authorizationHeader))[1];
-```
-
-**Step 5: Validate and Decode JWT**
-
-Finally, decode the JWT signing key.
-
-```php
-$decoded = JWT::decode($jwt, new Key($signingKey, 'RS256'));
-echo json_encode($decoded);
-```
+In Laravel, call `verify_access_token($request->header('Authorization'))` from a middleware and `abort(401)` if it throws.
 {% endtab %}
 
 {% tab title="ASP.NET" %}
 **Step 1: Install NuGet packages**
 
 ```bash
-dotnet add package NSwag.AspNetCore
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
 ```
 
-then add these imports to the top of your program.cs file:
+**Step 2: Configure JWT authentication and protect a route**
 
-```c#
+The following `Program.cs` uses the Minimal API model. JwtBearer reads `{Authority}/.well-known/openid-configuration`, caches the JWKS, and checks the signature, `iss`, `aud` and `exp`.
+
+```csharp
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-```
 
-**Step 2: Configure JWT Authentication**
+const string RolesClaim = "https://authgear.com/claims/user/roles";
 
-This tells ASP.NET Core to use JWT Bearer tokens for authentication
-
-```c#
 var builder = WebApplication.CreateBuilder(args);
-var config = builder.Configuration;
 
-builder.Services.AddAuthentication(x =>
-{
-    x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-    x.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+// e.g. https://myapp.authgear.cloud (no trailing slash)
+var endpoint = builder.Configuration["AUTHGEAR_ENDPOINT"]
+    ?? throw new InvalidOperationException("AUTHGEAR_ENDPOINT is not set");
+// The endpoint, or your API resource URI if the frontend requests a `resource`.
+var audience = builder.Configuration["AUTHGEAR_AUDIENCE"] ?? endpoint;
 
-}).AddJwtBearer(x => // here we configure what to validate in JWT tokens  
-{
-    // .NET will automatically fetch JWKS keys from {authority}/.well-known/openid-configuration
-    x.Authority = ""; // place your authgear app endpoint here,
-    x.RequireHttpsMetadata = false; // Allow HTTP for development
-    x.TokenValidationParameters = new TokenValidationParameters
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
-        ValidIssuer = x.Authority,
-        ValidateAudience = false, // set to true if you validate audience
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-    };
-});
-```
-
-**Step 3: Add authorization**
-
-```c#
+        // Reads {Authority}/.well-known/openid-configuration and caches the JWKS (refetched on unknown kid).
+        options.Authority = endpoint;
+        options.Audience = audience;
+        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+        options.MapInboundClaims = false; // keep "sub" and the roles claim names as issued
+        options.TokenValidationParameters.ValidIssuer = endpoint;
+        options.TokenValidationParameters.ValidAlgorithms = ["RS256"];
+        options.TokenValidationParameters.NameClaimType = "sub";
+        options.TokenValidationParameters.RoleClaimType = RolesClaim;
+    });
 builder.Services.AddAuthorization();
-```
 
-**Step 4: Configure middleware pipeline**
-
-Order is important! Authentication must come before Authorization
-
-```c#
+var app = builder.Build();
+// Authentication must come before authorization.
 app.UseAuthentication();
 app.UseAuthorization();
-```
 
-**Step 5: Create a protected endpoint**
-
-The following example uses the Minimal API model
-
-```c#
-app.MapGet("/", (HttpContext context) => 
+app.MapGet("/api/me", (HttpContext context) => new
 {
-    var user = context.User;
-    Console.WriteLine($"Authorization header: {context.Request.Headers.Authorization}");
-    Console.WriteLine($"User authenticated: {user.Identity?.IsAuthenticated}");
-    if (user.Identity?.IsAuthenticated == true)
-    {
-        var claims = user.Claims.ToDictionary(c => c.Type, c => c.Value);
-        return Results.Ok(claims);
-    }
-    return Results.Json(new { error = "Unauthorized" }, statusCode: 401);
-}).RequireAuthorization(); // require auth from this endpoint
+    sub = context.User.FindFirst("sub")?.Value,
+    roles = context.User.FindAll(RolesClaim).Select(c => c.Value).ToArray(),
+}).RequireAuthorization();
+
+app.MapGet("/api/admin/ping", () => new { status = "ok" })
+    .RequireAuthorization(policy => policy.RequireRole("admin"));
+
+app.Run();
 ```
 
-For Controller-based APIs, simply add \[Authorize] to your controller class or individual action methods to protect them
+For controller-based APIs, add `[Authorize]` or `[Authorize(Roles = "admin")]` to your controller class or action methods.
 {% endtab %}
 {% endtabs %}
+
+### Test with an access token
+
+Get an access token from your frontend after the user logs in, for example with the Web SDK:
+
+```javascript
+await authgear.refreshAccessTokenIfNeeded();
+console.log(authgear.accessToken);
+```
+
+Then call your API with it:
+
+```bash
+curl -i http://localhost:3001/api/me -H "Authorization: Bearer <ACCESS_TOKEN>"
+```
+
+If every token is rejected, decode one at [jwt.io](https://jwt.io) and compare its `iss` and `aud` with `AUTHGEAR_ENDPOINT` and `AUTHGEAR_AUDIENCE`. A token that is not three dot-separated parts is an opaque token: turn on **Issue JWT as access token** and log in again.
 
 ### Check the validity of JWT
 
