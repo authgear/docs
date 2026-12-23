@@ -454,21 +454,23 @@ Add the following code on a new line just after the above line:
 Then, add the `logout` callback:
 
 ```tsx
-const logout = useCallback(() => {
-  authgear
-    .logout({
-      redirectURI: "http://localhost:4000/",
-    })
-    .then(
-      () => {
-        setGreetingMessage('');
-      },
-      (err) => {
-        console.error(err);
-      }
-  );
+const logout = useCallback(async () => {
+  try {
+    // force: clear the local session even if revoking the token fails.
+    await authgear.logout({
+      force: true,
+      redirectURI: window.location.origin + "/",
+    });
+  } catch (err) {
+    console.error(err);
+  } finally {
+    // Logout does not navigate. Reload at "/" so the page starts logged out.
+    window.location.replace("/");
+  }
 }, []);
 ```
+
+With `sessionType: "refresh_token"`, `logout()` does not navigate away, and if revoking the token fails it throws before clearing the session. `force: true` clears the session anyway, and reloading at `/` in `finally` always shows the logged-out page.
 
 Run the app again, we can now log out by clicking the Logout button.
 
@@ -547,19 +549,19 @@ const Home: React.FC = () => {
       );
   }, []);
 
-  const logout = useCallback(() => {
-    authgear
-      .logout({
-        redirectURI: "http://localhost:4000/",
-      })
-      .then(
-        () => {
-          setGreetingMessage("");
-        },
-        (err) => {
-          console.error(err);
-        }
-      );
+  const logout = useCallback(async () => {
+    try {
+      // force: clear the local session even if revoking the token fails.
+      await authgear.logout({
+        force: true,
+        redirectURI: window.location.origin + "/",
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      // Logout does not navigate. Reload at "/" so the page starts logged out.
+      window.location.replace("/");
+    }
   }, []);
 
   const userSetting = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {

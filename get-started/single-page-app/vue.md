@@ -495,21 +495,23 @@ In `Home.vue`, we will add the following conditional elements in the template:
 And add the `logout` callback:
 
 ```tsx
-const logout = () => {
-  authgear
-    .logout({
-      redirectURI: "http://localhost:4000/",
-    })
-    .then(
-      () => {
-        greetingMessage.value = "";
-      },
-      (err) => {
-        console.error(err);
-      }
-    );
+const logout = async () => {
+  try {
+    // force: clear the local session even if revoking the token fails.
+    await authgear.logout({
+      force: true,
+      redirectURI: window.location.origin + "/",
+    });
+  } catch (err) {
+    console.error(err);
+  } finally {
+    // Logout does not navigate. Reload at "/" so the page starts logged out.
+    window.location.replace("/");
+  }
 };
 ```
+
+With `sessionType: "refresh_token"`, `logout()` does not navigate away, and if revoking the token fails it throws before clearing the session. `force: true` clears the session anyway, and reloading at `/` in `finally` always shows the logged-out page.
 
 Run the app again, we can now log out by clicking the **Logout** button.
 
@@ -594,19 +596,19 @@ const startLogin = () => {
     );
 };
 
-const logout = () => {
-  authgear
-    .logout({
-      redirectURI: "http://localhost:4000/",
-    })
-    .then(
-      () => {
-        greetingMessage.value = "";
-      },
-      (err) => {
-        console.error(err);
-      }
-    );
+const logout = async () => {
+  try {
+    // force: clear the local session even if revoking the token fails.
+    await authgear.logout({
+      force: true,
+      redirectURI: window.location.origin + "/",
+    });
+  } catch (err) {
+    console.error(err);
+  } finally {
+    // Logout does not navigate. Reload at "/" so the page starts logged out.
+    window.location.replace("/");
+  }
 };
 
 const userSetting = async () => {
