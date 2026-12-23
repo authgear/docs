@@ -46,7 +46,7 @@ Every application in Authgear has a unique client ID that the Flask app uses to 
 
 An **Authorized Redirect URI** of your application is the URL that Authgear will redirect to after the user has authenticated in the Authgear to complete the authentication process. In our case, the Flask app runs at [http://localhost:3000](http://localhost:3000) and receives the user at its `/callback` route.
 
-On the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:3000/callback`. Then click **Save**. If this URI is not set, users will not be returned to your application after they log in.
+On the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:3000/callback`. If this URI is not set, users will not be returned to your application after they log in. Under **Post Logout Redirect URIs**, add `http://localhost:3000/` so Authgear can send users back to the home page after they log out. Then click **Save**.
 
 <figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
@@ -195,13 +195,19 @@ def user():
 
 **Logout**
 
-The route `/logout` manages the user's logout process from the application. It clears the user's session within the app and momentarily redirects to Authgear's logout endpoint to guarantee a thorough session clearance. After this, users are navigated back to your home route (which we'll discuss shortly).
+The route `/logout` manages the user's logout process from the application. It clears the user's session within the app, then redirects to Authgear's end session endpoint to end the Authgear session too. `id_token_hint` tells Authgear which session to end, so it logs the user out without asking. Authgear then sends users back to `post_logout_redirect_uri`, your home route (which we'll discuss shortly). It must be one of the **Post Logout Redirect URIs** you added in Part 1.
 
 ```python
 @app.route("/logout")
 def logout():
+    id_token = session.get("token", {}).get("id_token")
     session.clear()
-    return redirect(env.get("AUTHGEAR_DOMAIN") + "/oauth2/end_session")
+    # End the Authgear session too, then come back to the home page.
+    params = {"post_logout_redirect_uri": url_for("home", _external=True)}
+    if id_token:
+        params["id_token_hint"] = id_token
+    end_session = oauth.authgear.load_server_metadata()["end_session_endpoint"]
+    return redirect(f"{end_session}?{urlencode(params)}")
 ```
 
 The home route will either display the details of a logged-in user or provide an option for visitors to sign in.
