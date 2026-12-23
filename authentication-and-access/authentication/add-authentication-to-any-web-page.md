@@ -22,15 +22,15 @@ Start with making a **new folder** on your computer to keep the app’s source c
 npm init -y
 ```
 
-Next, we install two required packages:
+Next, install Express:
 
-```jsx
+```bash
 npm install express
 ```
 
 Also, install [nodemon](https://npmjs.org/package/nodemon) so that our server can be restarted automatically on any code changes in dev mode:
 
-```jsx
+```bash
 npm install -D nodemon
 ```
 
@@ -55,7 +55,7 @@ For example, `npm run dev` will run the application using `nodemon`, monitoring 
 
 Create a new file `server.js` in the root of the project and populate it with the following code:
 
-```json
+```javascript
 const express = require("express");
 const { join } = require("path");
 const app = express();
@@ -69,13 +69,30 @@ app.get("/authgear_config.json", (req, res) => {
 });
 
 // Serve the index page for all other requests
-app.get("/*", (_, res) => {
+app.get("/{*splat}", (_, res) => {
   res.sendFile(join(__dirname, "index.html"));
 });
 
 // Listen on port 3000
 app.listen(3000, () => console.log("Application running on port 3000"));
 ```
+
+{% hint style="info" %}
+`"/{*splat}"` is the catch-all route syntax of Express 5, which `npm install express` installs. Express 4 used `"/*"`, which Express 5 rejects.
+{% endhint %}
+
+### Create authgear\_config.json
+
+Create a file `authgear_config.json` in the root of the project with your application's endpoint and client ID. You can find them on the **Quick Start** tab of your application in the Portal.
+
+```json
+{
+  "endpoint": "<YOUR_AUTHGEAR_ENDPOINT>",
+  "clientID": "<YOUR_AUTHGEAR_CLIENT_ID>"
+}
+```
+
+The server sends this file to the browser, so put only public values in it, never a client secret.
 
 ### Create a basic HTML page
 
@@ -96,7 +113,7 @@ Create a `index.html` file in the root of the project and add the following cont
     <button id="btn-login" disabled="true" onclick="login()">Log in</button>
     <button id="btn-logout" disabled="true" onclick="logout()">Log out</button>
     <script src="js/app.js"></script>
-    <script src="<https://unpkg.com/@authgear/web@2.2.0/dist/authgear-web.iife.js>"></script>
+    <script src="https://unpkg.com/@authgear/web@7.3.0/dist/authgear-web.iife.js"></script>
   </body>
 </html>
 ```
@@ -104,10 +121,10 @@ Create a `index.html` file in the root of the project and add the following cont
 We do not use a package manager such as [Webpack](https://webpack.js.org/), we will retrieve the Authgear Web SDK from Authgear's CDN using IIFE(Immediately-invoked Function Expression) bundle. We can reference a script in our HTML directly:
 
 ```html
-<script src="<https://unpkg.com/@authgear/web@2.2.0/dist/authgear-web.iife.js>"></script>
+<script src="https://unpkg.com/@authgear/web@7.3.0/dist/authgear-web.iife.js"></script>
 ```
 
-> You can install the Authgear Web SDK as a dependency of your application, it is useful if you are building React or React Native apps. See how to [install the package](https://docs.authgear.com/get-started/single-page-app/website#install-the-authgear-web-sdk).
+> You can install the Authgear Web SDK as a dependency of your application, it is useful if you are building React or React Native apps. See how to [install the package](../../get-started/single-page-app/website.md#step-4-install-authgear-web-javascript-sdk).
 
 ### Create a main.css file
 
@@ -163,8 +180,8 @@ const configureClient = async () => {
 const login = async () => {
     await authgearClient
         .startAuthentication({
-            redirectURI: window.location.origin,
-            prompt: "login",
+            redirectURI: window.location.origin + "/",
+            prompt: window.authgear.PromptOption.Login,
         })
         .then(
             () => {
@@ -176,8 +193,8 @@ const login = async () => {
         );
 };
 
-const logout = () => {
-    authgearClient
+const logout = async () => {
+    await authgearClient
     .logout({
       redirectURI: window.location.origin,
     })
@@ -189,17 +206,25 @@ const logout = () => {
         console.log("Failed to logout");
       }
     );
+
+    updateUI();
 };
 
 window.onload = async () => {
     await configureClient();
     updateUI();
 
-    const query = window.location.search;
-    if (query.includes("code=")) {
-
+    // Back from Authgear: ?code=... on success, ?error=... on cancel or failure.
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("code") || params.has("error")) {
+        try {
+            await authgearClient.finishAuthentication();
+        } catch (err) {
+            console.log("Failed to finish authentication", err);
+        }
         updateUI();
 
+        // Drop the one-time code from the URL, even if login failed.
         window.history.replaceState({}, document.title, "/");
     }
 }
@@ -224,7 +249,7 @@ Let’s breakdown down `app.js` code in the previous section and understand how 
 
 **Login flow**
 
-`login`: The function is called by the **Login** button previously defined on the HTML page. It performs the login action by calling `authgearClient.startAuthentication` Authgear’s function. It redirects the user to the Auhthgear login page. After the user logs in successfully, they will be redirected back to the same page we set in `redirectURI`. Run the project and click the **Login** button. You should be taken to the **Authgear Login Page** configured for your application.
+`login`: The function is called by the **Login** button previously defined on the HTML page. It performs the login action by calling `authgearClient.startAuthentication` Authgear’s function. It redirects the user to the Auhthgear login page. After the user logs in successfully, they will be redirected back to the same page we set in `redirectURI`, `http://localhost:3000/`. Add this URL, trailing "/" included, to the **Authorized Redirect URIs** of your application. Run the project and click the **Login** button. You should be taken to the **Authgear Login Page** configured for your application.
 
 <figure><img src="../../.gitbook/assets/Untitled (9).png" alt=""><figcaption></figcaption></figure>
 
@@ -236,11 +261,11 @@ After authenticating successfully, you will be redirected to the page you were b
 
 **Logout flow**
 
-`logout`: This function logs the user out and redirects them back to the original page (at[http://localhost:3000](http://localhost:3000)). It uses Authgear’s `logout` function and logs a message to the console indicating the result of the operation.
+`logout`: This function logs the user out with Authgear’s `logout` function, logs a message to the console indicating the result of the operation, and updates the buttons. With the `refresh_token` session type, logging out stays on the current page.
 
 **Update the UI**
 
-`window.onload`: This is a function that runs when the page loads. It configures the Authgear client and updates the UI. If the page's URL contains a "code=" it means the user is authenticated (`code` the query will be received from the Authgear server), it updates the UI again and removes the "code=" from the URL.
+`window.onload`: This is a function that runs when the page loads. It configures the Authgear client and updates the UI. If the URL has a `code` or `error` query parameter, the user has just come back from Authgear. It calls `finishAuthentication` to exchange the code for tokens, updates the UI again and removes the query from the URL, also when login failed, because a code works only once.
 
 **Evaluate the authentication state**
 
