@@ -156,12 +156,17 @@ In order to implement the above, you need to create a `login.php` file in your p
 ```php
 <?php
 include "config.php";
+session_start();
 
 if (!isset($_GET['code'])) {
     // Fetch the authorization URL from the provider; this returns the
     // urlAuthorize option and generates and applies any necessary parameters
     // (e.g. state).
     $authorizationUrl = $provider->getAuthorizationUrl();
+
+    // Store the state so index.php can check it on the callback (login CSRF
+    // protection).
+    $_SESSION['oauth2state'] = $provider->getState();
 
     // Redirect the user to the authorization URL.
     header('Location: ' . $authorizationUrl);
@@ -196,6 +201,14 @@ session_start();
 
 // if code is set, get access token
 if (isset($_GET['code'])) {
+    // Reject a callback this browser did not start. The state is single use.
+    $expectedState = $_SESSION['oauth2state'] ?? null;
+    unset($_SESSION['oauth2state']);
+    if (!is_string($_GET['state'] ?? null) || !is_string($expectedState) || !hash_equals($expectedState, $_GET['state'])) {
+        http_response_code(400);
+        exit('Invalid state');
+    }
+
     $code = $_GET['code'];
 
     try {
@@ -213,7 +226,7 @@ if (isset($_GET['code'])) {
 }
 ```
 
-The above code exchanges the authorization code returned in the redirect for an access token. It then stores the access token in the PHP session so that we can use this token in future requests to protected resources. Finally, it redirects to the home page to remove the used code from the URL.
+The above code first checks that the `state` in the URL matches the one `login.php` saved in the session, and rejects the request if it does not. Without this check, an attacker could send a victim a link with the attacker's own authorization code and sign the victim in to the attacker's account. It then exchanges the authorization code returned in the redirect for an access token. It then stores the access token in the PHP session so that we can use this token in future requests to protected resources. Finally, it redirects to the home page to remove the used code from the URL.
 
 Now that we have the access token, let's try to get the current user's details. To do that, update the HTML part in index.php like this:
 
