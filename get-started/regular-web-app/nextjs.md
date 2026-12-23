@@ -21,14 +21,14 @@ A complete example application is available at [authgear/authgear-example-nextjs
 
 1. Sign in to the [Authgear Portal](https://portal.authgear.com/)
 2. Select or create a Project
-3. Navigate to **Applications** in the left menu
-4. Click **⊕ Add Application**
-5. Enter an application name and select **Single Page Application** as the application type
-6. Click **Save**
+3. Go to **Applications** > **Client Applications** in the sidebar
+4. Click **Add Application**
+5. Enter an application name and select the **Next.js** card under **Website**. It creates a client without a client secret, so the app needs no secret from Authgear
+6. Click **Create application**. The application opens on the **Quick Start** tab
 
 #### Step 2: Configure the Application
 
-1. Under **URIs**, find the **Authorized Redirect URIs** field
+1. Open the **Settings** tab. Under **URIs**, find the **Authorized Redirect URIs** field
 2. Add `http://localhost:3000/api/auth/callback`
 3. Note down your **Client ID** and **Endpoint** (e.g. `https://your-project.authgear.cloud`) — you will need these shortly
 4. Click **Save**

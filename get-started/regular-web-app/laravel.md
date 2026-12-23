@@ -15,6 +15,7 @@ This guide targets **Laravel 13** and **PHP 8.3+**.
 * How to create an Authgear Application.
 * How to request an OAuth 2.0 authorization code from Authgear.
 * How to get user info from Authgear using an OAuth 2.0 access token.
+* How to keep the access and refresh tokens in the session to call your API.
 * How to replace Breeze's local password login with Authgear, linking users by their Authgear subject (`sub`).
 
 ### Prerequisites
@@ -60,11 +61,11 @@ Note down the Client ID, Client Secret, and the endpoints. You'll use them later
 
 #### Step 2: Add a Redirect URI
 
-While you're still on the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:8000/oauth/callback` if you'll run your Laravel app on your local machine. Click **Save**.
+While you're still on the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:8000/oauth/callback` if you'll run your Laravel app on your local machine. Under **Post Logout Redirect URIs**, add `http://localhost:8000/`. Click **Save**.
 
 <figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
-Authgear redirects users to this URI after authorization, so it must point to a valid route in your Laravel app.
+Authgear redirects users to the redirect URI after authorization, so it must point to a valid route in your Laravel app. It sends users to the post logout redirect URI after logout.
 
 #### Step 3: Create a Laravel Project
 
@@ -139,6 +140,33 @@ Then add `oauth_uid` to the `#[Fillable]` attribute on the `User` class in `app/
 #[Fillable(['name', 'email', 'oauth_uid', 'password'])]
 ```
 
+Users who sign in to Authgear with a phone number or username have no email, but Laravel's `users.email` column is `NOT NULL`. Create a migration that makes it nullable:
+
+```bash
+php artisan make:migration make_users_email_nullable --table=users
+```
+
+Replace the `up()` and `down()` methods in the new file under `database/migrations/` with:
+
+```php
+public function up(): void
+{
+    // Users who sign in with a phone number or username have no email.
+    Schema::table('users', function (Blueprint $table) {
+        $table->string('email')->nullable()->change();
+    });
+}
+
+public function down(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->string('email')->nullable(false)->change();
+    });
+}
+```
+
+The unique index on `email` stays; it allows many `NULL` values.
+
 This example uses SQLite, so you don't need a database server. A fresh Laravel project already ships with `DB_CONNECTION=sqlite` in `.env`, and `create-project` has already created the database and run the migrations. Because you changed a migration that already ran, rebuild the tables:
 
 ```bash
@@ -161,14 +189,16 @@ return [
     'client_id' => env('AUTHGEAR_APP_CLIENT_ID', ''),
     'client_secret' => env('AUTHGEAR_APP_CLIENT_SECRET', ''),
     'redirect_uri' => env('AUTHGEAR_APP_REDIRECT_URI', ''),
+    'post_logout_redirect_uri' => env('AUTHGEAR_POST_LOGOUT_REDIRECT_URI', ''),
 
     // OAuth 2.0 / OIDC scopes requested during authorization.
-    'scopes' => env('AUTHGEAR_SCOPES', 'openid email profile'),
+    // offline_access returns a refresh token for API calls.
+    'scopes' => env('AUTHGEAR_SCOPES', 'openid offline_access email profile'),
 
     // OIDC endpoints derived from the project URL.
     'authorize_endpoint' => env('AUTHGEAR_PROJECT_URL', '').'/oauth2/authorize',
     'token_endpoint' => env('AUTHGEAR_PROJECT_URL', '').'/oauth2/token',
-    'userinfo_endpoint' => env('AUTHGEAR_PROJECT_URL', '').'/oauth2/userInfo',
+    'userinfo_endpoint' => env('AUTHGEAR_PROJECT_URL', '').'/oauth2/userinfo',
     'end_session_endpoint' => env('AUTHGEAR_PROJECT_URL', '').'/oauth2/end_session',
 ];
 ```
@@ -180,6 +210,7 @@ AUTHGEAR_PROJECT_URL=
 AUTHGEAR_APP_CLIENT_ID=
 AUTHGEAR_APP_CLIENT_SECRET=
 AUTHGEAR_APP_REDIRECT_URI=http://localhost:8000/oauth/callback
+AUTHGEAR_POST_LOGOUT_REDIRECT_URI=http://localhost:8000/
 ```
 
 {% hint style="info" %}
@@ -254,6 +285,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Provider\GenericProvider;
+use League\OAuth2\Client\Token\AccessToken;
 
 class OAuthController extends Controller
 {
@@ -313,7 +345,7 @@ Because Authgear is now the only identity provider, you no longer need Breeze's 
 The Breeze profile page still links to the routes you removed, so it fails with a `Route [verification.send] not defined` error. Update it to match the example app:
 
 * In `resources/views/profile/edit.blade.php`, remove the `@include('profile.partials.update-password-form')` block.
-* In `resources/views/profile/partials/update-profile-information-form.blade.php`, remove the `send-verification` form and the "Your email address is unverified" block.
+* In `resources/views/profile/partials/update-profile-information-form.blade.php`, remove the `send-verification` form and the "Your email address is unverified" block. Remove `required` from the email input too, and in `app/Http/Requests/ProfileUpdateRequest.php` change the email rule's `'required'` to `'nullable'`, so users without an email can still save their profile.
 * Users who sign in through Authgear don't know their local password. In `ProfileController::destroy()`, remove the `current_password` validation. In `resources/views/profile/partials/delete-user-form.blade.php`, remove the password field. See the [example app](https://github.com/authgear/authgear-example-laravel/blob/main/resources/views/profile/partials/delete-user-form.blade.php) for the result.
 
 At this point, visiting `/login` should redirect to the Authgear authorization page.
@@ -362,6 +394,10 @@ public function handleRedirect(Request $request): RedirectResponse
     Auth::guard('web')->login($user);
     $request->session()->regenerate();
 
+    // Keep the tokens server-side for API calls and logout.
+    $request->session()->put('authgear.token', $accessToken->jsonSerialize());
+    $request->session()->put('authgear.id_token', $accessToken->getValues()['id_token'] ?? null);
+
     return redirect()->intended('/dashboard');
 }
 ```
@@ -371,6 +407,7 @@ A few things this method does that protect your app:
 * **Validates `state`.** It compares the returned `state` against the value stored in Step 7 using `hash_equals`. A mismatch rejects the request, which blocks CSRF attacks against the callback.
 * **Reads from the request, not `$_GET`.** Using `$request->query()` keeps the code consistent with the rest of Laravel and testable.
 * **Fails gracefully.** Any error during the token exchange or userinfo call is reported and turned into a friendly redirect, instead of dumping an exception to the browser.
+* **Keeps the tokens on the server.** The access token, refresh token and ID token go into the Laravel session. The example uses `SESSION_DRIVER=database`, so the browser only gets a session ID.
 
 If you dump the `$userInfo` array (`dd($userInfo)`), you'll see the claims Authgear returns:
 
@@ -434,9 +471,32 @@ How this resolves a user:
 2. **Link by email only when verified.** If no local user has this `sub` yet, link to an existing account by email — but only when `email_verified` is `true`. Linking on an unverified email would let an attacker claim someone else's account.
 3. **Otherwise create a new user.** New users get a random local password they never use, since they always sign in through Authgear.
 
-{% hint style="info" %}
-This example doesn't store the access or refresh token in the session, and it doesn't request the `offline_access` scope. The scopes are `openid email profile`. The app reads the user's identity once at login and relies on the Laravel session from then on.
-{% endhint %}
+To call your own API on the user's behalf, add an `accessToken()` helper to `OAuthController`. It returns the stored access token and refreshes it with the refresh token when it has expired. Authgear returns a refresh token because the app requests the `offline_access` scope.
+
+```php
+public static function accessToken(Request $request, GenericProvider $provider): ?string
+{
+    $stored = $request->session()->get('authgear.token');
+    if ($stored === null) {
+        return null;
+    }
+
+    $token = new AccessToken($stored);
+    if ($token->hasExpired()) {
+        $refreshed = $provider->getAccessToken('refresh_token', [
+            'refresh_token' => $token->getRefreshToken(),
+        ]);
+        // Authgear may rotate the refresh token; keep the old one if none is returned.
+        $stored = $refreshed->jsonSerialize() + ['refresh_token' => $token->getRefreshToken()];
+        $request->session()->put('authgear.token', $stored);
+        $token = $refreshed;
+    }
+
+    return $token->getToken();
+}
+```
+
+Send the result as a bearer token, for example `Http::withToken(OAuthController::accessToken($request, $provider))`. If the refresh throws `IdentityProviderException`, the refresh token was revoked or has expired: log the user out and send them to the `login` route.
 
 Find the complete `OAuthController` [here](https://github.com/authgear/authgear-example-laravel/blob/main/app/Http/Controllers/OAuthController.php).
 
@@ -446,31 +506,36 @@ Now run the app, open the landing page, and click the login link. You're redirec
 
 #### Step 10: Logout
 
-To log a user out, clear the local Laravel session and then end the Authgear session so the user is fully signed out. Use the OIDC `end_session` endpoint rather than revoking a token — the app doesn't hold any tokens to revoke.
+To log a user out, clear the local Laravel session and then end the Authgear session with the OIDC `end_session` endpoint, so the user is fully signed out.
 
 Add the `logout()` method to `OAuthController`:
 
 ```php
 public function logout(Request $request): RedirectResponse
 {
+    $idToken = $request->session()->get('authgear.id_token');
+
     Auth::guard('web')->logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
 
-    // If Authgear is configured, end its session too for a full sign-out.
-    if (! empty(config('authgear.project_url'))) {
-        return redirect()->away(config('authgear.end_session_endpoint'));
-    }
+    // End the Authgear session too, then return to the registered post-logout URI.
+    $params = array_filter([
+        'post_logout_redirect_uri' => config('authgear.post_logout_redirect_uri'),
+        'id_token_hint' => $idToken,
+    ]);
 
-    return redirect('/');
+    return redirect()->away(config('authgear.end_session_endpoint').'?'.http_build_query($params));
 }
 ```
+
+`id_token_hint` tells Authgear which session to end, so it logs the user out without asking. `post_logout_redirect_uri` sends the user back to your app afterwards; it must be one of the **Post Logout Redirect URIs** you added in Step 2.
 
 The `POST /logout` route is already wired up in `routes/web.php` from Step 7, so any Breeze logout button that posts to the `logout` route will trigger this method.
 
 #### Verify It Works
 
-The example repo ships a feature test in `tests/Feature/OAuthTest.php` that covers the state check, the code exchange, and account linking. Run the suite to confirm the flow behaves as expected:
+The example repo ships a feature test in `tests/Feature/OAuthTest.php` that covers the state check, the code exchange, account linking, token refresh, and logout. Run the suite to confirm the flow behaves as expected:
 
 ```bash
 php artisan test

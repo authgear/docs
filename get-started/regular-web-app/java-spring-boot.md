@@ -54,6 +54,12 @@ To follow the example in this post, go to the **URIs** section of the **Settings
 http://localhost:8080/login/oauth2/code/authgear
 ```
 
+Under **Post Logout Redirect URIs**, add the page Authgear should send users back to after they log out:
+
+```
+http://localhost:8080/
+```
+
 <figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
 #### Step 3: Choose a Login method
@@ -91,36 +97,47 @@ To create a new Spring Boot 4 application you use the [Spring Initializr](https:
 
 #### Step 2: Configure OIDC authentication with Authgear
 
-Spring Security makes it easy to configure your application for authentication with OIDC providers such as Authgear. We need to add the client credentials to the **application.properties** file with your Authgear provider configuration. You can use the sample below and replace properties with the values from your Authgear app:
+Spring Security makes it easy to configure your application for authentication with OIDC providers such as Authgear. Add your Authgear provider configuration to the **application.properties** file. The values from your Authgear app come from environment variables, so the client secret stays out of the file:
 
 ```properties
-spring.security.oauth2.client.registration.authgear.client-id={your-client-id}
-spring.security.oauth2.client.registration.authgear.client-secret={your-client-secret}
+spring.security.oauth2.client.registration.authgear.client-id=${AUTHGEAR_CLIENT_ID}
+spring.security.oauth2.client.registration.authgear.client-secret=${AUTHGEAR_CLIENT_SECRET}
 spring.security.oauth2.client.registration.authgear.authorization-grant-type=authorization_code
 spring.security.oauth2.client.registration.authgear.scope=openid,offline_access
-spring.security.oauth2.client.registration.authgear.redirect-uri=http://localhost:8080/login/oauth2/code/authgear
-spring.security.oauth2.client.provider.authgear.issuer-uri=https://{DOMAIN}
-
-# To logout from the app
-authgear.oauth2.end-session-endpoint=https://{DOMAIN}/oauth2/end_session
+spring.security.oauth2.client.registration.authgear.redirect-uri={baseUrl}/login/oauth2/code/{registrationId}
+# Spring reads the other endpoints from the issuer's discovery document.
+spring.security.oauth2.client.provider.authgear.issuer-uri=${AUTHGEAR_ENDPOINT}
 ```
 
-Spring reads the other endpoints, such as the token and JWKS endpoints, from the OpenID Connect discovery document of the issuer. Do not add a trailing slash to the `issuer-uri`. It must match the issuer of your Authgear project exactly.
+Spring reads the other endpoints, such as the token and JWKS endpoints, from the OpenID Connect discovery document of the issuer. `AUTHGEAR_ENDPOINT` must match the issuer of your Authgear project exactly, so do not add a trailing slash. Spring fills in `{baseUrl}` and `{registrationId}`, so the redirect URI is `http://localhost:8080/login/oauth2/code/authgear` when you run the app locally. It must match the URI you registered in Step 2 exactly; a trailing slash makes it a different URI.
 
 #### Step 3: Add login to your application
 
 To enable user login with Authgear, create a configuration class with the `@EnableMethodSecurity` annotation and a **SecurityFilterChain** bean:
 
 ```java
+package com.authgear.example.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.web.SecurityFilterChain;
+
+import static org.springframework.security.config.Customizer.withDefaults;
+
 @Configuration
 @EnableMethodSecurity(securedEnabled = true)
 public class SecurityConfig {
 
-    @Value("${authgear.oauth2.end-session-endpoint}")
-    private String endSessionEndpoint;
-
     @Bean
-    public SecurityFilterChain configure(HttpSecurity http) throws Exception {
+    public SecurityFilterChain configure(HttpSecurity http, ClientRegistrationRepository clientRegistrations) throws Exception {
+        // Redirects to Authgear's end_session_endpoint with id_token_hint, then back to the home page.
+        var logoutSuccessHandler = new OidcClientInitiatedLogoutSuccessHandler(clientRegistrations);
+        logoutSuccessHandler.setPostLogoutRedirectUri("{baseUrl}/");
+
         http.authorizeHttpRequests((requests) -> requests
                 // allow anonymous access to the root page
                 .requestMatchers("/").permitAll()
@@ -128,30 +145,80 @@ public class SecurityConfig {
                 .anyRequest().authenticated())
             // enable OAuth2/OIDC
             .oauth2Login(withDefaults())
-            // configure logout handler
-            .logout(logout -> logout
-                .logoutSuccessUrl("/")
-                .addLogoutHandler(oidcLogoutHandler()));
+            // end the Authgear session on logout too
+            .logout(logout -> logout.logoutSuccessHandler(logoutSuccessHandler));
         return http.build();
-    }
-
-    LogoutHandler oidcLogoutHandler() {
-        return (request, response, authentication) -> {
-            try {
-                response.sendRedirect(endSessionEndpoint);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        };
     }
 }
 ```
 
-By default, Spring Security logs the user out on a `POST` request to `/logout`.
+By default, Spring Security logs the user out on a `POST` request to `/logout`. It then ends the Spring session, and `OidcClientInitiatedLogoutSuccessHandler` redirects to Authgear's end session endpoint, which it reads from the discovery document. It sends `id_token_hint`, so Authgear knows which session to end and logs the user out without asking, and `post_logout_redirect_uri` (`http://localhost:8080/` when you run locally), which must be one of the **Post Logout Redirect URIs** you added in Step 2.
 
 #### Step 4: Add the front page
 
-We create a simple home.html page using Thymeleaf templates. When a user opens the page running on http://localhost:8080/, we show the page with buttons for login or logout:
+We create a simple home.html page using Thymeleaf templates. When a user opens the page running on http://localhost:8080/, we show the page with buttons for login or logout. Create `src/main/resources/templates/home.html`:
+
+```html
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Home</title>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body id="samples">
+
+<div class="relative flex min-h-screen flex-col justify-center overflow-hidden bg-gray-50 py-2">
+    <div class="relative bg-white p-8 shadow-xl ring-1 ring-gray-900/5 sm:mx-auto sm:rounded-lg">
+        <div class="mx-auto">
+            <div class="divide-y divide-gray-300/50">
+                <div class="space-y-6 py-8 text-base leading-7 text-gray-600">
+                    <h2 class="text-3xl font-bold">Authentication for Spring Boot App with Authgear and OAuth2</h2>
+                    <div th:unless="${#authorization.expression('isAuthenticated()')}">
+                        <p>Congratulations!</p>
+                        <p>You have just successfully configured and started this example.</p>
+                        <p>This example shows you how to use the <a href="https://www.authgear.com/"
+                                                                    class="text-blue-500">Authgear</a> to add the Authorization Code Flow to your application.</p>
+                        <p>When you click the login button below, you will be redirected to the login page on your Authgear
+                            app. After you authenticate, you will be returned to this application.</p>
+                    </div>
+
+                    <div th:if="${#authorization.expression('isAuthenticated()')}">
+                        <!-- Not every user has an email; sub is always set. -->
+                        <p>Welcome home, <span
+                                th:text="${#authentication.principal.email ?: #authentication.principal.subject}">Back</span>!</p>
+                        <p>You have successfully authenticated against Authgear, and have been redirected back to the login page.</p>
+                    </div>
+                </div>
+                <div class="pt-8 text-base font-semibold leading-7">
+                    <form method="get" th:action="@{/oauth2/authorization/authgear}"
+                          th:unless="${#authorization.expression('isAuthenticated()')}">
+                        <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full leading-6"
+                                type="submit">Login
+                        </button>
+                    </form>
+                    <form method="post" th:action="@{/logout}" sec:authorize="isAuthenticated()"
+                          class="d-flex" style="margin-block-end: inherit">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-full leading-6"
+                                type="submit">Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+```
+
+The login button sends the user to `/oauth2/authorization/authgear`, where Spring starts the login with Authgear. The logout form posts to `/logout` with the CSRF token. A signed-in user is greeted by email, or by their user ID (`sub`) if they have no email.
+
+The page looks like this:
 
 <figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae4b0a99ffe304fc9e50f4_Untitled%20(11).png" alt=""><figcaption></figcaption></figure>
 
@@ -171,7 +238,16 @@ public class HomeController {
 
 #### Step 6: Run the Application
 
-To run the application, you can run `./mvnw spring-boot:run`. Or run from your editor the main ExampleApplication.java file. The sample application will be available at http://localhost:8080/.
+Set the values from your Authgear app as environment variables, then run the application with the Maven wrapper:
+
+```sh
+export AUTHGEAR_ENDPOINT=https://myapp.authgear.cloud  # no trailing slash
+export AUTHGEAR_CLIENT_ID=<client id>
+export AUTHGEAR_CLIENT_SECRET=<client secret>
+./mvnw spring-boot:run
+```
+
+You can also run the main ExampleApplication.java file from your editor, with the same environment variables. The sample application will be available at http://localhost:8080/.
 
 <figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae61c4c93bc48ef731785f_Untitled%20(13).png" alt=""><figcaption></figcaption></figure>
 
@@ -187,7 +263,7 @@ And log into your new account, you will be redirected back to the home page:
 
 <figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae61eb29d7e0cb537f5f01_Untitled%20(16).png" alt=""><figcaption></figcaption></figure>
 
-You have successfully configured a Spring Boot application to use Authgear for authentication. Now users can sign up for a new account, log in, and log out. The full source code of the examples can be found [on GitHub](https://github.com/Boburmirzo/authgear-spring-oauth2-example).
+You have successfully configured a Spring Boot application to use Authgear for authentication. Now users can sign up for a new account, log in, and log out. The full source code of the example can be found [on GitHub](https://github.com/authgear/authgear-example-spring).
 
 ### Next steps
 

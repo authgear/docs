@@ -46,7 +46,7 @@ Every application in Authgear has a unique client ID that the Flask app uses to 
 
 An **Authorized Redirect URI** of your application is the URL that Authgear will redirect to after the user has authenticated in the Authgear to complete the authentication process. In our case, the Flask app runs at [http://localhost:3000](http://localhost:3000) and receives the user at its `/callback` route.
 
-On the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:3000/callback`. Then click **Save**. If this URI is not set, users will not be returned to your application after they log in.
+On the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:3000/callback`. If this URI is not set, users will not be returned to your application after they log in. Under **Post Logout Redirect URIs**, add `http://localhost:3000/` so Authgear can send users back to the home page after they log out. Then click **Save**.
 
 <figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
@@ -69,6 +69,8 @@ flask==3.1.3
 python-dotenv==1.2.4
 authlib==1.10.0
 requests==2.34.2
+flask-session==0.8.0
+cachelib==0.17.2
 ```
 
 Run `pip install -r requirements.txt` from your command-line interface to make these dependencies available to the Python project.
@@ -80,14 +82,16 @@ Create a `server.py` file in the project directory that contains application log
 ```python
 import json
 from os import environ as env
-from urllib.parse import quote_plus, urlencode
+from urllib.parse import urlencode
 
 from authlib.integrations.flask_client import OAuth
+from cachelib.file import FileSystemCache
 from dotenv import find_dotenv, load_dotenv
 from flask import Flask, redirect, render_template, session, url_for
+from flask_session import Session
 ```
 
-Create a `.env` file in the project directory with the values from Part 1. Set `AUTHGEAR_DOMAIN` to your Authgear endpoint, including `https://`. `APP_SECRET_KEY` can be any random string. Flask uses it to sign the session cookie.
+Create a `.env` file in the project directory with the values from Part 1. Set `AUTHGEAR_DOMAIN` to your Authgear endpoint, including `https://`. `APP_SECRET_KEY` can be any random string. Flask uses it to sign the session cookie; generate one with `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 
 ```
 AUTHGEAR_CLIENT_ID=<CLIENT_ID>
@@ -107,9 +111,29 @@ app = Flask(__name__)
 app.secret_key = env.get("APP_SECRET_KEY")
 ```
 
-Configure Authlib to handle the application's authentication with Authgear based on OIDC:
+The session will hold the user's access, refresh and ID tokens. Flask's default session is a signed cookie that is not encrypted, so the browser could read the tokens in it. Store the session on the server with Flask-Session instead. The browser then gets only a random session ID:
 
 ```python
+# Keep the session, and the tokens in it, on the server. The browser only
+# gets a random session ID, so it cannot read the tokens.
+app.config.update(
+    SESSION_TYPE="cachelib",
+    SESSION_CACHELIB=FileSystemCache(cache_dir="flask_session", threshold=500),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
+Session(app)
+```
+
+This stores sessions in a `flask_session` folder, which works for a single server. If you run several servers, use a shared store such as Redis.
+
+Configure Authlib to handle the application's authentication with Authgear based on OIDC. `fetch_token` and `update_token` tell Authlib where the user's token is stored, so it can read it and save a refreshed one:
+
+```python
+def save_token(token, refresh_token=None, access_token=None):
+    session["token"] = token
+
+
 oauth = OAuth(app)
 
 oauth.register(
@@ -120,6 +144,10 @@ oauth.register(
         "scope": "openid offline_access",
     },
     server_metadata_url=f'{env.get("AUTHGEAR_DOMAIN")}/.well-known/openid-configuration',
+    # Authlib reads the stored token, refreshes it when it is about to expire,
+    # and calls update_token so the refreshed token is saved.
+    fetch_token=lambda: session.get("token"),
+    update_token=save_token,
 )
 ```
 
@@ -141,7 +169,9 @@ Once users complete the login process using Authgear, they will be redirected ba
 @app.route("/callback", methods=["GET", "POST"])
 def callback():
     token = oauth.authgear.authorize_access_token()
-    session["user"] = token
+    save_token(token)
+    # Claims from the ID token, which Authlib has already validated.
+    session["user"] = token["userinfo"]
     return redirect("/")
 ```
 
@@ -149,17 +179,35 @@ def callback():
 
 Calling the `authorize_access_token()` method of the Flask Authlib package will include a refresh token in the token response, provided your Flask application has `offline_access` as one of the OAuth 2.0 scopes.
 
-Authlib will also use the refresh token to obtain a new access token automatically when the current access token has expired.
+When you call an API through `oauth.authgear` (for example `oauth.authgear.get(...)`), Authlib reads the token with `fetch_token`. If the access token expires within 60 seconds, Authlib first gets a new one with the refresh token and passes it to `update_token`. Authlib does not store the refreshed token itself: without `update_token`, the new token is lost and every later request refreshes again.
+
+The `/user` route uses the stored token to call Authgear's UserInfo endpoint:
+
+```python
+@app.route("/user")
+def user():
+    if "token" not in session:
+        return redirect("/login")
+    response = oauth.authgear.get(env.get("AUTHGEAR_DOMAIN") + "/oauth2/userinfo")
+    profile = response.json()
+    return json.dumps(profile, indent=4)
+```
 
 **Logout**
 
-The route `/logout` manages the user's logout process from the application. It clears the user's session within the app and momentarily redirects to Authgear's logout endpoint to guarantee a thorough session clearance. After this, users are navigated back to your home route (which we'll discuss shortly).
+The route `/logout` manages the user's logout process from the application. It clears the user's session within the app, then redirects to Authgear's end session endpoint to end the Authgear session too. `id_token_hint` tells Authgear which session to end, so it logs the user out without asking. Authgear then sends users back to `post_logout_redirect_uri`, your home route (which we'll discuss shortly). It must be one of the **Post Logout Redirect URIs** you added in Part 1.
 
 ```python
 @app.route("/logout")
 def logout():
+    id_token = session.get("token", {}).get("id_token")
     session.clear()
-    return redirect(env.get("AUTHGEAR_DOMAIN") + "/oauth2/end_session")
+    # End the Authgear session too, then come back to the home page.
+    params = {"post_logout_redirect_uri": url_for("home", _external=True)}
+    if id_token:
+        params["id_token_hint"] = id_token
+    end_session = oauth.authgear.load_server_metadata()["end_session_endpoint"]
+    return redirect(f"{end_session}?{urlencode(params)}")
 ```
 
 The home route will either display the details of a logged-in user or provide an option for visitors to sign in.
@@ -167,10 +215,11 @@ The home route will either display the details of a logged-in user or provide an
 ```python
 @app.route("/")
 def home():
+    user = session.get("user")
     return render_template(
         "home.html",
-        session=session.get("user"),
-        pretty=json.dumps(session.get("user"), indent=4),
+        user=user,
+        pretty=json.dumps(user, indent=4),
     )
 ```
 
@@ -185,6 +234,7 @@ if __name__ == "__main__":
 
 Create a new sub-directory in the project folder named `templates`, and create a file `home.html`.
 
+{% raw %}
 ```html
 <html>
   <head>
@@ -192,8 +242,9 @@ Create a new sub-directory in the project folder named `templates`, and create a
     <title>Authgear Flask Login Example</title>
   </head>
   <body>
-    {% if session %}
-    <h1>Welcome {{session.userinfo.name}}!</h1>
+    {% if user %}
+    <h1>Welcome {{ user.email or user.sub }}!</h1>
+    <p><a href="/user" id="qsUserBtn">Get UserInfo</a></p>
     <p><a href="/logout" id="qsLogoutBtn">Logout</a></p>
     <div><pre>{{pretty}}</pre></div>
     {% else %}
@@ -203,6 +254,9 @@ Create a new sub-directory in the project folder named `templates`, and create a
   </body>
 </html>
 ```
+{% endraw %}
+
+The page shows the user's email, or their user ID (`sub`) when they have no email, followed by the ID token claims.
 
 #### Step 5: Run the application
 
