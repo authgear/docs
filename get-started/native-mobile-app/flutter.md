@@ -7,7 +7,7 @@ description: How to integrate with a Flutter app
 This guide provides instructions on integrating Authgear with a Flutter app. Supported platforms include:
 
 * Flutter 3.50.0 or higher
-* iOS 13 or later (Xcode 27 needs a deployment target of iOS 15 or later)
+* iOS 15 or later
 * Android minimum SDK 30 (Android 11 or later)
 
 Follow this guide to add Authgear to your Flutter app in 🕐 10 minutes.

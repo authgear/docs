@@ -30,17 +30,11 @@ From the Project listing, create a new Project or select an existing Project. Af
 
 ### **Step 1: Create an application in Authgear Portal**
 
-Go to **Applications** on the left menu bar.
+Go to **Applications** > **Client Applications** on the left menu bar, then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-nav-applications.png" alt=""><figcaption><p>authgear navigate to applications</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption></figcaption></figure>
 
-You'll see the "**New Application**" page, or Click **⊕Add Application** in the top tool bar.
-
-Input the name of your application and select **Native App** as the application type. Click "**Save**".
-
-On the next screen, you will see a list of guides that can help you with setting up, click "**Next**" to continue.
-
-![Create an application](../../.gitbook/assets/authgear-new-app-native-2.png)
+On the **New Application** page, enter a **Name** for your application. Under **Mobile · Desktop**, select **React Native**, then click **Create application**.
 
 ### **Step 2: Configure the application**
 
@@ -52,11 +46,9 @@ com.authgear.example.rn://host/path
 
 For further instruction on setting up custom URI scheme in React Native, see [https://reactnative.dev/docs/linking](https://reactnative.dev/docs/linking)
 
-Now head back to Authgear Portal, and add the URI that you have defined (`com.authgear.example.rn://host/path` for this example) as an **Authorized Redirect URI**.
+Your new application opens on the **Quick Start** tab. Under **Set Authorized Redirect URI**, the Portal shows `com.authgear.example.rn://host/path`, the same Redirect URI this guide uses. Click **Add to Authorized Redirect URIs**. If your app uses a different Redirect URI, add it on the **Settings** tab under **Authorized Redirect URIs** instead.
 
-Click "**Save**" and note the **Client ID** and **Endpoint** for your Authgear client application. You can also obtain it again from the **Applications** list later.
-
-![set redirect URI](../../.gitbook/assets/authgear-uri-rn.png)
+Under **Update Environment Variables**, note the **Client ID** and **Endpoint** of your application. You will use them in place of `<CLIENT_ID>` and `<AUTHGEAR_ENDPOINT>` later. You can also find the Client ID again in the Client Applications list.
 
 ## Add User Authentication to React Native App using Authgear SDK
 
@@ -107,7 +99,7 @@ const [sessionState, setSessionState] = useState<SessionState | null>(() => {
   return authgear.sessionState;
 });
 
-const loggedIn = sessionState === "AUTHENTICATED";
+const loggedIn = sessionState === SessionState.Authenticated;
 const delegate = useMemo(() => {
   const d = {
     onSessionStateChange: (
@@ -132,7 +124,7 @@ const postConfigure = useCallback(async () => {
   const sessionState = authgear.sessionState;
 
   // if user has an existing session, call SDK fetchUserInfo method to get the user's info and refresh access token when necessary
-  if (sessionState === "AUTHENTICATED") {
+  if (sessionState === SessionState.Authenticated) {
     await authgear.fetchUserInfo();
   }
 }, []);
@@ -239,7 +231,7 @@ function App(): React.JSX.Element {
     return authgear.sessionState;
   });
 
-  const loggedIn = sessionState === 'AUTHENTICATED';
+  const loggedIn = sessionState === SessionState.Authenticated;
   const delegate = useMemo(() => {
     const d = {
       onSessionStateChange: (
@@ -264,7 +256,7 @@ function App(): React.JSX.Element {
     const sessionState = authgear.sessionState;
 
     // if user has an existing session, call SDK fetchUserInfo method to get the user's info and refresh access token when necessary
-    if (sessionState === 'AUTHENTICATED') {
+    if (sessionState === SessionState.Authenticated) {
       await authgear.fetchUserInfo();
     }
   }, []);
@@ -552,14 +544,14 @@ Now run your app and you should be able to access the User Settings page when yo
 
 When you start launching the application. You may want to know if the user has logged in. (e.g. Show users the login page if they haven't logged in).
 
-The `sessionState` reflects the user logged-in state in the SDK local state. That means even if the `sessionState` is `AUTHENTICATED`, the session may be invalid if it is revoked remotely. Hence, after initializing the Authgear SDK, call `fetchUserInfo` to update the `sessionState` as soon as it is proper to do so. We demonstrated this in our example app using the `postConfigure()` method.
+The `sessionState` reflects the user logged-in state in the SDK local state. That means even if the `sessionState` is `SessionState.Authenticated`, the session may be invalid if it is revoked remotely. Hence, after initializing the Authgear SDK, call `fetchUserInfo` to update the `sessionState` as soon as it is proper to do so. We demonstrated this in our example app using the `postConfigure()` method.
 
 ```javascript
 // After authgear.configure, it only reflect SDK local state.
-// value can be NO_SESSION or AUTHENTICATED
+// value can be SessionState.NoSession or SessionState.Authenticated
 let sessionState = authgear.sessionState;
 
-if (sessionState === "AUTHENTICATED") {
+if (sessionState === SessionState.Authenticated) {
     authgear
         .fetchUserInfo()
         .then((userInfo) => {
@@ -567,12 +559,12 @@ if (sessionState === "AUTHENTICATED") {
         })
         .catch((e) => {
             // sessionState is now up to date
-            // it will change to NO_SESSION if the session is invalid
+            // it will change to SessionState.NoSession if the session is invalid
         });
 }
 ```
 
-The value of `sessionState` can be `UNKNOWN`, `NO_SESSION` or `AUTHENTICATED`. Initially, the `sessionState` is `UNKNOWN`. After a call to `authgear.configure()`, the session state would become `AUTHENTICATED` if a previous session was found, or `NO_SESSION` if such session was not found.
+The value of `sessionState` can be `SessionState.Unknown`, `SessionState.NoSession` or `SessionState.Authenticated`. Initially, the `sessionState` is `SessionState.Unknown`. After a call to `authgear.configure()`, the session state would become `SessionState.Authenticated` if a previous session was found, or `SessionState.NoSession` if such session was not found.
 
 #### Using the Access Token in HTTP Requests
 
