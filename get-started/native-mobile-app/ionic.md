@@ -10,10 +10,10 @@ In this post, you'll learn how to use Authgear with your Ionic project using the
 You can find the full code for the demo app for this tutorial in [this Github repo](https://github.com/authgear/authgear-example-ionic)
 {% endhint %}
 
-The following are the minimum versions of Android and iOS your native app can target based on the requirement of Capacitor v7:
+The Authgear Capacitor SDK supports Capacitor 6, 7 and 8. This guide uses Capacitor 8, which needs the following minimum versions:
 
-* iOS 14
-* Android 6 (API level 23)
+* iOS 15
+* Android 7 (API level 24)
 
 ### Objectives (What we'll build)
 
@@ -31,9 +31,9 @@ The final UI for the app we'll build should look like this:
 
 To follow this guide seamlessly, make sure to have the following:
 
-* Node.js installed on your local machine
-* Android Studio (for building the Android client of your application)
-* Xcode (for building the iOS client of your application)
+* Node.js 22 or later installed on your local machine
+* Android Studio Otter (2025.2.1) or later, for building the Android client of your application
+* Xcode 26 or later, for building the iOS client of your application
 * An Authgear account. You can sign up for one for free [here](https://www.authgear.com/).
 * Any code editor (VS Code, Sublime, etc)
 
@@ -79,7 +79,7 @@ For this tutorial, we'll be implementing an Ionic app using React.
 Before you can create an Ionic project, install the Ionic CLI on your computer by running the following command in Terminal or Command Prompt:
 
 ```sh
-npm install -g @ionic/cli native-run cordova-res
+npm install -g @ionic/cli
 ```
 
 Now create a new Ionic project by running the following command:
@@ -90,7 +90,14 @@ ionic start authgear-ionic-example --type=react --capacitor
 
 After running the above command, follow the wizard to create a new **blank project**.
 
-Next, open your new project in a code editor and update for `appId` in **capacitor.config.ts** to the following value:
+`ionic start` installs the latest version of Capacitor, which can be newer than the Authgear SDK supports. Run the following commands from your project's root folder to install Capacitor 8:
+
+```sh
+npm i @capacitor/core@8 @capacitor/app@8 @capacitor/haptics@8 @capacitor/keyboard@8 @capacitor/status-bar@8
+npm i -D @capacitor/cli@8
+```
+
+Next, open your new project in a code editor and update `appId` in **capacitor.config.ts** (or **capacitor.config.json**) to the following value:
 
 ```typescript
 appId: 'com.authgear.example.capacitor',
@@ -113,7 +120,7 @@ Finally, create the Android and iOS projects for your app by running the followi
 First, install the Android and iOS platforms:
 
 ```sh
-npm i @capacitor/android @capacitor/ios
+npm i @capacitor/android@8 @capacitor/ios@8
 ```
 
 Then, create the projects:
@@ -122,6 +129,10 @@ Then, create the projects:
 npx cap add android
 npx cap add ios
 ```
+
+{% hint style="info" %}
+Capacitor 8 creates the iOS project with Swift Package Manager, as the example app uses. You don't need CocoaPods or `pod install`. `npx cap sync` keeps the Swift packages up to date. The Authgear SDK also works with CocoaPods. To use CocoaPods, run `npx cap add ios --packagemanager CocoaPods` instead.
+{% endhint %}
 
 ### Step 2: Install Authgear SDK
 
@@ -166,11 +177,10 @@ Because Ionic apps can run on the web and native mobile platforms, we had to imp
 Next, add the following constants to **Home.tsx** just below the last import statements:
 
 ```typescript
-const CLIENT_ID = "<ClIENT_ID>";
+const CLIENT_ID = "<CLIENT_ID>";
 const ENDPOINT = "<AUTHGEAR_ENDPOINT>";
 const REDIRECT_URI_WEB_AUTHENTICATE = "http://localhost:8100/oauth-redirect";
 const REDIRECT_URI_CAPACITOR = "com.authgear.example.capacitor://host/path";
-const REDIRECT_URI_WEB_REAUTH = "http://localhost:8100/reauth-redirect";
 ```
 
 Update the values for the constants (`CLIENT_ID`, `ENDPOINT`) to the correct values from your client application's configuration page in the Authgear Portal.
@@ -217,7 +227,7 @@ function AuthenticationScreen() {
     return d;
   }, [setSessionState]);
   
-    useEffect(() => {
+  useEffect(() => {
     if (isPlatformWeb()) {
       authgearWeb.delegate = delegate;
     } else {
@@ -446,7 +456,7 @@ import authgearCapacitor, {
 } from "@authgear/capacitor";
 import "./Home.css";
 
-const CLIENT_ID = <ClIENT_ID>";
+const CLIENT_ID = "<CLIENT_ID>";
 const ENDPOINT = "<AUTHGEAR_ENDPOINT>";
 const REDIRECT_URI_WEB_AUTHENTICATE = "http://localhost:8100/oauth-redirect";
 const REDIRECT_URI_CAPACITOR = "com.authgear.example.capacitor://host/path";
@@ -626,7 +636,7 @@ export default function OAuthRedirect() {
   const router = useIonRouter();
 
   const finishAuthentication = useCallback(async () => {
-    const CLIENT_ID = "<ClIENT_ID>";
+    const CLIENT_ID = "<CLIENT_ID>";
     const ENDPOINT = "<AUTHGEAR_ENDPOINT>";
 
     try {
@@ -782,7 +792,7 @@ const onClickFetchUserInfo = useCallback(
 
 Authgear provides a default User Settings page where your users can view details about their profile and change details or security settings like their password.
 
-To allow users to open the settings page from your app, first add a **User Settings** button to you r `AuthenticationScreen` component just below the **Fetch User Info** button:
+To allow users to open the settings page from your app, first add a **User Settings** button to your `AuthenticationScreen` component just below the **Fetch User Info** button:
 
 ```tsx
 <IonButton
@@ -819,7 +829,7 @@ const onClickUserSettings = useCallback(
 
     openUserSettings();
   },
-  [logout]
+  [openUserSettings]
 );
 ```
 
