@@ -22,23 +22,23 @@ After that, we will need to create an Application in the Project Portal.
 
 ### Create an application in the Portal
 
-To create a client application, go to **Applications** on the left menu bar in the Authgear Portal.
+In the Authgear Portal, go to **Applications** > **Client Applications** on the left menu bar. Then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-nav-applications.png" alt="" width="375"><figcaption><p>portal navigate to applications</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt=""><figcaption><p>The Client Applications page in the Portal</p></figcaption></figure>
 
-Next, click **⊕Add Application** in the top toolbar.
+On the **New Application** page, enter a **Name** for your application, e.g. "My App". Select the **React** card, then click **Create application** at the bottom of the page.
 
-Enter the name of your application, e.g. "MyAwesomeApp", then select **Single Page Application** as the Application Type. Click the **Save** button to create the application.
+<figure><img src="../../.gitbook/assets/portal-new-app-react.jpg" alt=""><figcaption><p>Create a React application</p></figcaption></figure>
 
-### Configure Authorize Redirect URI
+### Configure Authorized Redirect URI
 
-The **Authorized Redirect URI** is a URL in you application where the user will be redirected to after login with Authgear. In this path, make a **finish authentication** call to complete the login process.
+The **Authorized Redirect URI** is a URL in your application where the user will be redirected to after login with Authgear. In this path, make a **finish authentication** call to complete the login process.
 
-Go to the URI section of the Authgear client application you just created and add a new **Authorized Redirect URI**. For this tutorial, add `http://localhost:4000/auth-redirect` to Authorize Redirect URIs.
+The Portal opens the **Quick Start** tab of the new application. Under **Set Authorized Redirect URI**, click **Add to Authorized Redirect URIs** to authorize `http://localhost:4000/auth-redirect`, the redirect URI this tutorial uses. The badge changes to **Authorized**.
 
-Click **Save** to keep all client app configuration changes before proceeding to the next steps.
+The **Update Environment Variables** step on the same tab shows your client ID and Authgear endpoint. You will use them in [Step 2](react.md#step-2-install-authgear-sdk-to-the-project).
 
-<figure><img src="../../.gitbook/assets/image (39).png" alt="" width="375"><figcaption><p>Configure Authorized Redirect URIs</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-quick-start-react.jpg" alt=""><figcaption><p>Authorize the redirect URI and find your client ID and endpoint</p></figcaption></figure>
 
 ## Add Authgear to React App
 
@@ -65,7 +65,7 @@ npm install
 
 #### Change port
 
-In the `package.json` file, update the value of `dev` field in the `script.dev` section to:
+In the `package.json` file, update the `dev` script in the `scripts` section to:
 
 ```
 "dev": "vite --port 4000",
@@ -123,7 +123,7 @@ init().catch((e) => {
 });
 ```
 
-The Authgear container instance takes `endpoint` and `clientID` as parameters. They can be obtained from the configuration page for the application created in [#setup-application-in-authgear](react.md#setup-application-in-authgear "mention"). Create a `.env` file in the root directory of your project and add your Authgear client application configuration using the following fields:
+The Authgear container instance takes `endpoint` and `clientID` as parameters. Copy them from the **Update Environment Variables** step on the **Quick Start** tab of the application you created in [#setup-application-in-authgear](react.md#setup-application-in-authgear "mention"). Create a `.env` file in the root directory of your project and add your Authgear client application configuration using the following fields:
 
 ```properties
 VITE_AUTHGEAR_CLIENT_ID=<CLIENT_ID>
@@ -248,7 +248,7 @@ export default AuthRedirect;
 ```
 
 {% hint style="info" %}
-Since in React 18 and later, useEffect will be fired twice in development mode, we need to implement a [cleanup function](https://beta.reactjs.org/learn/synchronizing-with-effects#how-to-handle-the-effect-firing-twice-in-development) to stop it from firing twice. We will use an `useRef` Hook to stop the user token from being sent twice to the Authgear Endpoint.
+Since in React 18 and later, useEffect will be fired twice in development mode, we need to implement a [cleanup function](https://react.dev/learn/synchronizing-with-effects#how-to-handle-the-effect-firing-twice-in-development) to stop it from firing twice. We will use an `useRef` Hook to stop the user token from being sent twice to the Authgear Endpoint.
 
 Without a cleanup function, an`useEffect`Hook will be fired twice and hence `finishAuthentication()` will send the token back to Authgear Endpoint for two times, which the second one will result in "Invalid Token" error since the token can only be used once.
 {% endhint %}
@@ -302,7 +302,7 @@ First, we will import the Authgear dependency and the React Hook that we will us
 
 ```tsx
 // src/Home.tsx
-import React, { useEffect, useState, useCallback, useContext } from 'react';
+import React, { useCallback } from 'react';
 import authgear, { PromptOption } from '@authgear/web';
 
 const Home: React.FC = () => {
@@ -316,8 +316,9 @@ const Home: React.FC = () => {
         () => {
           // started authentication, user should be redirected to Authgear
         },
-        err => {
+        (err) => {
           // failed to start authentication
+          console.error(err);
         }
       );
   }, []);
@@ -381,7 +382,7 @@ const Home: React.FC = () => {
   const startLogin = useCallback(() => {
     authgear
       .startAuthentication({
-        redirectURI: "http://localhost:4000/auth-redirect",
+        redirectURI: import.meta.env.VITE_AUTHGEAR_REDIRECT_URL,
         prompt: PromptOption.Login,
       })
       .then(
@@ -390,6 +391,7 @@ const Home: React.FC = () => {
         },
         (err) => {
           // failed to start authentication
+          console.error(err);
         }
       );
   }, []);
@@ -468,7 +470,7 @@ Run the app again, we can now log out by clicking the Logout button.
 
 Authgear provides a built-in UI for the users to set their attributes and change security settings.
 
-Use the `openURL` function to open the settings page at `<your_app_endpoint>/settings`
+Use the `open` function with `Page.Settings` to open the settings page at `<your_app_endpoint>/settings`.
 
 In `Home.tsx` Add a conditional link to the existing elements.
 
@@ -525,7 +527,7 @@ const Home: React.FC = () => {
   const startLogin = useCallback(() => {
     authgear
       .startAuthentication({
-        redirectURI: "http://localhost:4000/auth-redirect",
+        redirectURI: import.meta.env.VITE_AUTHGEAR_REDIRECT_URL,
         prompt: PromptOption.Login,
       })
       .then(
