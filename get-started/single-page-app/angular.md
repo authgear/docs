@@ -53,7 +53,7 @@ The Redirect URI is a URL in your application where the user will be redirected 
 
 The Portal opens the **Quick Start** tab of the new application. Under **Set Authorized Redirect URI**, click **Add to Authorized Redirect URIs** to authorize `http://localhost:4000/auth-redirect`, the redirect URI this tutorial uses. The badge changes to **Authorized**.
 
-The **Update Environment Variables** step on the same tab shows your client ID and Authgear endpoint. This tutorial puts them directly in the code in [Step 2](angular.md#step-2-install-authgear-sdk-to-the-project), so you don't need the `.env` file.
+The **Update Environment Variables** step on the same tab shows your client ID and Authgear endpoint. You will put them in an environment file in [Step 2](angular.md#step-2-install-authgear-sdk-to-the-project).
 
 ![Authorize the redirect URI and find your client ID and endpoint](../../.gitbook/assets/portal-quick-start-angular.jpg)
 
@@ -132,6 +132,23 @@ npm install --save-exact @authgear/web
 
 Authgear must be configured **before** any other SDK call (for example `finishAuthentication()` or `fetchUserInfo()`), and configuration is asynchronous. The cleanest way to guarantee this in Angular is to run `authgear.configure()` during app initialization, so the app only renders after Authgear is ready.
 
+Angular has no runtime environment variables, so keep the Authgear values in `src/environments/environment.ts`. They are inlined into the browser bundle at build time, so they must be public values; never put secrets here.
+
+```typescript
+// src/environments/environment.ts
+export const environment = {
+  authgearEndpoint: '<your_app_endpoint>',
+  authgearClientID: '<your_client_id>',
+  authgearRedirectURI: 'http://localhost:4000/auth-redirect',
+};
+```
+
+Copy the endpoint and client ID from the **Update Environment Variables** step on the **Quick Start** tab of the application you created in [#setup-application-in-authgear](angular.md#setup-application-in-authgear "mention"). The redirect URI must be one of the application's **Authorized Redirect URIs**; use your production URL when you deploy.
+
+{% hint style="info" %}
+The sample project generates this file from a `.env` file with `NG_APP_AUTHGEAR_ENDPOINT`, `NG_APP_AUTHGEAR_CLIENT_ID` and `NG_APP_AUTHGEAR_REDIRECT_URL`. A script runs before `npm start`, `npm run build` and `npm test` and writes the values into `src/environments/environment.ts`.
+{% endhint %}
+
 In `src/app/app.config.ts`, register an app initializer that calls `configure`:
 
 ```typescript
@@ -145,6 +162,7 @@ import { provideRouter } from '@angular/router';
 import authgear from '@authgear/web';
 
 import { routes } from './app.routes';
+import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -156,8 +174,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(async () => {
       try {
         await authgear.configure({
-          endpoint: '<your_app_endpoint>',
-          clientID: '<your_client_id>',
+          endpoint: environment.authgearEndpoint,
+          clientID: environment.authgearClientID,
           sessionType: 'refresh_token',
         });
       } catch (e) {
@@ -169,8 +187,6 @@ export const appConfig: ApplicationConfig = {
   ],
 };
 ```
-
-The Authgear container instance takes `endpoint` and `clientID` as parameters. Copy them from the **Update Environment Variables** step on the **Quick Start** tab of the application you created in [#setup-application-in-authgear](angular.md#setup-application-in-authgear "mention").
 
 Because the initializer is awaited, by the time any route renders Authgear is ready to use.
 
@@ -217,6 +233,7 @@ The `onSessionStateChange` delegate fires while `configure()` runs, so the `User
 import { inject, provideAppInitializer } from '@angular/core';
 import authgear from '@authgear/web';
 import { UserService } from './services/user.service';
+import { environment } from '../environments/environment';
 
 // ...
 
@@ -226,8 +243,8 @@ import { UserService } from './services/user.service';
       inject(UserService);
       try {
         await authgear.configure({
-          endpoint: '<your_app_endpoint>',
-          clientID: '<your_client_id>',
+          endpoint: environment.authgearEndpoint,
+          clientID: environment.authgearClientID,
           sessionType: 'refresh_token',
         });
       } catch (e) {
@@ -356,6 +373,7 @@ First we will import the Authgear dependency and inject the UserService in `home
 import { Component, inject } from '@angular/core';
 import { UserService } from '../services/user.service';
 import authgear, { PromptOption } from '@authgear/web';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-home',
@@ -368,7 +386,7 @@ export class HomeComponent {
   startLogin(): void {
     authgear
       .startAuthentication({
-        redirectURI: 'http://localhost:4000/auth-redirect',
+        redirectURI: environment.authgearRedirectURI,
         prompt: PromptOption.Login,
       })
       .then(
@@ -414,6 +432,7 @@ Make use of `isLoggedIn` from the `UserService` to control the components on the
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { UserService } from '../services/user.service';
 import authgear, { PromptOption } from '@authgear/web';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-home',
@@ -447,7 +466,7 @@ export class HomeComponent implements OnInit {
   startLogin(): void {
     authgear
       .startAuthentication({
-        redirectURI: 'http://localhost:4000/auth-redirect',
+        redirectURI: environment.authgearRedirectURI,
         prompt: PromptOption.Login,
       })
       .then(
@@ -558,6 +577,7 @@ This the resulting `home.component.ts`:
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { UserService } from '../services/user.service';
 import authgear, { Page, PromptOption } from '@authgear/web';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-home',
@@ -591,7 +611,7 @@ export class HomeComponent implements OnInit {
   startLogin(): void {
     authgear
       .startAuthentication({
-        redirectURI: 'http://localhost:4000/auth-redirect',
+        redirectURI: environment.authgearRedirectURI,
         prompt: PromptOption.Login,
       })
       .then(
