@@ -49,14 +49,10 @@ cd my-api
 
 #### Step 2: Install the Authgear SDK
 
-```bash
-npm install @authgear/nestjs
-```
-
-This also installs `@nestjs/config`, which we use to read configuration from the environment:
+Install the SDK, and `@nestjs/config` to read configuration from the environment:
 
 ```bash
-npm install @nestjs/config
+npm install @authgear/nestjs @nestjs/config
 ```
 
 #### Step 3: Configure Environment Variables
