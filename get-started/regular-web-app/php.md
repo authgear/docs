@@ -16,7 +16,7 @@ At the end of this post, you'll learn the following:
 * How to sign in with Authgear from a PHP app
 * How to request user info from Authgear
 * How to use a refresh token
-* And finally how to log users out and revoke access tokens.
+* And finally how to log users out, revoke the refresh token and end the Authgear session.
 
 ### Prerequisites
 
@@ -64,6 +64,8 @@ The **Settings** tab also lists the endpoints and the Authorized Redirect URIs.
 The Authorized Redirect URIs section contains a link to the page you want Authgear to redirect users to after login.
 
 On the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with a page on your application, then click **Save**. For our example PHP application the value will be `http://localhost` because we plan to test run it offline using XAMPP. Also, try to note this value down as we'll be using it in later steps.
+
+Under **Post Logout Redirect URIs**, add the page Authgear should send users back to after they log out. For our example, add `http://localhost` here too.
 
 <figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
@@ -125,6 +127,7 @@ $appUrl = "PLACE_YOUR_PROJECT_URL_HERE";
 $clientID = "PLACE_YOUR_CLIENT_ID_HERE";
 $clientSecret = "PLACE_YOUR_CLIENT_SECRET_HERE";
 $redirectUri = "PLACE_YOUR_REDIRECT_URI_HERE";
+$postLogoutRedirectUri = "PLACE_YOUR_POST_LOGOUT_REDIRECT_URI_HERE";
 
 $provider = new \League\OAuth2\Client\Provider\GenericProvider([
     'clientId'                => $clientID,    // The client ID assigned to you by the provider (authgear).
@@ -216,6 +219,7 @@ if (isset($_GET['code'])) {
         ]);
         $_SESSION['accessToken'] = $accessToken;
         $_SESSION['refreshToken'] = $accessToken->getRefreshToken(); //store refresh token so that you can use it later
+        $_SESSION['idToken'] = $accessToken->getValues()['id_token'] ?? null; // id_token_hint for logout
     } catch (\League\OAuth2\Client\Provider\Exception\IdentityProviderException $e) {
         // Failed to get the access token or user details.
         exit($e->getMessage());
@@ -225,7 +229,7 @@ if (isset($_GET['code'])) {
 }
 ```
 
-The above code first checks that the `state` in the URL matches the one `login.php` saved in the session, and rejects the request if it does not. Without this check, an attacker could send a victim a link with the attacker's own authorization code and sign the victim in to the attacker's account. It then exchanges the authorization code returned in the redirect for an access token. It then stores the access token in the PHP session so that we can use this token in future requests to protected resources. Finally, it redirects to the home page to remove the used code from the URL.
+The above code first checks that the `state` in the URL matches the one `login.php` saved in the session, and rejects the request if it does not. Without this check, an attacker could send a victim a link with the attacker's own authorization code and sign the victim in to the attacker's account. It then exchanges the authorization code returned in the redirect for an access token. It then stores the access token in the PHP session so that we can use this token in future requests to protected resources, along with the refresh token and the ID token, which we'll use to log out. Finally, it redirects to the home page to remove the used code from the URL.
 
 Now that we have the access token, let's try to get the current user's details. To do that, update the HTML part in index.php like this:
 
@@ -296,15 +300,16 @@ if ($storedAccessToken->hasExpired()) {
 
 #### Step 6: Logout
 
-Authgear provides a token revoke endpoint that you can use to revoke a refresh token and all the access associated with it.
+Logging out takes two steps. First, revoke the refresh token with Authgear's token revoke endpoint, so it can no longer be used. Then end the user's Authgear session with the end session endpoint. Otherwise the next login would sign the user straight back in without asking for credentials.
 
-To use the token revoke endpoint to log users out of your application, create a new `logout.php` file in your project directory then add the following code to the file:
+Create a new `logout.php` file in your project directory then add the following code to the file:
 
 ```php
-<?php 
+<?php
 include "config.php";
 session_start();
-if (isset($_SESSION['accessToken'])) {
+$idToken = $_SESSION['idToken'] ?? null;
+if (isset($_SESSION['refreshToken'])) {
     $options = [];
     $options['headers']['content-type'] = 'application/x-www-form-urlencoded';
     $options['body'] = http_build_query(['token'=>$_SESSION['refreshToken']]);
@@ -314,14 +319,20 @@ if (isset($_SESSION['accessToken'])) {
         $options
     );
     $provider->getResponse($request);
-
-    $_SESSION['accessToken'] = null;
-    $_SESSION['refreshToken'] = null;
 }
-header("Location: /");
+$_SESSION = [];
+session_destroy();
+
+// End the Authgear session too, then return to the post logout redirect URI.
+$params = ['post_logout_redirect_uri' => $postLogoutRedirectUri];
+if ($idToken !== null) {
+    $params['id_token_hint'] = $idToken;
+}
+header('Location: ' . $appUrl . '/oauth2/end_session?' . http_build_query($params));
+exit;
 ```
 
-The above code will revoke your refresh token, delete all the session variables, and redirect to the home page.
+The above code revokes the refresh token and destroys the PHP session. It then redirects to Authgear's end session endpoint. `id_token_hint` tells Authgear which session to end, so it logs the user out without asking. Authgear then redirects back to `post_logout_redirect_uri`, which must be one of the **Post Logout Redirect URIs** you added in Part 1.
 
 ### Summary
 
