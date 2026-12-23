@@ -149,7 +149,7 @@ The content `index.html` is a simple web page that contains some text, a Log in 
 The Web JS SDK is available on a CDN that you can include in any webpage using the following script tag:
 
 ```html
-<script src="https://unpkg.com/@authgear/web@7.2.0/dist/authgear-web.iife.js"></script>
+<script src="https://unpkg.com/@authgear/web@7.3.0/dist/authgear-web.iife.js"></script>
 ```
 
 The Web JS SDK is also available as [an npm package](https://www.npmjs.com/package/@authgear/web). That can be installed using any of the following commands:
@@ -186,7 +186,7 @@ To install the Authgear SDK, add the Authgear SDK CDN \<script> tag to `index.ht
     <p>Welcome to our page!</p>
     <button id="btn-login" disabled="true" onclick="login()">Log in</button>
     <button id="btn-logout" disabled="true" onclick="logout()">Log out</button>
-    <script src="https://unpkg.com/@authgear/web@7.2.0/dist/authgear-web.iife.js"></script>
+    <script src="https://unpkg.com/@authgear/web@7.3.0/dist/authgear-web.iife.js"></script>
   </body>
 </html>
 ```
@@ -252,7 +252,7 @@ Finally, link `app.js` in `index.html` using `<script src="js/app.js"></script>`
   <button id="btn-login" disabled="true" onclick="login()">Log in</button>
   <button id="btn-logout" disabled="true" onclick="logout()">Log out</button>
   <script src="js/app.js"></script>
-  <script src="https://unpkg.com/@authgear/web@7.2.0/dist/authgear-web.iife.js"></script>
+  <script src="https://unpkg.com/@authgear/web@7.3.0/dist/authgear-web.iife.js"></script>
 </body>
 ```
 
