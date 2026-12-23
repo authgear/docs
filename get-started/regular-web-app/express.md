@@ -113,17 +113,22 @@ Once Express and the other dependencies are installed, create a new `app.js` fil
 
 ```javascript
 //app.js
+const crypto = require("node:crypto");
 const express = require('express');
 const axios = require("axios");
 const session = require("express-session");
 require("dotenv").config({ quiet: true });
+
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET is not set. Add a long random string to .env.");
+}
 
 const app = express();
 const port = process.env.PORT || 3000;
 app.use(express.urlencoded({ extended: true }));
 app.use(
   session({
-    secret: "your_strong_secret_key", // Replace with a strong, randomly generated secret
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {},
@@ -154,6 +159,14 @@ app.listen(port, () => {
 });
 ```
 
+Create a `.env` file in the root directory of your project and set `SESSION_SECRET` to a long random string. express-session signs the session cookie with it, and the app refuses to start without it:
+
+```
+SESSION_SECRET=<SESSION_SECRET>
+```
+
+Generate a value with `openssl rand -base64 32`. Never commit `.env`.
+
 #### **Update package.json**
 
 Add the following code to the `scripts` section of the `package.json` file in the root directory of your Express project:
@@ -183,11 +196,18 @@ app.get("/login", async(req, res) => {
     authorizedUrl.searchParams.set('redirect_uri', process.env.AUTHGEAR_REDIRECT_URL);
     authorizedUrl.searchParams.set('response_type', 'code');
     authorizedUrl.searchParams.set('scope', scopes);
+    // Random state, checked in /auth-redirect, so a callback the user did not
+    // start (login CSRF) is rejected.
+    const state = crypto.randomBytes(16).toString("base64url");
+    req.session.oauth_state = state;
+    authorizedUrl.searchParams.set('state', state);
     res.redirect(authorizedUrl.toString());
 });
 ```
 
-Create a `.env` file on the root directory of your project and add your Authgear client application configuration (Client ID, secret, endpoint) using the following fields:
+The `state` parameter is a random value that Authgear sends back unchanged with the authorization code. Your app stores it in the session and checks it in the next step, so it only accepts a login that started in the same browser.
+
+Add your Authgear client application configuration (Client ID, secret, endpoint) to the `.env` file using the following fields:
 
 ```
 AUTHGEAR_CLIENT_ID=<CLIENT_ID>
@@ -214,6 +234,13 @@ Update the code for the `app.get("/auth-redirect", ...)` route to the following:
 
 ```javascript
 app.get("/auth-redirect", async(req, res) => {
+        const expectedState = req.session.oauth_state;
+        // Single use: a replayed callback finds no state.
+        delete req.session.oauth_state;
+        if (typeof req.query.state !== "string" || expectedState == null || req.query.state !== expectedState) {
+          return res.status(400).send("Invalid state parameter");
+        }
+
         if (req.query.code != null) {
             const data = {
               client_id: process.env.AUTHGEAR_CLIENT_ID,
@@ -246,7 +273,9 @@ app.get("/auth-redirect", async(req, res) => {
 });
 ```
 
-The above code sends an HTTP POST request to the token endpoint (`https://<AUTHGEAR_ENDPOINT>/oauth2/token`). The authorization code we got from the previous step is sent along with other client credentials in the HTTP request body. The header should contain `"Content-Type": "application/x-www-form-urlencoded"`
+The above code first checks that the `state` in the URL matches the one saved in the session by `/login`, and rejects the request if it does not. Without this check, an attacker could send a victim a link with the attacker's own authorization code and sign the victim in to the attacker's account.
+
+It then sends an HTTP POST request to the token endpoint (`https://<AUTHGEAR_ENDPOINT>/oauth2/token`). The authorization code we got from the previous step is sent along with other client credentials in the HTTP request body. The header should contain `"Content-Type": "application/x-www-form-urlencoded"`
 
 A valid access token is returned in the response to the HTTP(S) request in `response.data.access_token`. In the above code sample, we've saved this access token temporally using express-session so we can access it from `"/"` route after redirecting the user.
 
