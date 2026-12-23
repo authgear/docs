@@ -61,11 +61,11 @@ Note down the Client ID, Client Secret, and the endpoints. You'll use them later
 
 #### Step 2: Add a Redirect URI
 
-While you're still on the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:8000/oauth/callback` if you'll run your Laravel app on your local machine. Click **Save**.
+While you're still on the **Settings** tab, go to the **URIs** section. Under **Authorized Redirect URIs**, replace the default `http://localhost/after-authentication` with `http://localhost:8000/oauth/callback` if you'll run your Laravel app on your local machine. Under **Post Logout Redirect URIs**, add `http://localhost:8000/`. Click **Save**.
 
 <figure><img src="../../.gitbook/assets/portal-settings-uris-web.jpg" alt="URIs section of the application settings"><figcaption><p>Authorized Redirect URIs</p></figcaption></figure>
 
-Authgear redirects users to this URI after authorization, so it must point to a valid route in your Laravel app.
+Authgear redirects users to the redirect URI after authorization, so it must point to a valid route in your Laravel app. It sends users to the post logout redirect URI after logout.
 
 #### Step 3: Create a Laravel Project
 
@@ -189,6 +189,7 @@ return [
     'client_id' => env('AUTHGEAR_APP_CLIENT_ID', ''),
     'client_secret' => env('AUTHGEAR_APP_CLIENT_SECRET', ''),
     'redirect_uri' => env('AUTHGEAR_APP_REDIRECT_URI', ''),
+    'post_logout_redirect_uri' => env('AUTHGEAR_POST_LOGOUT_REDIRECT_URI', ''),
 
     // OAuth 2.0 / OIDC scopes requested during authorization.
     // offline_access returns a refresh token for API calls.
@@ -209,6 +210,7 @@ AUTHGEAR_PROJECT_URL=
 AUTHGEAR_APP_CLIENT_ID=
 AUTHGEAR_APP_CLIENT_SECRET=
 AUTHGEAR_APP_REDIRECT_URI=http://localhost:8000/oauth/callback
+AUTHGEAR_POST_LOGOUT_REDIRECT_URI=http://localhost:8000/
 ```
 
 {% hint style="info" %}
@@ -511,24 +513,29 @@ Add the `logout()` method to `OAuthController`:
 ```php
 public function logout(Request $request): RedirectResponse
 {
+    $idToken = $request->session()->get('authgear.id_token');
+
     Auth::guard('web')->logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
 
-    // If Authgear is configured, end its session too for a full sign-out.
-    if (! empty(config('authgear.project_url'))) {
-        return redirect()->away(config('authgear.end_session_endpoint'));
-    }
+    // End the Authgear session too, then return to the registered post-logout URI.
+    $params = array_filter([
+        'post_logout_redirect_uri' => config('authgear.post_logout_redirect_uri'),
+        'id_token_hint' => $idToken,
+    ]);
 
-    return redirect('/');
+    return redirect()->away(config('authgear.end_session_endpoint').'?'.http_build_query($params));
 }
 ```
+
+`id_token_hint` tells Authgear which session to end, so it logs the user out without asking. `post_logout_redirect_uri` sends the user back to your app afterwards; it must be one of the **Post Logout Redirect URIs** you added in Step 2.
 
 The `POST /logout` route is already wired up in `routes/web.php` from Step 7, so any Breeze logout button that posts to the `logout` route will trigger this method.
 
 #### Verify It Works
 
-The example repo ships a feature test in `tests/Feature/OAuthTest.php` that covers the state check, the code exchange, and account linking. Run the suite to confirm the flow behaves as expected:
+The example repo ships a feature test in `tests/Feature/OAuthTest.php` that covers the state check, the code exchange, account linking, token refresh, and logout. Run the suite to confirm the flow behaves as expected:
 
 ```bash
 php artisan test
