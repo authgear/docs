@@ -15,6 +15,7 @@ This guide targets **Laravel 13** and **PHP 8.3+**.
 * How to create an Authgear Application.
 * How to request an OAuth 2.0 authorization code from Authgear.
 * How to get user info from Authgear using an OAuth 2.0 access token.
+* How to keep the access and refresh tokens in the session to call your API.
 * How to replace Breeze's local password login with Authgear, linking users by their Authgear subject (`sub`).
 
 ### Prerequisites
@@ -190,7 +191,8 @@ return [
     'redirect_uri' => env('AUTHGEAR_APP_REDIRECT_URI', ''),
 
     // OAuth 2.0 / OIDC scopes requested during authorization.
-    'scopes' => env('AUTHGEAR_SCOPES', 'openid email profile'),
+    // offline_access returns a refresh token for API calls.
+    'scopes' => env('AUTHGEAR_SCOPES', 'openid offline_access email profile'),
 
     // OIDC endpoints derived from the project URL.
     'authorize_endpoint' => env('AUTHGEAR_PROJECT_URL', '').'/oauth2/authorize',
@@ -281,6 +283,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Provider\GenericProvider;
+use League\OAuth2\Client\Token\AccessToken;
 
 class OAuthController extends Controller
 {
@@ -389,6 +392,10 @@ public function handleRedirect(Request $request): RedirectResponse
     Auth::guard('web')->login($user);
     $request->session()->regenerate();
 
+    // Keep the tokens server-side for API calls and logout.
+    $request->session()->put('authgear.token', $accessToken->jsonSerialize());
+    $request->session()->put('authgear.id_token', $accessToken->getValues()['id_token'] ?? null);
+
     return redirect()->intended('/dashboard');
 }
 ```
@@ -398,6 +405,7 @@ A few things this method does that protect your app:
 * **Validates `state`.** It compares the returned `state` against the value stored in Step 7 using `hash_equals`. A mismatch rejects the request, which blocks CSRF attacks against the callback.
 * **Reads from the request, not `$_GET`.** Using `$request->query()` keeps the code consistent with the rest of Laravel and testable.
 * **Fails gracefully.** Any error during the token exchange or userinfo call is reported and turned into a friendly redirect, instead of dumping an exception to the browser.
+* **Keeps the tokens on the server.** The access token, refresh token and ID token go into the Laravel session. The example uses `SESSION_DRIVER=database`, so the browser only gets a session ID.
 
 If you dump the `$userInfo` array (`dd($userInfo)`), you'll see the claims Authgear returns:
 
@@ -461,9 +469,32 @@ How this resolves a user:
 2. **Link by email only when verified.** If no local user has this `sub` yet, link to an existing account by email — but only when `email_verified` is `true`. Linking on an unverified email would let an attacker claim someone else's account.
 3. **Otherwise create a new user.** New users get a random local password they never use, since they always sign in through Authgear.
 
-{% hint style="info" %}
-This example doesn't store the access or refresh token in the session, and it doesn't request the `offline_access` scope. The scopes are `openid email profile`. The app reads the user's identity once at login and relies on the Laravel session from then on.
-{% endhint %}
+To call your own API on the user's behalf, add an `accessToken()` helper to `OAuthController`. It returns the stored access token and refreshes it with the refresh token when it has expired. Authgear returns a refresh token because the app requests the `offline_access` scope.
+
+```php
+public static function accessToken(Request $request, GenericProvider $provider): ?string
+{
+    $stored = $request->session()->get('authgear.token');
+    if ($stored === null) {
+        return null;
+    }
+
+    $token = new AccessToken($stored);
+    if ($token->hasExpired()) {
+        $refreshed = $provider->getAccessToken('refresh_token', [
+            'refresh_token' => $token->getRefreshToken(),
+        ]);
+        // Authgear may rotate the refresh token; keep the old one if none is returned.
+        $stored = $refreshed->jsonSerialize() + ['refresh_token' => $token->getRefreshToken()];
+        $request->session()->put('authgear.token', $stored);
+        $token = $refreshed;
+    }
+
+    return $token->getToken();
+}
+```
+
+Send the result as a bearer token, for example `Http::withToken(OAuthController::accessToken($request, $provider))`. If the refresh throws `IdentityProviderException`, the refresh token was revoked or has expired: log the user out and send them to the `login` route.
 
 Find the complete `OAuthController` [here](https://github.com/authgear/authgear-example-laravel/blob/main/app/Http/Controllers/OAuthController.php).
 
@@ -473,7 +504,7 @@ Now run the app, open the landing page, and click the login link. You're redirec
 
 #### Step 10: Logout
 
-To log a user out, clear the local Laravel session and then end the Authgear session so the user is fully signed out. Use the OIDC `end_session` endpoint rather than revoking a token — the app doesn't hold any tokens to revoke.
+To log a user out, clear the local Laravel session and then end the Authgear session with the OIDC `end_session` endpoint, so the user is fully signed out.
 
 Add the `logout()` method to `OAuthController`:
 
