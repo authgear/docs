@@ -515,7 +515,7 @@ In some cases, you may need to obtain current user info through the SDK. (e.g. D
 
 #### Using the Access Token in HTTP Requests
 
-Call `refreshAccessTokenIfNeededSync` every time before using the access token, the function will check and make the network call only if the access token has expired. It blocks while it refreshes, so call it on a background thread, the same one that sends your request (for example inside `withContext(Dispatchers.IO)`), never on the main thread. Include the access token in the Authorization header of your application request. If you are using OKHttp in your project, you can also use the interceptor extension provided by the SDK, see [detail](okhttp-interceptor-extension.md).
+Call `refreshAccessTokenIfNeededSync` every time before using the access token, the function will check and make the network call only if the access token has expired. It blocks while it refreshes, so call it on a background thread, the same one that sends your request (for example inside `withContext(Dispatchers.IO)`), never on the main thread. Include the access token in the Authorization header of your application request. If your app uses OkHttp, an interceptor can do this for every request, see [Android OkHttp Interceptor](okhttp-interceptor-extension.md).
 
 {% hint style="info" %}
 The access token is a [JSON Web Token (JWT)](https://en.wikipedia.org/wiki/JSON_Web_Token).
