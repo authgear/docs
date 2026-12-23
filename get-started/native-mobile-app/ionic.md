@@ -47,26 +47,26 @@ In this part, you'll learn how to configure an Authgear client application that 
 
 First, log in to Authgear Portal at [https://portal.authgear.com/](https://portal.authgear.com/) and select an existing project or create a new one.
 
-In your project, navigate to the **Applications** section then click on **Add Application** to create a new Authgear application. Enter a name for your application and select **Native App** as the Application Type. Next, click **Save** to continue to the configuration page for your new application. Skip the screen that shows you a list of tutorials for different frameworks.
+Go to **Applications** > **Client Applications** on the left menu bar, then click **Add Application**.
 
-<figure><img src="../../.gitbook/assets/authgear-new-app-native copy.png" alt=""><figcaption><p>Create new authgear client app</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/portal-client-applications.jpg" alt="Client Applications page in the Authgear Portal"><figcaption></figcaption></figure>
+
+On the **New Application** page, enter a **Name** for your application. Under **Mobile · Desktop**, select **Ionic**, then click **Create application**.
 
 ### Step 2: Add Authorized Redirect URIs
 
 In this step, you'll set up authorized redirect URIs for your application. An authorized redirect URI should be a URI pointing to a page on your Ionic app where you want to redirect users at the end of the authorization flow.
 
-To add a URI, scroll to the **URIs** section of your application configuration page and enter the URI in the text field. You can click the **Add URI** button to add additional URIs.
-
-For our example app, add the following URIs:
+For our example app, the following URIs are needed:
 
 * `com.authgear.example.capacitor://host/path`
 * `capacitor://localhost`
 * `http://localhost:8100/oauth-redirect`
 * `https://localhost`
 
-<figure><img src="../../.gitbook/assets/authgear-config-redirect-uri.png" alt=""><figcaption><p>authgear-app-redirect-uris</p></figcaption></figure>
+Your new application opens on the **Quick Start** tab. Under **Set Authorized Redirect URI**, the Portal shows these four URIs. Click **Add to Authorized Redirect URIs** to add them all. If your app uses different Redirect URIs, add them on the **Settings** tab under **Authorized Redirect URIs** instead.
 
-Once you're done, click on the **Save** button.
+Under **Update Environment Variables**, note the **Client ID** and **Endpoint** of your application. You will use them in place of `<CLIENT_ID>` and `<AUTHGEAR_ENDPOINT>` later. You can also find the Client ID again in the Client Applications list.
 
 ## Add Authgear to an Ionic App
 
