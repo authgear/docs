@@ -269,7 +269,7 @@ const login = async () => {
     await authgearClient
         .startAuthentication({
             redirectURI: "http://localhost:3000/",
-            prompt: "login",
+            prompt: window.authgear.PromptOption.Login,
         })
         .then(
             () => {
@@ -282,6 +282,8 @@ const login = async () => {
 };
 ```
 
+The CDN script exposes the SDK as `window.authgear`, so the SDK's constants such as `PromptOption` and `Page` are on that object. `PromptOption.Login` always shows the login page instead of reusing an existing Authgear session.
+
 {% hint style="info" %}
 Make sure you have added `http://localhost:3000/` as an Authorized Redirect URI in the portal for your Authgear client application. Note that the last "/" in the URL is required.
 {% endhint %}
@@ -292,17 +294,24 @@ After the user authenticates on the login page, the user will be redirected to t
 
 Once authorization succeeds, the application should be able to display user info and access protected resources.
 
-To handle the redirect after authentication, we'll call the Authgear SDK's `finishAuthentication()` function when there's a code parameter in the URL of the current page. To do that, update the `window.onload` callback in app.js to the following:
+To handle the redirect after authentication, we'll call the Authgear SDK's `finishAuthentication()` function when there's a `code` or `error` parameter in the URL of the current page. Authgear sends `error` when the user cancels or login fails. Remove the query from the URL afterwards, whether login succeeded or not: a code works only once, so reloading a page that still has it would fail again. To do that, update the `window.onload` callback in app.js to the following:
 
 ```javascript
 window.onload = async () => {
     await configureClient();
     updateUI();
 
-    const query = window.location.search;
-    if (query.includes("code=")) {
-        await authgearClient.finishAuthentication();
+    // Back from Authgear: ?code=... on success, ?error=... on cancel or failure.
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("code") || params.has("error")) {
+        try {
+            await authgearClient.finishAuthentication();
+        } catch (err) {
+            console.log("Failed to finish authentication", err);
+        }
         updateUI();
+
+        // Drop the one-time code from the URL, even if login failed.
         window.history.replaceState({}, document.title, "/");
     }
 }
@@ -367,7 +376,7 @@ const login = async () => {
     await authgearClient
         .startAuthentication({
             redirectURI: "http://localhost:3000/",
-            prompt: "login",
+            prompt: window.authgear.PromptOption.Login,
         })
         .then(
             () => {
@@ -401,10 +410,17 @@ window.onload = async () => {
     await configureClient();
     updateUI();
 
-    const query = window.location.search;
-    if (query.includes("code=")) {
-        await authgearClient.finishAuthentication();
+    // Back from Authgear: ?code=... on success, ?error=... on cancel or failure.
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("code") || params.has("error")) {
+        try {
+            await authgearClient.finishAuthentication();
+        } catch (err) {
+            console.log("Failed to finish authentication", err);
+        }
         updateUI();
+
+        // Drop the one-time code from the URL, even if login failed.
         window.history.replaceState({}, document.title, "/");
     }
 }
@@ -446,7 +462,7 @@ Next, add the following code to `app.js` just below the `logout()` function:
 
 ```javascript
 const openUserSettings = () => {
-    authgearClient.open("/settings");
+    authgearClient.open(window.authgear.Page.Settings);
 }
 ```
 
