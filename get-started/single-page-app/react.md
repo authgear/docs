@@ -143,10 +143,12 @@ Since we want to reference the logged-in state everywhere in the app, let's put 
 
 The `UserProvider.tsx` file will have an `isLoggedIn` boolean and a `setIsLoggedIn` function. The `isLoggedIn` boolean state can be auto-updated using the `onSessionStateChange` callback. This callback can be stored in `delegate` which is in the local SDK container.
 
+`configure()` restores a stored session before this provider sets its delegate, so the initial value of `isLoggedIn` is read from `authgear.sessionState`. Otherwise a logged-in user would see the Login button after reloading the page.
+
 ```tsx
 // src/context/UserProvider.tsx
 import React, { createContext, useEffect, useState, useMemo } from "react";
-import authgear from "@authgear/web";
+import authgear, { SessionState } from "@authgear/web";
 
 interface UserContextValue {
   isLoggedIn: boolean;
@@ -163,8 +165,12 @@ interface UserContextProviderProps {
 const UserContextProvider: React.FC<UserContextProviderProps> = ({
   children,
 }) => {
-  // By default the user is not logged in
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  // configure() has resolved before the first render, so start from the
+  // current state: the delegate below is set too late to see a restored
+  // session.
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(
+    authgear.sessionState === SessionState.Authenticated
+  );
 
   useEffect(() => {
     // When the sessionState changed, logged in state will also be changed

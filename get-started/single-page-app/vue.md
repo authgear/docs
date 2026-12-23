@@ -244,6 +244,8 @@ Since we want to reference the logged-in state everywhere in the app, let's put 
 
 In `UserProvider.vue`, will have a `isLoggedIn` boolean value. The `isLoggedIn` boolean state can be auto-updated using the `onSessionStateChange` callback. This callback can be stored in `delegate` which is in the local SDK container.
 
+`configure()` restores a stored session before this provider sets its delegate, so the initial value of `isLoggedIn` is read from `authgear.sessionState`. Otherwise a logged-in user would see the Login button after reloading the page.
+
 ```tsx
 // src/contexts/UserProvider.vue
 <script lang="ts">
@@ -256,7 +258,7 @@ import {
   type Ref,
   toRefs,
 } from "vue";
-import authgear from "@authgear/web";
+import authgear, { SessionState } from "@authgear/web";
 
 export interface UserContextValue {
   isLoggedIn: Ref<boolean>;
@@ -267,7 +269,11 @@ export const UserStateSymbol: InjectionKey<UserContextValue> =
 
 export default defineComponent({
   setup() {
-    const isLoggedIn = ref(false);
+    // The app mounts after configure() resolves, so start from the current
+    // state: the delegate below is set too late to see a restored session.
+    const isLoggedIn = ref(
+      authgear.sessionState === SessionState.Authenticated
+    );
 
     const state: UserContextValue = {
       isLoggedIn,
