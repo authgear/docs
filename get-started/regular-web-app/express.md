@@ -119,12 +119,16 @@ const axios = require("axios");
 const session = require("express-session");
 require("dotenv").config({ quiet: true });
 
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET is not set. Add a long random string to .env.");
+}
+
 const app = express();
 const port = process.env.PORT || 3000;
 app.use(express.urlencoded({ extended: true }));
 app.use(
   session({
-    secret: "your_strong_secret_key", // Replace with a strong, randomly generated secret
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {},
@@ -154,6 +158,14 @@ app.listen(port, () => {
     console.log(`server started on port ${port}!`);
 });
 ```
+
+Create a `.env` file in the root directory of your project and set `SESSION_SECRET` to a long random string. express-session signs the session cookie with it, and the app refuses to start without it:
+
+```
+SESSION_SECRET=<SESSION_SECRET>
+```
+
+Generate a value with `openssl rand -base64 32`. Never commit `.env`.
 
 #### **Update package.json**
 
@@ -195,7 +207,7 @@ app.get("/login", async(req, res) => {
 
 The `state` parameter is a random value that Authgear sends back unchanged with the authorization code. Your app stores it in the session and checks it in the next step, so it only accepts a login that started in the same browser.
 
-Create a `.env` file on the root directory of your project and add your Authgear client application configuration (Client ID, secret, endpoint) using the following fields:
+Add your Authgear client application configuration (Client ID, secret, endpoint) to the `.env` file using the following fields:
 
 ```
 AUTHGEAR_CLIENT_ID=<CLIENT_ID>
