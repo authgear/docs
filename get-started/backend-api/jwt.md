@@ -662,8 +662,11 @@ In Laravel, call `verify_access_token($request->header('Authorization'))` from a
 **Step 1: Install NuGet packages**
 
 ```bash
-dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 10.0.16
+dotnet add package Microsoft.Bcl.Cryptography --version 10.0.16
 ```
+
+These versions are for .NET 10. JwtBearer depends on `Microsoft.Bcl.Cryptography` 10.0.2, which has a known vulnerability (`NU1903`), so add the patched version explicitly.
 
 **Step 2: Configure JWT authentication and protect a route**
 
