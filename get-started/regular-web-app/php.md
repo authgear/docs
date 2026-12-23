@@ -13,7 +13,6 @@ In this guide, we'll cover how to implement OAuth 2.0 login in a regular PHP web
 At the end of this post, you'll learn the following:
 
 * How to create an Authgear Application
-* How to enable email and password sign-in
 * How to sign in with Authgear from a PHP app
 * How to request user info from Authgear
 * How to use a refresh token
@@ -30,7 +29,7 @@ To follow along, you'll need the following:
 
 #### What We Will Build
 
-In this guide, we'll build a basic PHP application that lets a user sign in with their registered email and password.
+In this guide, we'll build a basic PHP application that lets a user sign in with Authgear, using any of the sign-in methods enabled in your Authgear project.
 
 The application will welcome the user with their email address after they sign in successfully. If the user is not signed in, the application will display links to Register or Login.
 
@@ -139,7 +138,7 @@ $provider = new \League\OAuth2\Client\Provider\GenericProvider([
 ?>
 ```
 
-**Note**: Replace the values for `clientId`, `clientSecret`, `redirectUri` with corresponding values from the Authgear application you created in Step 1.
+**Note**: Replace the values for `$appUrl`, `$clientID`, `$clientSecret`, `$redirectUri` and `$postLogoutRedirectUri` with the corresponding values from the Authgear application you created in Part 1.
 
 Including the `offline_access` scope is required to get a refresh token from Authgear.
 
