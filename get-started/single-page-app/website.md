@@ -91,17 +91,15 @@ Now create a `server.js` file in the root folder of your project. Add the follow
 ```javascript
 const express = require("express");
 const { join } = require("path");
-const path = require("path");
 const app = express();
 
 // Serve static assets from the /public folder
 app.use(express.static(join(__dirname, "public")));
 
 // Serve the index page for all other requests
-app.get(/.*/, (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+app.get("/{*splat}", (_, res) => {
+  res.sendFile(join(__dirname, "index.html"));
 });
-
 
 // Listen on port 3000
 app.listen(3000, () => console.log("Application running on port 3000"));
@@ -269,7 +267,7 @@ const login = async () => {
     await authgearClient
         .startAuthentication({
             redirectURI: "http://localhost:3000/",
-            prompt: "login",
+            prompt: window.authgear.PromptOption.Login,
         })
         .then(
             () => {
@@ -282,6 +280,8 @@ const login = async () => {
 };
 ```
 
+The CDN script exposes the SDK as `window.authgear`, so the SDK's constants such as `PromptOption` and `Page` are on that object. `PromptOption.Login` always shows the login page instead of reusing an existing Authgear session.
+
 {% hint style="info" %}
 Make sure you have added `http://localhost:3000/` as an Authorized Redirect URI in the portal for your Authgear client application. Note that the last "/" in the URL is required.
 {% endhint %}
@@ -292,17 +292,24 @@ After the user authenticates on the login page, the user will be redirected to t
 
 Once authorization succeeds, the application should be able to display user info and access protected resources.
 
-To handle the redirect after authentication, we'll call the Authgear SDK's `finishAuthentication()` function when there's a code parameter in the URL of the current page. To do that, update the `window.onload` callback in app.js to the following:
+To handle the redirect after authentication, we'll call the Authgear SDK's `finishAuthentication()` function when there's a `code` or `error` parameter in the URL of the current page. Authgear sends `error` when the user cancels or login fails. Remove the query from the URL afterwards, whether login succeeded or not: a code works only once, so reloading a page that still has it would fail again. To do that, update the `window.onload` callback in app.js to the following:
 
 ```javascript
 window.onload = async () => {
     await configureClient();
     updateUI();
 
-    const query = window.location.search;
-    if (query.includes("code=")) {
-        await authgearClient.finishAuthentication();
+    // Back from Authgear: ?code=... on success, ?error=... on cancel or failure.
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("code") || params.has("error")) {
+        try {
+            await authgearClient.finishAuthentication();
+        } catch (err) {
+            console.log("Failed to finish authentication", err);
+        }
         updateUI();
+
+        // Drop the one-time code from the URL, even if login failed.
         window.history.replaceState({}, document.title, "/");
     }
 }
@@ -323,23 +330,22 @@ The **Log out** button calls a `logout()` function. Add it to app.js just below 
 
 ```javascript
 const logout = async () => {
-    await authgearClient
-        .logout({
-            // make sure it is in the "Post Logout Redirect URIs" in the application portal
+    try {
+        // force: clear the local session even if revoking the token fails.
+        await authgearClient.logout({
+            force: true,
             redirectURI: window.location.origin,
-        })
-        .then(
-            () => {
-                console.log("Logged out successfully");
-            },
-            (err) => {
-                console.log("Failed to logout");
-            }
-        );
-
-    updateUI();
+        });
+    } catch (err) {
+        console.error("Failed to logout", err);
+    } finally {
+        // Logout does not navigate. Reload at "/" so the page starts logged out.
+        window.location.replace("/");
+    }
 };
 ```
+
+With `sessionType: "refresh_token"`, `logout()` does not navigate away, and if revoking the token fails it throws before clearing the session. `force: true` clears the session anyway, and reloading at `/` in `finally` always shows the logged-out page.
 
 The complete content of app.js at the end of this step should look like this:
 
@@ -367,7 +373,7 @@ const login = async () => {
     await authgearClient
         .startAuthentication({
             redirectURI: "http://localhost:3000/",
-            prompt: "login",
+            prompt: window.authgear.PromptOption.Login,
         })
         .then(
             () => {
@@ -380,31 +386,35 @@ const login = async () => {
 };
 
 const logout = async () => {
-    await authgearClient
-        .logout({
-            // make sure it is in the "Post Logout Redirect URIs" in the application portal
+    try {
+        // force: clear the local session even if revoking the token fails.
+        await authgearClient.logout({
+            force: true,
             redirectURI: window.location.origin,
-        })
-        .then(
-            () => {
-                console.log("Logged out successfully");
-            },
-            (err) => {
-                console.log("Failed to logout");
-            }
-        );
-
-    updateUI();
+        });
+    } catch (err) {
+        console.error("Failed to logout", err);
+    } finally {
+        // Logout does not navigate. Reload at "/" so the page starts logged out.
+        window.location.replace("/");
+    }
 };
 
 window.onload = async () => {
     await configureClient();
     updateUI();
 
-    const query = window.location.search;
-    if (query.includes("code=")) {
-        await authgearClient.finishAuthentication();
+    // Back from Authgear: ?code=... on success, ?error=... on cancel or failure.
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("code") || params.has("error")) {
+        try {
+            await authgearClient.finishAuthentication();
+        } catch (err) {
+            console.log("Failed to finish authentication", err);
+        }
         updateUI();
+
+        // Drop the one-time code from the URL, even if login failed.
         window.history.replaceState({}, document.title, "/");
     }
 }
@@ -446,7 +456,7 @@ Next, add the following code to `app.js` just below the `logout()` function:
 
 ```javascript
 const openUserSettings = () => {
-    authgearClient.open("/settings");
+    authgearClient.open(window.authgear.Page.Settings);
 }
 ```
 
@@ -496,25 +506,22 @@ See more user info [examples](../../reference/apis/oauth-2.0-and-openid-connect-
 
 #### Log the user out
 
-Use the `logout` function to log out the user. The user will be redirected to your Authgear endpoint to log out their session. You should provide the `redirectURI` for the user to return to your app.
+Use the `logout` function to log out the user. With `sessionType: "refresh_token"`, it revokes the refresh token and clears the session, but does not navigate. Reload the page yourself afterwards:
 
 ```javascript
-
-authgearClient
-  .logout({
-    // user will navigate to the redirectURI after logged out
-    // make sure it is in the "Post Logout Redirect URIs" in the application portal
-    redirectURI: "https://yourdomain.com",
-  })
-  .then(
-    () => {
-      // logged out successfully
-    },
-    (err) => {
-      // failed to logout
-    }
-  );
+try {
+  // force: clear the local session even if revoking the token fails.
+  await authgearClient.logout({
+    force: true,
+    // Required, but used only with sessionType: "cookie".
+    redirectURI: window.location.origin,
+  });
+} finally {
+  window.location.replace("/");
+}
 ```
+
+With `sessionType: "cookie"`, `logout()` navigates to your Authgear endpoint to end the session and then to `redirectURI`. Add that URI to **Post Logout Redirect URIs** in the Portal.
 
 #### Calling an API
 
