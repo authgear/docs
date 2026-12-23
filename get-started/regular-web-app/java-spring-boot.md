@@ -156,7 +156,69 @@ By default, Spring Security logs the user out on a `POST` request to `/logout`. 
 
 #### Step 4: Add the front page
 
-We create a simple home.html page using Thymeleaf templates. When a user opens the page running on http://localhost:8080/, we show the page with buttons for login or logout:
+We create a simple home.html page using Thymeleaf templates. When a user opens the page running on http://localhost:8080/, we show the page with buttons for login or logout. Create `src/main/resources/templates/home.html`:
+
+```html
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Home</title>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body id="samples">
+
+<div class="relative flex min-h-screen flex-col justify-center overflow-hidden bg-gray-50 py-2">
+    <div class="relative bg-white p-8 shadow-xl ring-1 ring-gray-900/5 sm:mx-auto sm:rounded-lg">
+        <div class="mx-auto">
+            <div class="divide-y divide-gray-300/50">
+                <div class="space-y-6 py-8 text-base leading-7 text-gray-600">
+                    <h2 class="text-3xl font-bold">Authentication for Spring Boot App with Authgear and OAuth2</h2>
+                    <div th:unless="${#authorization.expression('isAuthenticated()')}">
+                        <p>Congratulations!</p>
+                        <p>You have just successfully configured and started this example.</p>
+                        <p>This example shows you how to use the <a href="https://www.authgear.com/"
+                                                                    class="text-blue-500">Authgear</a> to add the Authorization Code Flow to your application.</p>
+                        <p>When you click the login button below, you will be redirected to the login page on your Authgear
+                            app. After you authenticate, you will be returned to this application.</p>
+                    </div>
+
+                    <div th:if="${#authorization.expression('isAuthenticated()')}">
+                        <!-- Not every user has an email; sub is always set. -->
+                        <p>Welcome home, <span
+                                th:text="${#authentication.principal.email ?: #authentication.principal.subject}">Back</span>!</p>
+                        <p>You have successfully authenticated against Authgear, and have been redirected back to the login page.</p>
+                    </div>
+                </div>
+                <div class="pt-8 text-base font-semibold leading-7">
+                    <form method="get" th:action="@{/oauth2/authorization/authgear}"
+                          th:unless="${#authorization.expression('isAuthenticated()')}">
+                        <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full leading-6"
+                                type="submit">Login
+                        </button>
+                    </form>
+                    <form method="post" th:action="@{/logout}" sec:authorize="isAuthenticated()"
+                          class="d-flex" style="margin-block-end: inherit">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-full leading-6"
+                                type="submit">Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+```
+
+The login button sends the user to `/oauth2/authorization/authgear`, where Spring starts the login with Authgear. The logout form posts to `/logout` with the CSRF token. A signed-in user is greeted by email, or by their user ID (`sub`) if they have no email.
+
+The page looks like this:
 
 <figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae4b0a99ffe304fc9e50f4_Untitled%20(11).png" alt=""><figcaption></figcaption></figure>
 
@@ -201,7 +263,7 @@ And log into your new account, you will be redirected back to the home page:
 
 <figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64ae61eb29d7e0cb537f5f01_Untitled%20(16).png" alt=""><figcaption></figcaption></figure>
 
-You have successfully configured a Spring Boot application to use Authgear for authentication. Now users can sign up for a new account, log in, and log out. The full source code of the examples can be found [on GitHub](https://github.com/Boburmirzo/authgear-spring-oauth2-example).
+You have successfully configured a Spring Boot application to use Authgear for authentication. Now users can sign up for a new account, log in, and log out. The full source code of the example can be found [on GitHub](https://github.com/authgear/authgear-example-spring).
 
 ### Next steps
 
