@@ -185,6 +185,7 @@ if __name__ == "__main__":
 
 Create a new sub-directory in the project folder named `templates`, and create a file `home.html`.
 
+{% raw %}
 ```html
 <html>
   <head>
@@ -203,6 +204,7 @@ Create a new sub-directory in the project folder named `templates`, and create a
   </body>
 </html>
 ```
+{% endraw %}
 
 #### Step 5: Run the application
 
