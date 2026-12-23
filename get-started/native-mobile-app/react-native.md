@@ -99,7 +99,7 @@ const [sessionState, setSessionState] = useState<SessionState | null>(() => {
   return authgear.sessionState;
 });
 
-const loggedIn = sessionState === "AUTHENTICATED";
+const loggedIn = sessionState === SessionState.Authenticated;
 const delegate = useMemo(() => {
   const d = {
     onSessionStateChange: (
@@ -124,7 +124,7 @@ const postConfigure = useCallback(async () => {
   const sessionState = authgear.sessionState;
 
   // if user has an existing session, call SDK fetchUserInfo method to get the user's info and refresh access token when necessary
-  if (sessionState === "AUTHENTICATED") {
+  if (sessionState === SessionState.Authenticated) {
     await authgear.fetchUserInfo();
   }
 }, []);
@@ -231,7 +231,7 @@ function App(): React.JSX.Element {
     return authgear.sessionState;
   });
 
-  const loggedIn = sessionState === 'AUTHENTICATED';
+  const loggedIn = sessionState === SessionState.Authenticated;
   const delegate = useMemo(() => {
     const d = {
       onSessionStateChange: (
@@ -256,7 +256,7 @@ function App(): React.JSX.Element {
     const sessionState = authgear.sessionState;
 
     // if user has an existing session, call SDK fetchUserInfo method to get the user's info and refresh access token when necessary
-    if (sessionState === 'AUTHENTICATED') {
+    if (sessionState === SessionState.Authenticated) {
       await authgear.fetchUserInfo();
     }
   }, []);
@@ -544,14 +544,14 @@ Now run your app and you should be able to access the User Settings page when yo
 
 When you start launching the application. You may want to know if the user has logged in. (e.g. Show users the login page if they haven't logged in).
 
-The `sessionState` reflects the user logged-in state in the SDK local state. That means even if the `sessionState` is `AUTHENTICATED`, the session may be invalid if it is revoked remotely. Hence, after initializing the Authgear SDK, call `fetchUserInfo` to update the `sessionState` as soon as it is proper to do so. We demonstrated this in our example app using the `postConfigure()` method.
+The `sessionState` reflects the user logged-in state in the SDK local state. That means even if the `sessionState` is `SessionState.Authenticated`, the session may be invalid if it is revoked remotely. Hence, after initializing the Authgear SDK, call `fetchUserInfo` to update the `sessionState` as soon as it is proper to do so. We demonstrated this in our example app using the `postConfigure()` method.
 
 ```javascript
 // After authgear.configure, it only reflect SDK local state.
-// value can be NO_SESSION or AUTHENTICATED
+// value can be SessionState.NoSession or SessionState.Authenticated
 let sessionState = authgear.sessionState;
 
-if (sessionState === "AUTHENTICATED") {
+if (sessionState === SessionState.Authenticated) {
     authgear
         .fetchUserInfo()
         .then((userInfo) => {
@@ -559,12 +559,12 @@ if (sessionState === "AUTHENTICATED") {
         })
         .catch((e) => {
             // sessionState is now up to date
-            // it will change to NO_SESSION if the session is invalid
+            // it will change to SessionState.NoSession if the session is invalid
         });
 }
 ```
 
-The value of `sessionState` can be `UNKNOWN`, `NO_SESSION` or `AUTHENTICATED`. Initially, the `sessionState` is `UNKNOWN`. After a call to `authgear.configure()`, the session state would become `AUTHENTICATED` if a previous session was found, or `NO_SESSION` if such session was not found.
+The value of `sessionState` can be `SessionState.Unknown`, `SessionState.NoSession` or `SessionState.Authenticated`. Initially, the `sessionState` is `SessionState.Unknown`. After a call to `authgear.configure()`, the session state would become `SessionState.Authenticated` if a previous session was found, or `SessionState.NoSession` if such session was not found.
 
 #### Using the Access Token in HTTP Requests
 
