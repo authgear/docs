@@ -143,10 +143,12 @@ Since we want to reference the logged-in state everywhere in the app, let's put 
 
 The `UserProvider.tsx` file will have an `isLoggedIn` boolean and a `setIsLoggedIn` function. The `isLoggedIn` boolean state can be auto-updated using the `onSessionStateChange` callback. This callback can be stored in `delegate` which is in the local SDK container.
 
+`configure()` restores a stored session before this provider sets its delegate, so the initial value of `isLoggedIn` is read from `authgear.sessionState`. Otherwise a logged-in user would see the Login button after reloading the page.
+
 ```tsx
 // src/context/UserProvider.tsx
 import React, { createContext, useEffect, useState, useMemo } from "react";
-import authgear from "@authgear/web";
+import authgear, { SessionState } from "@authgear/web";
 
 interface UserContextValue {
   isLoggedIn: boolean;
@@ -163,8 +165,12 @@ interface UserContextProviderProps {
 const UserContextProvider: React.FC<UserContextProviderProps> = ({
   children,
 }) => {
-  // By default the user is not logged in
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  // configure() has resolved before the first render, so start from the
+  // current state: the delegate below is set too late to see a restored
+  // session.
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(
+    authgear.sessionState === SessionState.Authenticated
+  );
 
   useEffect(() => {
     // When the sessionState changed, logged in state will also be changed
@@ -448,21 +454,23 @@ Add the following code on a new line just after the above line:
 Then, add the `logout` callback:
 
 ```tsx
-const logout = useCallback(() => {
-  authgear
-    .logout({
-      redirectURI: "http://localhost:4000/",
-    })
-    .then(
-      () => {
-        setGreetingMessage('');
-      },
-      (err) => {
-        console.error(err);
-      }
-  );
+const logout = useCallback(async () => {
+  try {
+    // force: clear the local session even if revoking the token fails.
+    await authgear.logout({
+      force: true,
+      redirectURI: window.location.origin + "/",
+    });
+  } catch (err) {
+    console.error(err);
+  } finally {
+    // Logout does not navigate. Reload at "/" so the page starts logged out.
+    window.location.replace("/");
+  }
 }, []);
 ```
+
+With `sessionType: "refresh_token"`, `logout()` does not navigate away, and if revoking the token fails it throws before clearing the session. `force: true` clears the session anyway, and reloading at `/` in `finally` always shows the logged-out page.
 
 Run the app again, we can now log out by clicking the Logout button.
 
@@ -541,19 +549,19 @@ const Home: React.FC = () => {
       );
   }, []);
 
-  const logout = useCallback(() => {
-    authgear
-      .logout({
-        redirectURI: "http://localhost:4000/",
-      })
-      .then(
-        () => {
-          setGreetingMessage("");
-        },
-        (err) => {
-          console.error(err);
-        }
-      );
+  const logout = useCallback(async () => {
+    try {
+      // force: clear the local session even if revoking the token fails.
+      await authgear.logout({
+        force: true,
+        redirectURI: window.location.origin + "/",
+      });
+    } catch (err) {
+      console.error(err);
+    } finally {
+      // Logout does not navigate. Reload at "/" so the page starts logged out.
+      window.location.replace("/");
+    }
   }, []);
 
   const userSetting = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
