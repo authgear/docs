@@ -702,6 +702,16 @@ To handle redirect in the Android project, add the following code to **android/a
 </activity>
 ```
 
+Also add this inside `<manifest>`, outside `<application>`, so the SDK can find a Custom Tabs browser on Android 11 and later:
+
+```xml
+<queries>
+    <intent>
+        <action android:name="android.support.customtabs.action.CustomTabsService" />
+    </intent>
+</queries>
+```
+
 At this point, if you build your project and run it, you should be able to login successfully.
 
 ### Step 7: Implement Logout
