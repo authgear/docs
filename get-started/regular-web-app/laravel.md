@@ -139,6 +139,33 @@ Then add `oauth_uid` to the `#[Fillable]` attribute on the `User` class in `app/
 #[Fillable(['name', 'email', 'oauth_uid', 'password'])]
 ```
 
+Users who sign in to Authgear with a phone number or username have no email, but Laravel's `users.email` column is `NOT NULL`. Create a migration that makes it nullable:
+
+```bash
+php artisan make:migration make_users_email_nullable --table=users
+```
+
+Replace the `up()` and `down()` methods in the new file under `database/migrations/` with:
+
+```php
+public function up(): void
+{
+    // Users who sign in with a phone number or username have no email.
+    Schema::table('users', function (Blueprint $table) {
+        $table->string('email')->nullable()->change();
+    });
+}
+
+public function down(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->string('email')->nullable(false)->change();
+    });
+}
+```
+
+The unique index on `email` stays; it allows many `NULL` values.
+
 This example uses SQLite, so you don't need a database server. A fresh Laravel project already ships with `DB_CONNECTION=sqlite` in `.env`, and `create-project` has already created the database and run the migrations. Because you changed a migration that already ran, rebuild the tables:
 
 ```bash
@@ -313,7 +340,7 @@ Because Authgear is now the only identity provider, you no longer need Breeze's 
 The Breeze profile page still links to the routes you removed, so it fails with a `Route [verification.send] not defined` error. Update it to match the example app:
 
 * In `resources/views/profile/edit.blade.php`, remove the `@include('profile.partials.update-password-form')` block.
-* In `resources/views/profile/partials/update-profile-information-form.blade.php`, remove the `send-verification` form and the "Your email address is unverified" block.
+* In `resources/views/profile/partials/update-profile-information-form.blade.php`, remove the `send-verification` form and the "Your email address is unverified" block. Remove `required` from the email input too, and in `app/Http/Requests/ProfileUpdateRequest.php` change the email rule's `'required'` to `'nullable'`, so users without an email can still save their profile.
 * Users who sign in through Authgear don't know their local password. In `ProfileController::destroy()`, remove the `current_password` validation. In `resources/views/profile/partials/delete-user-form.blade.php`, remove the password field. See the [example app](https://github.com/authgear/authgear-example-laravel/blob/main/resources/views/profile/partials/delete-user-form.blade.php) for the result.
 
 At this point, visiting `/login` should redirect to the Authgear authorization page.
