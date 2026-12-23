@@ -194,7 +194,7 @@ Replace `<CLIENT_ID>` and `<AUTHGEAR_ENDPOINT>` in the code below with the Clien
 
 {% tabs %}
 {% tab title="Jetpack Compose" %}
-The SDK exposes `suspend` functions, so you call them from Compose with `rememberCoroutineScope()` and `LaunchedEffect`.
+The SDK exposes `suspend` functions, so you call them from Compose with `rememberCoroutineScope()` and `LaunchedEffect`. `authenticate` and `logout` make network calls on the dispatcher that calls them, and a Compose scope runs on the main thread, so wrap them in `withContext(Dispatchers.IO)`. Without it they fail with `NetworkOnMainThreadException`.
 
 Create the Authgear instance in your `MainActivity` and host your Compose UI:
 
@@ -266,7 +266,7 @@ fun MainScreen(authgear: Authgear) {
                         scope.launch {
                             busy = true
                             try {
-                                authgear.logout()
+                                withContext(Dispatchers.IO) { authgear.logout() }
                                 email = null
                             } catch (e: Throwable) {
                                 Log.e(TAG, "logout failed", e)
@@ -284,7 +284,9 @@ fun MainScreen(authgear: Authgear) {
                         scope.launch {
                             busy = true
                             try {
-                                email = authgear.authenticate(AuthenticateOptions(REDIRECT_URI)).email
+                                email = withContext(Dispatchers.IO) {
+                                    authgear.authenticate(AuthenticateOptions(REDIRECT_URI))
+                                }.email
                             } catch (e: Throwable) {
                                 Log.e(TAG, "login failed", e)
                             }
@@ -299,7 +301,7 @@ fun MainScreen(authgear: Authgear) {
 ```
 
 {% hint style="info" %}
-`configure`, `authenticate`, `logout`, and `fetchUserInfo` are `suspend` extension functions on `Authgear` — import them (e.g. `import com.oursky.authgear.configure`) if they show as unresolved. Import any other unresolved class as well.
+`configure`, `authenticate`, `logout`, and `fetchUserInfo` are `suspend` extension functions on `Authgear` — import them (e.g. `import com.oursky.authgear.configure`) if they show as unresolved. Also import `kotlinx.coroutines.Dispatchers`, `kotlinx.coroutines.launch` and `kotlinx.coroutines.withContext`, and any other unresolved class.
 {% endhint %}
 {% endtab %}
 
@@ -513,7 +515,7 @@ In some cases, you may need to obtain current user info through the SDK. (e.g. D
 
 #### Using the Access Token in HTTP Requests
 
-Call `refreshAccessTokenIfNeeded` every time before using the access token, the function will check and make the network call only if the access token has expired. Include the access token in the Authorization header of your application request. If you are using OKHttp in your project, you can also use the interceptor extension provided by the SDK, see [detail](okhttp-interceptor-extension.md).
+Call `refreshAccessTokenIfNeededSync` every time before using the access token, the function will check and make the network call only if the access token has expired. It blocks while it refreshes, so call it on a background thread, the same one that sends your request (for example inside `withContext(Dispatchers.IO)`), never on the main thread. Include the access token in the Authorization header of your application request. If you are using OKHttp in your project, you can also use the interceptor extension provided by the SDK, see [detail](okhttp-interceptor-extension.md).
 
 {% hint style="info" %}
 The access token is a [JSON Web Token (JWT)](https://en.wikipedia.org/wiki/JSON_Web_Token).
