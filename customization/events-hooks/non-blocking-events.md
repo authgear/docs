@@ -10,6 +10,21 @@ The hooks must finish within 60 seconds. Otherwise, the delivery will fail due t
 
 The response of the hooks is ignored.
 
+## Choose which events a hook receives
+
+A non-blocking hook added in **Advanced** > **Hooks** receives every non-blocking event, including event types added to Authgear later. Check `type` in your handler and ignore the types you do not handle.
+
+To receive only certain events, go to **Advanced** > **Edit Config** and list them under `events`. `"*"` means all events.
+
+```yaml
+hook:
+  non_blocking_handlers:
+    - events:
+        - role.user.added
+        - role.user.removed
+      url: https://example.com/authgear-webhook
+```
+
 ## Non-blocking Event List
 
 * [user.created](non-blocking-events.md#user.created)
@@ -38,6 +53,16 @@ The response of the hooks is ignored.
 * [identity.oauth.disconnected](non-blocking-events.md#identity.oauth.disconnected)
 * [identity.biometric.enabled](non-blocking-events.md#identity.biometric.enabled)
 * [identity.biometric.disabled](non-blocking-events.md#identity.biometric.disabled)
+* [role.user.added](non-blocking-events.md#role.user.added)
+* [role.user.removed](non-blocking-events.md#role.user.removed)
+* [group.user.added](non-blocking-events.md#group.user.added)
+* [group.user.removed](non-blocking-events.md#group.user.removed)
+* [group.role.added](non-blocking-events.md#group.role.added)
+* [group.role.removed](non-blocking-events.md#group.role.removed)
+* [role.updated](non-blocking-events.md#role.updated)
+* [role.deleted](non-blocking-events.md#role.deleted)
+* [group.updated](non-blocking-events.md#group.updated)
+* [group.deleted](non-blocking-events.md#group.deleted)
 
 ### user.created
 
@@ -1194,6 +1219,333 @@ Occurs when biometric login is disabled. It will be triggered only when the user
 }
 ```
 
+### Role and group events
+
+These events are sent when roles, groups or their members are changed through the [Admin API](../../reference/apis/admin-api/README.md) or the Authgear Portal. To act on them, see [React to Role and Group Changes](react-to-role-and-group-changes.md).
+
+| Admin API mutation                             | Event                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `addRoleToUsers`, `addUserToRoles`             | [role.user.added](non-blocking-events.md#role.user.added)           |
+| `removeRoleFromUsers`, `removeUserFromRoles`   | [role.user.removed](non-blocking-events.md#role.user.removed)       |
+| `addGroupToUsers`, `addUserToGroups`           | [group.user.added](non-blocking-events.md#group.user.added)         |
+| `removeGroupFromUsers`, `removeUserFromGroups` | [group.user.removed](non-blocking-events.md#group.user.removed)     |
+| `addRoleToGroups`, `addGroupToRoles`           | [group.role.added](non-blocking-events.md#group.role.added)         |
+| `removeRoleFromGroups`, `removeGroupFromRoles` | [group.role.removed](non-blocking-events.md#group.role.removed)     |
+| `updateRole`                                   | [role.updated](non-blocking-events.md#role.updated)                 |
+| `deleteRole`                                   | [role.deleted](non-blocking-events.md#role.deleted)                 |
+| `updateGroup`                                  | [group.updated](non-blocking-events.md#group.updated)               |
+| `deleteGroup`                                  | [group.deleted](non-blocking-events.md#group.deleted)               |
+
+Each mutation sends one event, even when it names many users, roles or groups. In all of these events:
+
+* The payload lists everything the request named, including roles and memberships that were already in place, or already gone. Do not treat an event as proof that something changed.
+* The payload names what was changed, not every user affected by it. For example, `group.role.added` does not list the members of the group.
+* `user_ids` holds plain user IDs, the same value as `sub` in an access token. The `id` of a role or group is also a plain ID. To use any of them in the Admin API, convert it to a [node ID](../../reference/apis/admin-api/using-global-node-ids.md) first.
+* `context.triggered_by` is `admin_api`, including for changes made in the Portal. `context.user_id` is `null`.
+
+These changes do **not** send a role or group event:
+
+* Creating a role or a group. A new one has no users.
+* Importing users with the [User Import API](../../reference/apis/user-import-api.md).
+* Setting a user's roles or groups from a [blocking event](blocking-events.md) hook.
+* Deleting or anonymizing a user, which removes their roles and groups. Use `user.deleted` and `user.anonymized`.
+
+### role.user.added
+
+Occurs when roles are added to users directly. Adding a user to a group sends [group.user.added](non-blocking-events.md#group.user.added) instead.
+
+```json
+{
+  "type": "role.user.added",
+  "payload": {
+    "roles": [
+      {
+        "id": "3f1c9d2e-7a45-4b0e-9c61-5d8e2f7a1b34",
+        "created_at": "2026-01-05T08:00:00Z",
+        "updated_at": "2026-01-05T08:00:00Z",
+        "key": "department_lead",
+        "name": "Department Lead"
+      }
+    ],
+    "user_ids": [
+      "338deafa-400b-4589-a922-2c92d670b757",
+      "b0e5a1f6-93c7-4d2b-8f14-6a7c0d9e2b85"
+    ]
+  }
+}
+```
+
+* `roles`: The [roles](non-blocking-events.md#the-role-object) added.
+* `user_ids`: The IDs of the users who were given the roles.
+
+### role.user.removed
+
+Occurs when roles are removed from users directly. A user can still have a removed role through a group.
+
+```json
+{
+  "type": "role.user.removed",
+  "payload": {
+    "roles": [
+      {
+        "id": "3f1c9d2e-7a45-4b0e-9c61-5d8e2f7a1b34",
+        "created_at": "2026-01-05T08:00:00Z",
+        "updated_at": "2026-01-05T08:00:00Z",
+        "key": "department_lead",
+        "name": "Department Lead"
+      }
+    ],
+    "user_ids": [
+      "338deafa-400b-4589-a922-2c92d670b757"
+    ]
+  }
+}
+```
+
+* `roles`: The [roles](non-blocking-events.md#the-role-object) removed.
+* `user_ids`: The IDs of the users the roles were removed from.
+
+### group.user.added
+
+Occurs when users are added to groups. The users also get the roles of those groups.
+
+```json
+{
+  "type": "group.user.added",
+  "payload": {
+    "groups": [
+      {
+        "id": "8b7e4c10-2d63-4f8a-b5f9-0c1d6e3a9f72",
+        "created_at": "2026-01-05T08:00:00Z",
+        "updated_at": "2026-01-05T08:00:00Z",
+        "key": "managers",
+        "name": "Managers"
+      }
+    ],
+    "user_ids": [
+      "338deafa-400b-4589-a922-2c92d670b757",
+      "b0e5a1f6-93c7-4d2b-8f14-6a7c0d9e2b85"
+    ]
+  }
+}
+```
+
+* `groups`: The [groups](non-blocking-events.md#the-group-object) the users were added to.
+* `user_ids`: The IDs of the users added.
+
+### group.user.removed
+
+Occurs when users are removed from groups.
+
+```json
+{
+  "type": "group.user.removed",
+  "payload": {
+    "groups": [
+      {
+        "id": "8b7e4c10-2d63-4f8a-b5f9-0c1d6e3a9f72",
+        "created_at": "2026-01-05T08:00:00Z",
+        "updated_at": "2026-01-05T08:00:00Z",
+        "key": "managers",
+        "name": "Managers"
+      }
+    ],
+    "user_ids": [
+      "338deafa-400b-4589-a922-2c92d670b757"
+    ]
+  }
+}
+```
+
+* `groups`: The [groups](non-blocking-events.md#the-group-object) the users were removed from.
+* `user_ids`: The IDs of the users removed.
+
+### group.role.added
+
+Occurs when roles are added to groups. Every member of those groups gets the roles.
+
+```json
+{
+  "type": "group.role.added",
+  "payload": {
+    "groups": [
+      {
+        "id": "8b7e4c10-2d63-4f8a-b5f9-0c1d6e3a9f72",
+        "created_at": "2026-01-05T08:00:00Z",
+        "updated_at": "2026-01-05T08:00:00Z",
+        "key": "managers",
+        "name": "Managers"
+      }
+    ],
+    "roles": [
+      {
+        "id": "3f1c9d2e-7a45-4b0e-9c61-5d8e2f7a1b34",
+        "created_at": "2026-01-05T08:00:00Z",
+        "updated_at": "2026-01-05T08:00:00Z",
+        "key": "department_lead",
+        "name": "Department Lead"
+      }
+    ]
+  }
+}
+```
+
+* `groups`: The [groups](non-blocking-events.md#the-group-object) that were given the roles.
+* `roles`: The [roles](non-blocking-events.md#the-role-object) added.
+
+### group.role.removed
+
+Occurs when roles are removed from groups.
+
+```json
+{
+  "type": "group.role.removed",
+  "payload": {
+    "groups": [
+      {
+        "id": "8b7e4c10-2d63-4f8a-b5f9-0c1d6e3a9f72",
+        "created_at": "2026-01-05T08:00:00Z",
+        "updated_at": "2026-01-05T08:00:00Z",
+        "key": "managers",
+        "name": "Managers"
+      }
+    ],
+    "roles": [
+      {
+        "id": "3f1c9d2e-7a45-4b0e-9c61-5d8e2f7a1b34",
+        "created_at": "2026-01-05T08:00:00Z",
+        "updated_at": "2026-01-05T08:00:00Z",
+        "key": "department_lead",
+        "name": "Department Lead"
+      }
+    ]
+  }
+}
+```
+
+* `groups`: The [groups](non-blocking-events.md#the-group-object) the roles were removed from.
+* `roles`: The [roles](non-blocking-events.md#the-role-object) removed.
+
+### role.updated
+
+Occurs when the key, name or description of a role is updated. Compare `old_role.key` with `new_role.key` to detect a renamed key.
+
+```json
+{
+  "type": "role.updated",
+  "payload": {
+    "old_role": {
+      "id": "3f1c9d2e-7a45-4b0e-9c61-5d8e2f7a1b34",
+      "created_at": "2026-01-05T08:00:00Z",
+      "updated_at": "2026-01-05T08:00:00Z",
+      "key": "department_lead",
+      "name": "Department Lead"
+    },
+    "new_role": {
+      "id": "3f1c9d2e-7a45-4b0e-9c61-5d8e2f7a1b34",
+      "created_at": "2026-01-05T08:00:00Z",
+      "updated_at": "2026-02-10T09:30:00Z",
+      "key": "team_lead",
+      "name": "Team Lead"
+    }
+  }
+}
+```
+
+* `old_role`: The [role](non-blocking-events.md#the-role-object) before the update.
+* `new_role`: The [role](non-blocking-events.md#the-role-object) after the update.
+
+### role.deleted
+
+Occurs when a role is deleted. Users and groups that had the role lose it.
+
+```json
+{
+  "type": "role.deleted",
+  "payload": {
+    "role": {
+      "id": "3f1c9d2e-7a45-4b0e-9c61-5d8e2f7a1b34",
+      "created_at": "2026-01-05T08:00:00Z",
+      "updated_at": "2026-01-05T08:00:00Z",
+      "key": "department_lead",
+      "name": "Department Lead"
+    },
+    "groups": [
+      {
+        "id": "8b7e4c10-2d63-4f8a-b5f9-0c1d6e3a9f72",
+        "created_at": "2026-01-05T08:00:00Z",
+        "updated_at": "2026-01-05T08:00:00Z",
+        "key": "managers",
+        "name": "Managers"
+      }
+    ]
+  }
+}
+```
+
+* `role`: The deleted [role](non-blocking-events.md#the-role-object).
+* `groups`: The [groups](non-blocking-events.md#the-group-object) that had the role. The users who had it are not listed.
+
+### group.updated
+
+Occurs when the key, name or description of a group is updated.
+
+```json
+{
+  "type": "group.updated",
+  "payload": {
+    "old_group": {
+      "id": "8b7e4c10-2d63-4f8a-b5f9-0c1d6e3a9f72",
+      "created_at": "2026-01-05T08:00:00Z",
+      "updated_at": "2026-01-05T08:00:00Z",
+      "key": "managers",
+      "name": "Managers"
+    },
+    "new_group": {
+      "id": "8b7e4c10-2d63-4f8a-b5f9-0c1d6e3a9f72",
+      "created_at": "2026-01-05T08:00:00Z",
+      "updated_at": "2026-02-10T09:30:00Z",
+      "key": "managers",
+      "name": "Regional Managers"
+    }
+  }
+}
+```
+
+* `old_group`: The [group](non-blocking-events.md#the-group-object) before the update.
+* `new_group`: The [group](non-blocking-events.md#the-group-object) after the update.
+
+### group.deleted
+
+Occurs when a group is deleted. Its members lose the roles they had only through the group.
+
+```json
+{
+  "type": "group.deleted",
+  "payload": {
+    "group": {
+      "id": "8b7e4c10-2d63-4f8a-b5f9-0c1d6e3a9f72",
+      "created_at": "2026-01-05T08:00:00Z",
+      "updated_at": "2026-01-05T08:00:00Z",
+      "key": "managers",
+      "name": "Managers"
+    },
+    "roles": [
+      {
+        "id": "3f1c9d2e-7a45-4b0e-9c61-5d8e2f7a1b34",
+        "created_at": "2026-01-05T08:00:00Z",
+        "updated_at": "2026-01-05T08:00:00Z",
+        "key": "department_lead",
+        "name": "Department Lead"
+      }
+    ]
+  }
+}
+```
+
+* `group`: The deleted [group](non-blocking-events.md#the-group-object).
+* `roles`: The [roles](non-blocking-events.md#the-role-object) the group had. Its former members are not listed.
+
 ## Object Reference
 
 The event may contain different objects. You can refer to the below for their attributes.
@@ -1221,3 +1573,20 @@ The event may contain different objects. You can refer to the below for their at
   }
 }
 ```
+
+### The role object
+
+```json5
+{
+  "id": "string",
+  "created_at": "timestamp",
+  "updated_at": "timestamp",
+  "key": "string",
+  "name": "string", // Absent if not set.
+  "description": "string" // Absent if not set.
+}
+```
+
+### The group object
+
+A group object has the same fields as [the role object](non-blocking-events.md#the-role-object).
