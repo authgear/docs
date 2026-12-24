@@ -34,17 +34,15 @@ This option provides an easier way to manage your users within the Authgear Port
 
 To update user profiles using this method, first, log in to the [Authgear Portal](https://portal.authgear.com/), then select your project.
 
-Next, Navigate to **User Management** section to view all the users currently registered under your project.
+Next, go to **User Management** > **Users** to see all the users of your project.
 
-<figure><img src="../../.gitbook/assets/authgear-users-list.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/user-profile-users-list.png" alt="The Users page listing the project's users"><figcaption></figcaption></figure>
 
-Click on the ID (name, email, or phone number) for the user you wish to update their profile to open the edit user details page.
+Click a user to open their details page. The **Profile** tab shows the user's standard attributes, such as Given Name, Family Name and Birthdate. Scroll down for the **Custom Attributes** section.
 
-<figure><img src="../../.gitbook/assets/authgear-user-edit.png" alt=""><figcaption></figcaption></figure>
+When you change a field, a bar appears at the bottom of the page. Click **Save** to keep your changes.
 
-From the edit user details page, you can edit the selected user's standard attributes such as Given Name, Family Name, Birthday, etc. If you scroll down on the edit user details page, you'll find more fields like the custom attributes that you can also update.
-
-Once you're done, click the **Save** button to keep your update.
+<figure><img src="../../.gitbook/assets/user-profile-edit-user.png" alt="A user's Profile tab with unsaved changes and the Save button"><figcaption></figcaption></figure>
 
 ### 1.2 Using Admin API to Update User Profiles
 
@@ -93,12 +91,12 @@ First, within your application, provide a link to the user settings page for you
 
 After a user logs in and visits the settings page, they can view their profile photo and other details.
 
-<figure><img src="../../.gitbook/assets/authgear-new-user-settings (2).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/user-profile-user-settings.png" alt="The User Settings page"><figcaption></figcaption></figure>
 
 Users can click on the **Edit Profile** button to update profile details such as name, gender, photo, and more.
 
-<figure><img src="../../.gitbook/assets/authgear-new-user-settings-profile.png" alt=""><figcaption><p>user settings edit profile ui</p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/user-profile-user-settings-profile.png" alt="The Profile page in User Settings"><figcaption></figcaption></figure>
 
 To edit a profile attribute, the user should click on that attribute.
 
-<figure><img src="../../.gitbook/assets/authgear-new-user-settings-editing-attribute (1).png" alt=""><figcaption><p>user settings editing attribute </p></figcaption></figure>
+<figure><img src="../../.gitbook/assets/user-profile-user-settings-name.png" alt="Editing the name in User Settings"><figcaption></figcaption></figure>

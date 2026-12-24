@@ -4,64 +4,68 @@ description: Learn how to update a User profile's custom attributes on sign-up u
 
 # Update user profile on sign-up using Hooks
 
-Using [Hooks](../../customization/events-hooks/denohooks.md) you can put **extra information** into the user profile's [custom attributes](profile-custom-attributes.md) programmatically. This is useful for [Profile Enrichment](https://www.authgear.com/post/how-profile-enrichment-can-boost-your-product/) where making your current customer data better by adding more details from outside sources.
+With [Hooks](../../customization/events-hooks/denohooks.md), you can fill in a user's [custom attributes](profile-custom-attributes.md) when the user signs up. This is useful for [profile enrichment](https://www.authgear.com/post/how-profile-enrichment-can-boost-your-product/): adding details from outside sources to the data you already hold about a user.
 
-Here are easy steps to achieve this:
+Here is how to set it up.
 
-**Step 1.** Make sure that you have an Authgear account. If you don't have one, you can [create it for free](https://accounts.portal.authgear.com/signup) on the Authgear website. Start by logging into your [Authgear dashboard](https://portal.authgear.com/).
+**Step 1.** Log in to the [Authgear Portal](https://portal.authgear.com/). If you don't have an account, [sign up for free](https://accounts.portal.authgear.com/signup).
 
-**Step 2.** Go to **User Profile** → **Custom Attributes** page.
+**Step 2.** Go to **User Profile** and open the **Custom Attributes** tab.
 
-**Step 3.** Add 3 new attributes there, namely _city_, _name_, and _timezone_:
+**Step 3.** Add three custom attributes: `city`, `country`, and `timezone`.
 
-<figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64c3b36a761d2d11e1c5ea89_Untitled%20(5).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/user-profile-hooks-custom-attributes.png" alt="The Custom Attributes tab with city, country and timezone"><figcaption></figcaption></figure>
 
-**Step 4**. Navigate to your Authgear Dashboard's **Advanced**->**Hooks** section.
+**Step 4.** Go to **Advanced** > **Hooks**.
 
-**Step 5. Add** a new **Blocking Event**.
+**Step 5.** On the **Blocking Events** tab, click **Add**.
 
-**Step 6.** Choose the Block Hook **Type** as the _TypeScript_ and set the Event option to _User_ _pre-create_. You will write a new Typescript function from scratch.
+**Step 6.** Under **Event**, select `user.pre_create`. Set **Type** to **TypeScript**, then click **Edit**.
 
-**Step 7.** Click on **Edit Script** under the **Config** option.
+<figure><img src="../../.gitbook/assets/user-profile-hooks-blocking-hook.png" alt="A blocking hook for user.pre_create with the TypeScript type"><figcaption></figcaption></figure>
 
-**Step 8.** Write a function logic for how you integrate any external API to populate custom attributes into the editor. For example.
+**Step 7.** Write the hook. It can call any external API and return the values as custom attributes. This example looks up an IP address with the IP Geolocation API:
 
 ```typescript
-		
-export default async function(e: EventUserPreCreate): Promise
-			 {
-  // API Key for IP Geolocation
-  const apiKey = 'MY_API_KEY';
-  // Any random IP address
-	const ipAddress = '8.8.8.8' 
+import { EventUserPreCreate, EventUserPreCreateHookResponse } from "https://raw.githubusercontent.com/authgear/authgear_deno_hook/v3.1.0/mod.ts";
+
+export default async function (e: EventUserPreCreate): Promise<EventUserPreCreateHookResponse> {
+  // Your IP Geolocation API key
+  const apiKey = "MY_API_KEY";
+  // The IP address to look up
+  const ipAddress = "8.8.8.8";
 
   // Fetch data from the IP Geolocation API
   const response = await fetch(`https://api.ipgeolocation.io/ipgeo?apiKey=${apiKey}&ip=${ipAddress}`);
   const data = await response.json();
 
-return {
+  return {
     is_allowed: true,
-    mutations:{
+    mutations: {
       user: {
-          custom_attributes: {
-            "city": data.city, 
-            "country": data.country_name,
-            "timezone": data.time_zone.name
-        }
-      }
+        custom_attributes: {
+          city: data.city,
+          country: data.country_name,
+          timezone: data.time_zone.name,
+        },
+      },
     },
   };
 }
 ```
 
-**Step 9.** Now if you navigate to **User Management** and **Add** a new user.
+<figure><img src="../../.gitbook/assets/user-profile-hooks-edit-script.png" alt="The hook script in the Edit Script editor"><figcaption></figcaption></figure>
 
-<figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64c3b456e2d961a288183a98_Untitled%20(6).png" alt=""><figcaption></figcaption></figure>
+**Step 8.** Click **Finish Editing**, then **Save**.
 
-**Step 10.** After the user is created, you should able to see custom attributes values have been updated for the user:
+**Step 9.** To test the hook, go to **User Management** > **Users** and click **Create User**.
 
-<figure><img src="https://uploads-ssl.webflow.com/60658b47b03f0c77e8c14884/64c3b46e2482cbed9e3a37af_Untitled%20(7).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/user-profile-hooks-create-user.png" alt="The Create User screen"><figcaption></figcaption></figure>
+
+**Step 10.** Open the new user's **Profile** tab. The hook has filled in the custom attributes:
+
+<figure><img src="../../.gitbook/assets/user-profile-hooks-user-details.png" alt="The new user's custom attributes filled in by the hook"><figcaption></figcaption></figure>
 
 #### Next steps
 
-Once you learned how to update user profiles, now you can discover different ways of [accessing user profiles](access-user-profiles.md) in Authgear.
+Next, learn the ways to [access user profiles](access-user-profiles.md).

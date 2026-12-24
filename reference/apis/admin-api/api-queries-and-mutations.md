@@ -1521,7 +1521,7 @@ mutation ($standardAttributes: UserStandardAttributes) {
 
 The following example shows how to update custom attributes.
 
-**Note:** You must have created the custom attributes you wish to update in **Authgear Portal** > **User Profile** > **Custom Attributes**.
+**Note:** You must have created the custom attributes you wish to update in the **Custom Attributes** tab of **Authgear Portal** > **User Profile**.
 
 <figure><img src="../../../.gitbook/assets/authgear-custom-attr.png" alt=""><figcaption></figcaption></figure>
 

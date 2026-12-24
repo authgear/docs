@@ -114,7 +114,7 @@ The following section explains each standard attribute and examples of some cust
 
 Your custom attributes are included inside an object in the `custom_attributes` field in the JSON response as described in the previous section.
 
-You can set custom attributes from **User Profile** > **Custom Attributes** in the Authgear Portal.
+You define custom attributes in the **Custom Attributes** tab of **User Profile** in the Authgear Portal. A custom attribute is included in the UserInfo response only when its access for the **App** role is Read-only. New custom attributes start in the **Internal** access group, which hides them from apps, so choose a group such as **Full Access** or **Admin Controlled** first. See [Access groups](../../../admin/user-profiles/access-user-profiles.md#access-groups).
 
 If we add a new customer attribute for `passport_number`, the response from the UserInfo endpoint will look like this:
 
