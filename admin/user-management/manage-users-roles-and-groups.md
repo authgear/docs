@@ -285,3 +285,7 @@ To update an existing group, go to **User Management** > **Groups** and click on
 <figure><img src="../../.gitbook/assets/authgear-update-group.png" alt=""><figcaption></figcaption></figure>
 
 To delete an existing group, click on the Delete Group button once you're in the Settings tab for that group.
+
+## 6.0 Get Notified of Role and Group Changes
+
+Authgear can call your webhook or TypeScript hook when roles, groups or their members change, for example to keep the roles in your own database up to date. See [React to Role and Group Changes](../../customization/events-hooks/react-to-role-and-group-changes.md).

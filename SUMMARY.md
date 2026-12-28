@@ -158,6 +158,7 @@
   * [AMR (Authentication Method Reference)](customization/events-hooks/amr.md)
   * [Example: Only Allow Signups from Inside the Corporate Network using Hooks](customization/events-hooks/only-allow-signups-from-inside-the-corporate-network-using-hooks.md)
   * [Examples: Common Use Cases](customization/events-hooks/examples-common-use-cases.md)
+  * [React to Role and Group Changes](customization/events-hooks/react-to-role-and-group-changes.md)
 
 ## Admin & Operations
 

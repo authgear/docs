@@ -580,6 +580,83 @@ query {
 
 To delete one of these clients, use the `deleteDynamicClient` mutation in [2.40](api-queries-and-mutations.md#id-2.40-deletedynamicclient).
 
+### 1.10 Role.effectiveUsers
+
+The `effectiveUsers` field on the `Role` type lists every user who has the role, directly or through a group. A user who has the role both ways is listed once. In contrast, `Role.users` lists only the users who were given the role directly.
+
+**Schema:**
+
+```graphql
+effectiveUsers(
+after: String
+before: String
+first: Int
+last: Int
+): UserConnection
+```
+
+A page holds up to 100 users. To read them all, pass `pageInfo.endCursor` as `after` until `pageInfo.hasNextPage` is `false`. `totalCount` is always `null` on this field.
+
+**Example:**
+
+{% tabs %}
+{% tab title="Query" %}
+```graphql
+query {
+  node(id: "Um9sZTozZjFjOWQyZS03YTQ1LTRiMGUtOWM2MS01ZDhlMmY3YTFiMzQ") {
+    ... on Role {
+      key
+      effectiveUsers(first: 100) {
+        edges {
+          node {
+            id
+            standardAttributes
+          }
+        }
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+      }
+    }
+  }
+}
+```
+{% endtab %}
+
+{% tab title="Response" %}
+```json
+{
+  "data": {
+    "node": {
+      "key": "department_lead",
+      "effectiveUsers": {
+        "edges": [
+          {
+            "node": {
+              "id": "VXNlcjozMzhkZWFmYS00MDBiLTQ1ODktYTkyMi0yYzkyZDY3MGI3NTc",
+              "standardAttributes": {
+                "email": "user@example.com",
+                "email_verified": true,
+                "updated_at": 1767600000
+              }
+            }
+          }
+        ],
+        "pageInfo": {
+          "hasNextPage": false,
+          "endCursor": "b2Zmc2V0OjA"
+        }
+      }
+    }
+  }
+}
+```
+{% endtab %}
+{% endtabs %}
+
+To find the node ID of a role from its key, use the `roles` query in [1.6](api-queries-and-mutations.md#id-1.6-roles).
+
 ## 2. Mutations
 
 With mutations, you can modify data from your application using the Admin API GraphQL. For example, you can use mutation to update
