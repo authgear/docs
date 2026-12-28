@@ -409,6 +409,14 @@ export default async function (e: RoleGroupEvent): Promise<void> {
 
 You may get an alert for a role the user already had, because the event lists everything the request named.
 
+The alert can also miss a user who gains the role:
+
+* When you are alerted that a watched role was given to a group, add that group to `WATCHED_GROUPS`. Otherwise, you get no alert for users who join it later.
+* [Some changes](non-blocking-events.md#role-and-group-events), such as user imports, send no role or group event.
+* Authgear does not resend an event when delivery fails.
+
+To catch what the alert misses, [list everyone who has the role](react-to-role-and-group-changes.md#list-everyone-who-has-a-role) on a schedule and compare the result with the previous one.
+
 ## List everyone who has a role
 
 Use `Role.effectiveUsers` in the Admin API for an access review, or to check who a role change will affect before you make it. It includes users who have the role only through a group, which `Role.users` leaves out.
