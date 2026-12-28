@@ -10,19 +10,34 @@ The hooks must finish within 60 seconds. Otherwise, the delivery will fail due t
 
 The response of the hooks is ignored.
 
-## Choose which events a hook receives
+## Handle only the events you need
 
-A non-blocking hook added in **Advanced** > **Hooks** receives every non-blocking event, including event types added to Authgear later. Check `type` in your handler and ignore the types you do not handle.
+A non-blocking hook receives every non-blocking event, including event types added to Authgear later. Check `type` in your webhook or TypeScript hook, and ignore the types you do not handle.
 
-To receive only certain events, go to **Advanced** > **Edit Config** and list them under `events`. `"*"` means all events.
+In a webhook, return a **2xx** status code for the events you ignore too, so that they do not count as failed deliveries:
 
-```yaml
-hook:
-  non_blocking_handlers:
-    - events:
-        - role.user.added
-        - role.user.removed
-      url: https://example.com/authgear-webhook
+```javascript
+// `event` is the parsed request body, after you verify the signature.
+switch (event.type) {
+  case "role.user.added":
+  case "role.user.removed":
+    handleRoleChange(event);
+    break;
+  default:
+    break; // Ignore other events.
+}
+res.sendStatus(200);
+```
+
+In a TypeScript hook, return early:
+
+```typescript
+export default async function (e: { type: string }): Promise<void> {
+  if (e.type !== "role.user.added" && e.type !== "role.user.removed") {
+    return; // Ignore other events.
+  }
+  // Handle the event here.
+}
 ```
 
 ## Non-blocking Event List

@@ -281,30 +281,13 @@ app.listen(process.env.PORT ?? 9999);
 
 The queue in this example lives in memory, and one process handles all events. If you run several instances, use a shared job queue that handles one job at a time.
 
-### Step 6: Subscribe to the events
+### Step 6: Add the webhook in the portal
 
-In the Authgear Portal, go to **Advanced** > **Edit Config** and add your webhook:
+1. In the Authgear Portal, go to **Advanced** > **Hooks**.
+2. In **Non-Blocking Events**, add a webhook with the URL of your server, such as `https://example.com/authgear-webhook`.
+3. Click **Save**.
 
-```yaml
-hook:
-  non_blocking_handlers:
-    - events:
-        - role.user.added
-        - role.user.removed
-        - group.user.added
-        - group.user.removed
-        - group.role.added
-        - group.role.removed
-        - role.updated
-        - role.deleted
-        - group.deleted
-        - user.created
-        - user.deleted
-        - user.anonymized
-      url: https://example.com/authgear-webhook
-```
-
-You can instead add the webhook in **Advanced** > **Hooks**. It then receives every non-blocking event, and the example ignores the ones it does not need.
+The webhook receives every non-blocking event. The `default` case in `affectedUserIDs` ignores the ones this example does not need.
 
 ### Step 7: Rebuild the copy on a schedule
 
