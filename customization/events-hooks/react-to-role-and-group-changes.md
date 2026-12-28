@@ -26,13 +26,14 @@ One change can affect the effective roles of many users, and the event does not 
 | ----------------------------------------- | ---------------------------------------------------------------------- |
 | `role.user.added`, `role.user.removed`    | `user_ids` in the payload                                              |
 | `group.user.added`, `group.user.removed`  | `user_ids` in the payload                                              |
-| `group.role.added`, `group.role.removed`  | `Group.users` in the Admin API, for each group in the payload          |
+| `group.role.added`                        | `Role.effectiveUsers` in the Admin API, for each role in the payload   |
+| `group.role.removed`                      | Users who have any of the payload's `roles` in your own copy           |
 | `role.updated`, when the key changed      | `Role.effectiveUsers` in the Admin API                                 |
 | `role.deleted`                            | Users who have the role in your own copy                               |
 | `group.deleted`                           | Users who have any of the group's `roles` in your own copy             |
 | `group.updated`                           | None. A group's key, name and description do not affect roles          |
 
-After `role.deleted` and `group.deleted`, the Admin API can no longer tell you who was affected, because the role or group is gone. If you need to know, keep your own copy of user roles as shown below.
+After `group.role.removed`, `role.deleted` and `group.deleted`, the Admin API can no longer reliably tell you who was affected, because the link, role or group is gone. If you need to know, keep your own copy of user roles as shown below.
 
 ## Keep user roles in sync with your database
 
@@ -152,19 +153,6 @@ async function refreshUsers(userIDs) {
 `affectedUserIDs` follows the table in [Before you start](react-to-role-and-group-changes.md#before-you-start). It also handles `user.created`, `user.deleted` and `user.anonymized`, so that the copy follows users as they come and go.
 
 ```javascript
-const GROUP_USERS = `
-  query ($id: ID!, $after: String) {
-    node(id: $id) {
-      ... on Group {
-        list: users(first: 100, after: $after) {
-          edges { node { id } }
-          pageInfo { hasNextPage endCursor }
-        }
-      }
-    }
-  }
-`;
-
 const ROLE_EFFECTIVE_USERS = `
   query ($id: ID!, $after: String) {
     node(id: $id) {
@@ -186,7 +174,7 @@ async function listIDs(query, variables) {
     const data = await adminAPI(query, { ...variables, after });
     const list = data.node ? data.node.list : data.list;
     if (list == null) {
-      break; // The role or group no longer exists.
+      break; // The role no longer exists.
     }
     ids.push(...list.edges.map(({ node }) => fromNodeID(node.id)));
     after = list.pageInfo.hasNextPage ? list.pageInfo.endCursor : null;
@@ -208,12 +196,11 @@ async function affectedUserIDs({ type, payload }) {
     case "group.user.added":
     case "group.user.removed":
       return payload.user_ids;
-    case "group.role.added":
-    case "group.role.removed": {
+    case "group.role.added": {
       const userIDs = [];
-      for (const group of payload.groups) {
-        const id = toNodeID("Group", group.id);
-        userIDs.push(...(await listIDs(GROUP_USERS, { id })));
+      for (const role of payload.roles) {
+        const id = toNodeID("Role", role.id);
+        userIDs.push(...(await listIDs(ROLE_EFFECTIVE_USERS, { id })));
       }
       return userIDs;
     }
@@ -226,6 +213,7 @@ async function affectedUserIDs({ type, payload }) {
       });
     case "role.deleted":
       return usersInCopyWithAnyRole([payload.role]);
+    case "group.role.removed":
     case "group.deleted":
       return usersInCopyWithAnyRole(payload.roles);
     case "user.created":
@@ -240,13 +228,32 @@ async function affectedUserIDs({ type, payload }) {
 
 ### Step 5: Receive the events
 
-Verify the [signature](webhooks.md#verifying-signature), respond, then do the work. Handle one event at a time, so that an older read of a user cannot overwrite a newer one.
+Verify the [signature](webhooks.md#verifying-signature), respond, then do the work. Handle one event at a time, so that an older read of a user cannot overwrite a newer one. Authgear does not resend an event you have accepted, so retry the work yourself when the Admin API fails.
 
 ```javascript
+const RETRY_DELAYS = [1, 5, 30, 120]; // Seconds to wait before each retry.
+
+async function withRetries(job) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await job();
+    } catch (error) {
+      if (attempt === RETRY_DELAYS.length) {
+        throw error;
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, RETRY_DELAYS[attempt] * 1000)
+      );
+    }
+  }
+}
+
 let queue = Promise.resolve();
 
 function enqueue(job) {
-  queue = queue.then(job).catch((error) => console.error(error));
+  queue = queue
+    .then(() => withRetries(job))
+    .catch((error) => console.error(error));
   return queue;
 }
 
@@ -279,7 +286,7 @@ app.post(
 app.listen(process.env.PORT ?? 9999);
 ```
 
-The queue in this example lives in memory, and one process handles all events. If you run several instances, use a shared job queue that handles one job at a time.
+The queue in this example lives in memory, and one process handles all events. In production, use a durable job queue that keeps jobs across restarts, retries failed ones, and handles one job at a time.
 
 ### Step 6: Add the webhook in the portal
 
@@ -295,6 +302,7 @@ Your copy can miss a change:
 
 * Authgear does not resend a non-blocking event when delivery fails, for example while your server is down.
 * [Some changes](non-blocking-events.md#role-and-group-events), such as user imports, send no role or group event.
+* Your server accepts an event but does not finish the work, for example because it restarts, or the Admin API still fails after the last retry.
 
 Run `rebuild` once to fill the copy for the first time, then on a schedule, such as every night. It refreshes every user who has a role now, and every user already in your copy.
 
